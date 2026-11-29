@@ -2787,7 +2787,7 @@ input[type="checkbox"], input[type="radio"] { accent-color: var(--teal); }
   .set-row > .ico:last-child { color: var(--muted); flex: none; }
   .set-phone .page-head { display: flex; flex-direction: column; align-items: flex-start; gap: var(--s-1); }
   .set-back { display: inline-flex; align-items: center; gap: var(--s-1); min-height: var(--touch); color: var(--link); font-weight: var(--fw-strong); text-decoration: none; }
-  .set-open > .card-head { display: none; } /* son titre est déjà en haut de l'écran */
+  .set-solo > .card-head { display: none; } /* seule carte du groupe : son titre est déjà en haut de l'écran */
   .set-open label { margin-top: var(--s-4); }
   .set-open .actions { gap: var(--s-2); margin-top: var(--s-4); }
 

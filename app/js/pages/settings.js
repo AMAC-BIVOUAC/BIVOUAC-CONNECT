@@ -681,14 +681,20 @@ B.pages.settings = async (view) => {
 //  • Ordinateur (29/11, Amaury : « une mise en page comme sur mobile, c'est très clair ») : le même sommaire à gauche,
 //    UNE rubrique à droite (Mon profil par défaut) ; #/settings/<rubrique> ouvre directement la bonne.
 // ---------------------------------------------------------------------
-const SECTION_ICONS = {
-  admin: 'lock', profil: 'users', infos: 'lock', connexion: 'key', donnees: 'download', langue: 'chat', ia: 'bot',
-  vocal: 'mic', correcteur: 'edit', notifications: 'bell', sons: 'volume', animations: 'spark', resume: 'spark',
-  accompagnement: 'compass', aide: 'book', version: 'download'
-};
-// ordre du sommaire : l'essentiel d'abord
-const SECTION_ORDER = ['admin', 'profil', 'ia', 'notifications', 'accompagnement', 'langue', 'vocal', 'sons', 'animations',
-  'correcteur', 'resume', 'infos', 'connexion', 'donnees', 'aide', 'version'];
+// Rubriques regroupées (Apo et Amaury, 29/11 : « regrouper les items qui se ressemblent ») : le sommaire montre 6 groupes
+// (+ Administration pour l'équipe Bivouac) ; un groupe affiche ses cartes l'une sous l'autre. Une carte garde son data-sec :
+// #/settings/<carte> (anciens liens : #/settings/resume, #/settings/infos…) ouvre son groupe et descend jusqu'à elle.
+// Nouvelle carte dans Paramètres = un data-sec ajouté à l'un des groupes ci-dessous, sinon elle n'apparaît nulle part.
+const SECTION_GROUPS = [
+  { id: 'admin', icon: 'lock', title: 'Administration', secs: ['admin'] },
+  { id: 'profil', icon: 'users', title: 'Mon compte', secs: ['profil', 'infos', 'connexion', 'donnees'] },
+  { id: 'ia', icon: 'bot', title: 'Mes IA', secs: ['ia', 'resume'] },
+  { id: 'notifications', icon: 'bell', title: 'Notifications et sons', secs: ['notifications', 'sons'] },
+  { id: 'affichage', icon: 'spark', title: 'Affichage et écriture', secs: ['langue', 'animations', 'correcteur', 'accompagnement'] },
+  { id: 'vocal', icon: 'mic', title: 'Vocal et vidéo', secs: ['vocal'] },
+  { id: 'aide', icon: 'book', title: 'Aide et application', secs: ['aide', 'version'] }
+];
+const groupOf = (sec) => SECTION_GROUPS.find((g) => g.id === sec || g.secs.includes(sec));
 const DEFAULT_SECTION = 'profil';
 const SPLIT_MIN_PX = 860; // largeur de la page en dessous de laquelle le sommaire et la rubrique ne tiennent pas côte à côte
 
@@ -696,29 +702,39 @@ function settingsSections(view) {
   const page = $('.page', view);
   const cards = $$('section.card[data-sec]', page);
   const want = (location.hash.match(/^#\/settings\/([\w-]+)/) || [])[1];
-  const order = (c) => { const i = SECTION_ORDER.indexOf(c.dataset.sec); return i < 0 ? 99 : i; };
-  const sorted = cards.slice().sort((a, b) => order(a) - order(b));
-  const titleOf = (c) => $('.card-head h2', c)?.textContent.trim() || '';
-  const rows = (active) => sorted.map((c) => {
-    const on = c.dataset.sec === active;
-    return `<a class="set-row${on ? ' active' : ''}" href="#/settings/${c.dataset.sec}"${on ? ' aria-current="page"' : ''}>
-      <span class="set-ico">${icon(SECTION_ICONS[c.dataset.sec] || 'settings', 20)}</span>
-      <span class="set-title">${esc(titleOf(c))}</span>${icon('chevron', 18)}</a>`;
+  // Groupes qui ont au moins une carte affichée (Administration : seulement pour l'équipe Bivouac)
+  const groups = SECTION_GROUPS.map((g) => ({ ...g, cards: g.secs.map((sec) => cards.find((c) => c.dataset.sec === sec)).filter(Boolean) }))
+    .filter((g) => g.cards.length);
+  const wantGroup = want && groups.find((g) => g.id === groupOf(want)?.id);
+  const focusCard = wantGroup && want !== wantGroup.id ? wantGroup.cards.find((c) => c.dataset.sec === want) : null;
+  const rows = (active) => groups.map((g) => {
+    const on = g.id === active;
+    return `<a class="set-row${on ? ' active' : ''}" href="#/settings/${g.id}"${on ? ' aria-current="page"' : ''}>
+      <span class="set-ico">${icon(g.icon, 20)}</span>
+      <span class="set-title">${esc(tr(g.title))}</span>${icon('chevron', 18)}</a>`;
   }).join('');
+  // Ouvre un groupe : ses cartes seules ; avec plusieurs cartes, chacune garde son titre (sous-partie du groupe)
+  const show = (g) => {
+    cards.forEach((c) => {
+      const inside = Boolean(g && g.cards.includes(c));
+      c.classList.toggle('hidden', !inside);
+      c.classList.toggle('set-open', inside);
+      c.classList.toggle('set-solo', inside && g.cards.length === 1);
+    });
+    if (focusCard) requestAnimationFrame(() => focusCard.scrollIntoView({ block: 'start' }));
+  };
 
   if (!B.isPhone()) {
     // Écran moyen (web app installée, ~900 px) : pas la place pour deux colonnes, on fait comme au téléphone
-    // (le sommaire, puis la rubrique choisie en pleine largeur avec « ← Paramètres »).
+    // (le sommaire, puis le groupe choisi en pleine largeur avec « ← Paramètres »).
     const compact = view.clientWidth < SPLIT_MIN_PX;
-    const chosen = want && cards.find((c) => c.dataset.sec === want);
-    const open = chosen || (compact ? null : cards.find((c) => c.dataset.sec === DEFAULT_SECTION) || sorted[0]);
+    const open = wantGroup || (compact ? null : groups.find((g) => g.id === DEFAULT_SECTION) || groups[0]);
     page.classList.remove('narrow');
     page.classList.add('set-desk');
     page.classList.toggle('set-compact', compact);
-    cards.forEach((c) => c.classList.toggle('hidden', c !== open));
-    open?.classList.add('set-open');
+    show(open);
     const showNav = !compact || !open;
-    const split = h(`<div class="set-split">${showNav ? `<nav class="set-index card" aria-label="${tr('Paramètres')}">${rows(open?.dataset.sec)}</nav>` : ''}
+    const split = h(`<div class="set-split">${showNav ? `<nav class="set-index card" aria-label="${tr('Paramètres')}">${rows(open?.id)}</nav>` : ''}
       <div class="set-pane"></div></div>`);
     $('.page-head', page).after(split);
     cards.forEach((c) => $('.set-pane', split).append(c)); // les cartes gardent leurs écouteurs
@@ -727,11 +743,9 @@ function settingsSections(view) {
   }
 
   page.classList.add('set-phone');
-  const open = want && cards.find((c) => c.dataset.sec === want);
-  if (open) {
-    cards.forEach((c) => c.classList.toggle('hidden', c !== open));
-    $('.page-head', page).innerHTML = `<a class="set-back" href="#/settings">${icon('back', 18)} ${tr('Paramètres')}</a><h1>${esc(titleOf(open) || tr('Paramètres'))}</h1>`;
-    open.classList.add('set-open');
+  if (wantGroup) {
+    show(wantGroup);
+    $('.page-head', page).innerHTML = `<a class="set-back" href="#/settings">${icon('back', 18)} ${tr('Paramètres')}</a><h1>${esc(tr(wantGroup.title))}</h1>`;
     return;
   }
   cards.forEach((c) => c.classList.add('hidden'));
