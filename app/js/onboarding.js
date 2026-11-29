@@ -92,7 +92,7 @@ const TOUR = [
     x: 'Quand un coéquipier veut utiliser votre IA, il s’allume ici, avec un compteur. Un clic : vous voyez qui demande quoi, et c’est vous qui acceptez ou refusez. Il reste allumé tant que la demande n’a pas de réponse.' },
   { part: 'Votre journée', go: 'home', at: { pc: '[data-tour="search"]', tel: '#search-btn' }, pose: 'reflechit', t: 'Recherche',
     x: 'Un message, une idée ou une tâche introuvable ? Tapez quelques mots, et hop, on la retrouve.' },
-  { part: 'Votre journée', go: 'home', at: { pc: '#me-gear', tel: '[data-bnav="settings"]' }, pose: 'presente', t: 'Vos IA et vos réglages',
+  { part: 'Votre journée', go: 'home', at: { pc: '#me-gear', tel: '#top-me' }, pose: 'presente', t: 'Vos IA et vos réglages',
     x: 'Branchez ici votre IA (Claude, ChatGPT…) avec votre abonnement, et réglez vos notifications, même quand l’app est fermée.' },
 
   { part: 'Dans un projet', go: 'p:projet', at: { pc: '#camp-land', tel: '#camp-land' }, pose: 'explique', t: 'Le chemin jusqu’au sommet 🏔️',

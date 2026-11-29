@@ -263,11 +263,11 @@ B.notifyMessage = async (msg) => {
   }
   // Réponse à l'un de mes messages : prévenu même au niveau « mentions » / « moi »
   let repliedToMe = false;
-  if (msg.reply_to && B.projectNotifyLevel?.(ch.project_id) !== 'all') {
+  if (msg.reply_to) { // (sourdine ou niveau réduit : une réponse à mon message passe quand même)
     const { data: parent } = await B.sb.from('messages').select('author_id').eq('id', msg.reply_to).maybeSingle();
     repliedToMe = parent?.author_id === B.me.id;
   }
-  if (B.levelWants && !B.levelWants(ch.project_id, msg.content, repliedToMe)) return; // niveau du projet (Équipe) : mentions, moi, muet
+  if (B.levelWants && !B.levelWants(ch.project_id, msg.content, repliedToMe, ch.id)) return; // niveau du salon / du projet, sourdine (054)
   const project = B.project(ch.project_id);
   const isAtelier = ch.kind === 'ai';
   const where = isAtelier ? tr('Atelier IA') : `#${ch.name}`;

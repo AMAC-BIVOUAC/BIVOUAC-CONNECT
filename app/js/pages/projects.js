@@ -12,8 +12,8 @@ B.pages.projects = async (view) => {
         </div>
         <div class="proj-grid">
           ${B.projects.map((p) => `
-            <a class="proj-card" href="#/p/${p.id}" style="--c:${esc(p.color)}">
-              <div class="proj-card-top"><span class="proj-sq" style="background:${esc(p.color)}">${projectIcon(p, 18)}</span><h3>${esc(p.name)}</h3></div>
+            <a class="proj-card" href="#/p/${p.id}" style="--c:${esc(p.color)}" data-mute-proj="${p.id}">
+              <div class="proj-card-top"><span class="proj-sq" style="background:${esc(p.color)}">${projectIcon(p, 18)}</span><h3>${esc(p.name)}</h3>${B.mutedMark?.('project', p.id) || ''}</div>
               <p>${p.description ? esc(p.description) : tr('Pas de description')}</p>
               <div class="proj-meta">
                 <span>${icon('users', 15)} ${tr(p.memberCount > 1 ? '{n} humains' : '{n} humain', { n: p.memberCount })} · ${tr('{n} IA', { n: p.aiCount })}</span>
@@ -27,7 +27,10 @@ B.pages.projects = async (view) => {
       </div>`;
     $('#np', view).onclick = B.openNewProject;
     $('#np2', view).onclick = B.openNewProject;
+    // Appui long (téléphone) / clic droit sur un projet : sourdine et notifications (lot 4, push.js)
+    B.bindMuteMenu?.($('.proj-grid', view), '[data-mute-proj]', (a) => ({ kind: 'project', id: a.dataset.muteProj, name: B.project(a.dataset.muteProj)?.name || '' }));
   };
+
   render();
   B.onLeave(B.on('projects', render));
 };

@@ -171,14 +171,19 @@ B.renderSidebar = () => {
   list.innerHTML = B.projects.map((p) => `
     <a class="space" href="#/p/${p.id}" data-space="${p.id}">
       <span class="space-ico" style="background:${esc(p.color)}">${projectIcon(p, 14)}</span><span class="space-name">${esc(p.name)}</span>
+      ${B.mutedMark?.('project', p.id) || ''}
       <span class="unread-badge hidden" data-unread="project:${p.id}"></span>
     </a>`).join('') || `<p class="nav-empty">${tr("Aucun espace pour l'instant")}</p>`;
   B.paintUnread(list);
+  // Clic droit / appui long sur un projet : sourdine et notifications, façon Discord (lot 4, push.js)
+  B.bindMuteMenu?.(list, '[data-space]', (a) => ({ kind: 'project', id: a.dataset.space, name: B.project(a.dataset.space)?.name || '' }));
 
   const me = B.me;
   B.renderMeCard();
-  $('#top-avatar').innerHTML = avatar(me, 36);
-  $('#bnav-me').innerHTML = avatar(me, 24);
+  // Téléphone : mon avatar en haut à gauche (Paramètres) et la pastille de mon statut juste à droite (lot 5, Apo 29/11)
+  $('#top-me').innerHTML = avatar(me, 34);
+  $('#top-status .presence').dataset.online = me.id;
+  B.paintPresence?.();
   B.highlightNav();
 };
 
@@ -192,6 +197,10 @@ B.renderMeCard = () => {
   card.innerHTML = `<span class="online-av">${avatar(me, 34)}<span class="presence ${st.state === 'free' ? '' : st.state}"></span></span>
     <div><strong>${esc(me.display_name)}</strong><span>${esc(st.text ? `${B.statusLabel(st.state)} · ${st.text}` : B.statusLabel(st.state))}</span></div>`;
 };
+$('#top-status')?.addEventListener('click', (e) => {
+  const r = e.currentTarget.getBoundingClientRect();
+  B.openStatusMenu(Math.max(8, r.left - 8), r.bottom + 6);
+});
 $('#me-card').addEventListener('click', (e) => {
   const r = $('#me-card').getBoundingClientRect();
   e.stopPropagation();
@@ -735,6 +744,9 @@ B.refreshBadge = async () => {
   const { count } = await B.sb.from('notifications').select('id', { count: 'exact', head: true })
     .eq('user_id', B.me.id).is('read_at', null).neq('type', 'ai_request'); // les demandes d'IA : le robot (#req-btn) les compte
   $('#bell-dot').classList.toggle('hidden', !count);
+  // Téléphone : le nombre (la cloche compte ce qui vous attend ; le point reste sur ordinateur)
+  const bn = $('#bell-n');
+  if (bn) { bn.textContent = count > 99 ? '99+' : String(count || ''); bn.classList.toggle('hidden', !count); }
   $('#bell-btn').title = count ? tr(count > 1 ? '{n} notifications non lues' : '{n} notification non lue', { n: count }) : tr('Notifications');
   $('#bell-btn').setAttribute('aria-label', $('#bell-btn').title);
 };

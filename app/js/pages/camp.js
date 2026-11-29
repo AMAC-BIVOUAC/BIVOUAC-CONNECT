@@ -204,7 +204,7 @@ const subHead = (p, title) => `<header class="sub-head">
 B.campSubHead = subHead; // ensemble.js : « Demander au projet », « La veillée »
 
 /** Une porte : icône, titre, une ligne. `tint` = celle qui demande d'agir (une seule par écran) */
-const door = (href, ic, title, line, { tint = false, badge = 0 } = {}) => `<a class="door ${tint ? 'tint' : ''}" href="${href}">
+const door = (href, ic, title, line, { tint = false, badge = 0, attrs = '' } = {}) => `<a class="door ${tint ? 'tint' : ''}" href="${href}" ${attrs}>
   <span class="door-ico">${icon(ic, 20)}</span>
   <span class="door-text"><b>${title}</b><span>${line}</span></span>
   ${badge ? `<span class="n" aria-hidden="true">${badge}</span>` : ''}<span class="door-go" aria-hidden="true">${icon('chevron', 16)}</span></a>`;
@@ -284,7 +284,7 @@ async function renderCampHome(el, p) {
     </div>
   </div>`;
 
-  let items = [], votes = [], tasks = [], missed = null;
+  let items = [], votes = [], tasks = [], teamOpen = [], missed = null;
   let lastW = 0;
   let drawn = false; // le chemin ne se dessine qu'à l'ouverture, pas à chaque mise à jour
 
@@ -292,12 +292,13 @@ async function renderCampHome(el, p) {
     if (!el.isConnected) return;
     const [it, tk] = await Promise.all([
       B.sb.from('items').select('*').eq('project_id', p.id).order('created_at'),
-      B.sb.from('tasks').select('*').eq('project_id', p.id).eq('assignee_id', B.me.id).neq('status', 'done')
+      B.sb.from('tasks').select('*').eq('project_id', p.id).neq('status', 'done') // toute l'équipe : compteurs « Équipe »
     ]);
     if (it.error) return B.error(it.error);
     items = (it.data || []).filter((i) => i.project_id === p.id);
     campItems = items;
-    tasks = B.orderMyTasks((tk.data || []).filter((t) => t.project_id === p.id && t.assignee_id === B.me.id && t.status !== 'done'));
+    teamOpen = (tk.data || []).filter((t) => t.project_id === p.id && t.status !== 'done');
+    tasks = B.orderMyTasks(teamOpen.filter((t) => t.assignee_id === B.me.id));
     const ids = openVotesOf(items).map((i) => i.id);
     votes = ids.length ? ((await B.sb.from('item_votes').select('*').in('item_id', ids)).data || []).filter((v) => ids.includes(v.item_id)) : [];
     render();
@@ -360,6 +361,7 @@ async function renderCampHome(el, p) {
     const box = $('#camp-todo', el);
     if (!box) return;
     const [first, ...rest] = tasks;
+    const unassigned = teamOpen.filter((t) => !t.assignee_id).length;
     // (plus de « Prépare … » : rien ne relie une tâche à une étape, une date proche ne suffit pas)
     box.innerHTML = `
       <div class="next-head"><span class="door-ico">${icon('checksq', 20)}</span>
@@ -373,7 +375,17 @@ async function renderCampHome(el, p) {
             ${first.due_date ? `<div class="big-due">${B.dueHtml(first.due_date)}</div>` : ''}
           </div>
         </div>` : ''}
-      <div class="big-actions"><button class="btn primary" data-mine>${icon('checksq', 15)} ${tr('Mes tâches')}</button></div>`; // plus de « Reporter » ici (22/11, Apo)
+      <nav class="doors door-rows todo-doors" aria-label="${tr('Tâches')}">
+        ${door(`#/p/${p.id}/taches`, 'checksq', tr('Mes tâches'),
+          tasks.length ? tr(tasks.length > 1 ? '{n} tâches à faire' : '{n} tâche à faire', { n: tasks.length }) : tr('Aucune tâche pour vous'), { attrs: 'data-tasks="me"' })}
+      </nav>
+      <div class="card-label team-label">${icon('users', 15)} ${tr('Équipe')}</div>
+      <nav class="doors door-rows todo-doors" aria-label="${tr('Tâches de l’équipe')}">
+        ${door(`#/p/${p.id}/taches`, 'list', tr('Tâches de l’équipe à faire'),
+          tr(teamOpen.length > 1 ? '{n} tâches' : '{n} tâche', { n: teamOpen.length }), { attrs: 'data-tasks="all"' })}
+        ${door(`#/p/${p.id}/taches`, 'userplus', tr('Tâches non attribuées'),
+          tr(unassigned > 1 ? '{n} tâches' : '{n} tâche', { n: unassigned }), { attrs: 'data-tasks="none"', badge: 0 })}
+      </nav>`; // « Mes tâches » en ligne avec flèche + rubrique Équipe (Apo, 29/11) ; plus de « Reporter » ici (22/11, Apo)
   };
 
   // ---------- Les portes ----------
@@ -396,11 +408,9 @@ async function renderCampHome(el, p) {
         missing ? tr('Votre vote manque') : open.length ? tr(open.length > 1 ? '{n} votes ouverts' : '{n} vote ouvert', { n: open.length }) : tr('Rien à trancher'),
         { tint: tintDecide, badge: missing }),
       door(campHref(p, 'idees'), 'bulb', tr('Idées'), ideas ? tr(ideas > 1 ? '{n} idées' : '{n} idée', { n: ideas }) : tr('Notez la première')),
-      door(campHref(p, 'chemin'), 'route', tr('Le chemin'), tr('Les étapes jusqu’au sommet')),
       door(campHref(p, 'memoire'), 'search', tr('Demander au projet'), tr('Pourquoi on a choisi… ? La mémoire répond')),
       door(campHref(p, 'veillee'), 'flame', tr('La veillée'), B.isVeillee?.() ? tr('Le récap de la semaine est prêt') : tr('Le récap de la semaine'), { tint: false })
-    ].join('') + '<div class="weather-slot"></div>';
-    B.paintWeather?.($('.weather-slot', box), p);
+    ].join(''); // plus de porte « Le chemin » (le paysage y mène déjà) ni de météo « les nuages » (Apo, 29/11)
   };
 
   const render = () => { renderLand(); renderTodo(); renderDoors(); paintIcons(el); };
@@ -416,7 +426,11 @@ async function renderCampHome(el, p) {
   el.addEventListener('click', (e) => {
     const add = e.target.closest('[data-add]');
     if (add) return itemForm(p, add.dataset.add, null, load);
-    if (e.target.closest('[data-mine]')) return B.myTasksInProject(p.id);
+    const tl = e.target.closest('[data-tasks]');
+    if (tl) { // le lien mène déjà à Tâches : on pose seulement le bon filtre avant
+      const k = tl.dataset.tasks;
+      return B.tasksInProject(p.id, k === 'me' ? B.me.id : k === 'none' ? 'none' : '', { hideDone: k === 'me' ? null : true, go: false });
+    }
     const t = tasks[0];
     if (!t) return;
     if (e.target.closest('.big-title')) B.openTask(t, load);

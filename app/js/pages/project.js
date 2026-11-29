@@ -190,11 +190,11 @@ async function renderDiscussion(el, p, channelId, { atelier = false } = {}) {
     <div class="discussion">
       <aside class="channels">
         <div class="channels-title">${tr('Entre humains')}</div>
-        ${channels.map((c) => `<a href="#/p/${p.id}/discussion/${c.id}" class="${c.id === current?.id ? 'on' : ''}" ${c.id === current?.id ? 'aria-current="page"' : ''}>${icon('hash', 15)}<span class="channel-name">${esc(c.name)}</span>${aiAccessMark(c)}<span class="unread-badge hidden" data-unread="channel:${c.id}"></span></a>
+        ${channels.map((c) => `<a href="#/p/${p.id}/discussion/${c.id}" class="${c.id === current?.id ? 'on' : ''}" ${c.id === current?.id ? 'aria-current="page"' : ''} data-mute-ch="${c.id}" data-mute-name="#${esc(c.name)}">${icon('hash', 15)}<span class="channel-name">${esc(c.name)}</span>${aiAccessMark(c)}${B.mutedMark?.('channel', c.id) || ''}<span class="unread-badge hidden" data-unread="channel:${c.id}"></span></a>
           <div class="ch-voice" data-ch-voice="${c.id}"></div>`).join('')}
         <button class="add-channel">${icon('plus', 15)} ${tr('Ajouter un salon')}</button>
         ${ai ? `<div class="channels-title with-ai">${tr('Avec les IA')}</div>
-        <a href="#/p/${p.id}/atelier" class="chan-ai ${atelier ? 'on' : ''}" ${atelier ? 'aria-current="page"' : ''}>${icon('spark', 15)}<span class="channel-name">${tr('Atelier IA')}</span><span class="unread-badge hidden" data-unread="channel:${ai.id}"></span></a>` : ''}
+        <a href="#/p/${p.id}/atelier" class="chan-ai ${atelier ? 'on' : ''}" ${atelier ? 'aria-current="page"' : ''} data-mute-ch="${ai.id}" data-mute-name="${esc(tr('Atelier IA'))}">${icon('spark', 15)}<span class="channel-name">${tr('Atelier IA')}</span>${B.mutedMark?.('channel', ai.id) || ''}<span class="unread-badge hidden" data-unread="channel:${ai.id}"></span></a>` : ''}
         <p class="channels-note">${icon('users', 13)} ${tr("Les IA travaillent dans l'Atelier, et dans les salons que vous leur ouvrez.")}</p>
       </aside>
       <section class="channel-main ${atelier ? 'is-atelier' : ''}">
@@ -215,6 +215,9 @@ async function renderDiscussion(el, p, channelId, { atelier = false } = {}) {
   $('.add-channel', el).onclick = () => newChannel(p);
 
   // Médias et documents partagés dans ce salon (ils ne vont plus dans Documents depuis la 0.8.87, migration 052)
+  // Clic droit / appui long sur un salon : sourdine et notifications (lot 4, push.js)
+  const muteTarget = (a) => ({ kind: 'channel', id: a.dataset.muteCh, name: a.dataset.muteName || '' });
+  B.bindMuteMenu?.($('.channels', el), '[data-mute-ch]', muteTarget);
   $('[data-ch-files]', el)?.addEventListener('click', () => B.openChannelFiles(p, atelier ? ai : current).catch(B.error));
 
   // Responsables (Créateur, Administrateurs) : renommer / supprimer un salon (#général ne se supprime pas)
@@ -316,10 +319,10 @@ async function renderChannelList(el, p, channels, ai) {
     const preview = m ? `${esc(who)} : ${esc(String(m.content || '').replace(/[*`#>_]/g, '').replace(/\s+/g, ' ').slice(0, 90))}` : tr('Pas encore de message');
     const inVoice = c.kind === 'team' ? B.voiceIn(p.id, c.id).length : 0;
     const href = c.kind === 'ai' ? `#/p/${p.id}/atelier` : `#/p/${p.id}/discussion/${c.id}`;
-    return `<a class="chan-row" href="${href}">
+    return `<a class="chan-row" href="${href}" data-mute-ch="${c.id}" data-mute-name="${c.kind === 'ai' ? esc(tr('Atelier IA')) : `#${esc(c.name)}`}">
       <span class="chan-ico ${c.kind === 'ai' ? 'ai' : ''}">${icon(c.kind === 'ai' ? 'spark' : 'hash', 22)}</span>
       <span class="chan-text">
-        <span class="chan-top"><b>${c.kind === 'ai' ? tr('Atelier IA') : esc(c.name)}</b>${c.kind === 'team' ? aiAccessMark(c) : ''}${m ? `<small>${esc(when(m.created_at))}</small>` : ''}</span>
+        <span class="chan-top"><b>${c.kind === 'ai' ? tr('Atelier IA') : esc(c.name)}</b>${c.kind === 'team' ? aiAccessMark(c) : ''}${B.mutedMark?.('channel', c.id) || ''}${m ? `<small>${esc(when(m.created_at))}</small>` : ''}</span>
         <span class="chan-bottom"><span translate="no">${preview}</span>
           ${inVoice ? `<span class="chan-voice" title="${tr('En vocal')}">${icon('headphones', 14)} ${inVoice}</span>` : ''}
           <span class="unread-badge hidden" data-unread="channel:${c.id}"></span></span>
@@ -331,6 +334,7 @@ async function renderChannelList(el, p, channels, ai) {
     ${ai ? `<section><h2 class="sec-title">${tr('Avec les IA')}</h2>${row(ai)}<p class="muted small">${tr('Les IA écrivent ici, et dans les salons que vous leur ouvrez.')}</p></section>` : ''}
   </div>`;
   B.paintUnread(el);
+  B.bindMuteMenu?.($('.chan-list', el), '[data-mute-ch]', (a) => ({ kind: 'channel', id: a.dataset.muteCh, name: a.dataset.muteName || '' }));
   $('.add-channel', el).onclick = () => newChannel(p);
 
   // Médias et documents partagés dans ce salon (ils ne vont plus dans Documents depuis la 0.8.87, migration 052)

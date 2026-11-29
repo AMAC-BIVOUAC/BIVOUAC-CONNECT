@@ -291,7 +291,9 @@ B.on('unread', () => B.paintUnread());
 B.on('me', () => { if (B.me) B.renderSidebar(); });
 B.on('notification', (n) => {
   B.refreshBadge();
-  if (n.project_id && n.type !== 'reminder' && B.projectNotifyLevel(n.project_id) === 'mute') return; // projet en sourdine : la cloche seulement
+  // Projet en « Aucune notification », ou en sourdine (sauf si l'on me cite) : la cloche seulement
+  if (n.project_id && n.type !== 'reminder' && (B.projectNotifyLevel(n.project_id) === 'mute'
+    || (B.projectMutedUntil?.(n.project_id) && n.type !== 'mention'))) return;
   if (n.type !== 'ai_request') {
     B.playSound('notif');
     B.pcNotify(B.project(n.project_id)?.name || 'BIVOUAC-TECH', n.text, B.soundPrefs().notif, n.link || null,

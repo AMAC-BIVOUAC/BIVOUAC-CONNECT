@@ -51,8 +51,7 @@
     const el = $('#notes-badge');
     if (!el || !B.me) return;
     const n = (await B.dueNotes().catch(() => [])).length;
-    el.textContent = n ? String(n) : '';
-    el.classList.toggle('hidden', !n);
+    for (const b of [el, $('#bnav-notes')]) if (b) { b.textContent = n ? String(n) : ''; b.classList.toggle('hidden', !n); }
   };
   setInterval(() => B.refreshNotesBadge(), 5 * 60 * 1000);
 

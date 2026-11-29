@@ -81,13 +81,20 @@ B.openTask = (task, after) => {
   });
 };
 
-/** « Mes tâches » (Camp de base) : l'onglet Tâches, filtré sur moi (réglage de ce poste, comme le filtre par personne) */
-B.myTasksInProject = (pid) => {
-  store.set(`tasks-who:${pid}`, B.me.id);
+/**
+ * Ouvre l'onglet Tâches d'un projet avec un filtre de personne (réglage de ce poste, comme le filtre par personne) :
+ * who = mon id (« Mes tâches »), '' (toute l'équipe) ou 'none' (sans responsable). Options : hideDone = masquer les
+ * terminées (« encore à faire », Camp de base, Apo 29/11) ; go = false pour seulement poser les réglages (lien déjà suivi).
+ */
+B.tasksInProject = (pid, who, { hideDone = null, go = true } = {}) => {
+  store.set(`tasks-who:${pid}`, who);
+  if (hideDone !== null) store.set(`tasks-hide-done:${pid}`, hideDone);
   const key = tasksViewKey(pid);
   if (['people', 'calendar'].includes(store.get(key, ''))) store.set(key, B.isPhone() ? 'list' : 'kanban'); // ces vues n'ont pas de filtre
-  location.hash = `#/p/${pid}/taches`;
+  if (go) location.hash = `#/p/${pid}/taches`;
 };
+/** « Mes tâches » (Camp de base) : l'onglet Tâches, filtré sur moi */
+B.myTasksInProject = (pid) => B.tasksInProject(pid, B.me.id);
 
 /** Dernière vue de Tâches choisie (Tableau, Liste, Calendrier, Par personne), retenue PAR PROJET sur ce poste
  *  (téléphone à part : la Liste y est la vue par défaut). Avant le 25/11 : un seul réglage pour tous les projets,

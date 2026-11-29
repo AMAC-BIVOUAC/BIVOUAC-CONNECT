@@ -92,7 +92,7 @@
       <div id="voice-bar" class="voice-bar hidden"></div>
       <div class="me-row">
         <div id="me-card" class="me-card"></div>
-        <a href="#/settings" id="me-gear" class="me-gear" data-nav="settings" title="Paramètres" aria-label="Paramètres"><i data-icon="settings"></i></a>
+        <a href="#/settings" id="me-gear" class="me-gear" data-nav="settings" title="Paramètres" aria-label="Paramètres"><i data-icon="settings" data-size="26"></i></a>
       </div>
     </aside>
 
@@ -100,6 +100,11 @@
     <div id="main">
       <header id="topbar">
         <button id="menu-btn" class="icon-btn menu-btn" type="button" title="Menu" aria-controls="sidebar" aria-expanded="false"><i data-icon="list"></i></button>
+        <!-- Téléphone seulement (lot 5 d'Apo, 29/11) : mon avatar = Paramètres, puis la pastille de mon statut -->
+        <div class="top-me">
+          <a href="#/settings" id="top-me" class="top-me-av" title="Paramètres" aria-label="Paramètres"></a>
+          <button id="top-status" class="top-status" type="button" title="Mon statut" aria-label="Mon statut"><span class="presence"></span></button>
+        </div>
         <button id="search-btn" class="icon-btn search-btn" type="button" title="Rechercher" aria-label="Rechercher" aria-expanded="false"><i data-icon="search"></i></button>
         <div class="search" data-tour="search">
           <i data-icon="search"></i>
@@ -109,19 +114,18 @@
         <div class="top-actions">
           <button id="create-btn" class="create-btn" type="button" data-tour="quick" title="Créer" aria-label="Créer" aria-haspopup="menu"><i data-icon="plus"></i></button>
           <button id="req-btn" class="icon-btn req-btn hidden" type="button"><img src="assets/robot-tete.webp" alt="" width="30" height="30" /><span class="req-n hidden"></span></button>
-          <button id="bell-btn" class="icon-btn bell" type="button" title="Notifications" aria-label="Notifications" aria-haspopup="dialog" aria-expanded="false"><i data-icon="bell"></i><span id="bell-dot" class="dot hidden"></span></button>
-          <a href="#/settings" id="top-avatar" class="avatar-link" title="Paramètres"></a>
+          <button id="bell-btn" class="icon-btn bell" type="button" title="Notifications" aria-label="Notifications" aria-haspopup="dialog" aria-expanded="false"><i data-icon="bell"></i><span id="bell-dot" class="dot hidden"></span><span id="bell-n" class="bell-n hidden"></span></button>
         </div>
       </header>
       <main id="view" tabindex="-1"></main>
       <!-- Téléphone seulement (phone.js) : « en vocal » partout, puis la barre du bas.
-           Dans l'appli : Aujourd'hui · Projets · Messages · Moi. Dans un projet : ses 5 rubriques. -->
+           Dans l'appli : Aujourd'hui · Projets · Messages · Mes notes (Paramètres = mon avatar en haut à gauche, v0.8.99). Dans un projet : ses 5 rubriques. -->
       <div id="voice-pill" class="voice-pill hidden"></div>
       <nav id="bottom-nav" class="bottom-nav" aria-label="Menu principal">
         <a href="#/home" data-bnav="home"><span class="bnav-ico"><i data-icon="home"></i></span><span>Aujourd'hui</span></a>
         <a href="#/projects" data-bnav="projects"><span class="bnav-ico"><i data-icon="folder"></i></span><span>Projets</span></a>
         <a href="#/messages" data-bnav="messages"><span class="bnav-ico"><i data-icon="chat"></i></span><span>Messages</span><span id="bnav-dm" class="badge-count hidden"></span></a>
-        <a href="#/settings" data-bnav="settings"><span class="bnav-ico"><span id="bnav-me" class="bnav-me"></span></span><span>Moi</span></a>
+        <a href="#/notes" data-bnav="notes"><span class="bnav-ico"><i data-icon="edit"></i></span><span>Mes notes</span><span id="bnav-notes" class="badge-count hidden"></span></a>
       </nav>
       <nav id="project-nav" class="bottom-nav project-nav" aria-label="Rubriques du projet"></nav>
     </div>

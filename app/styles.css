@@ -371,6 +371,14 @@ textarea { resize: vertical; }
 
 #main { display: flex; flex-direction: column; min-width: 0; min-height: 0; }
 #topbar { display: flex; align-items: center; gap: 16px; padding: 12px 28px; background: var(--navy); }
+.top-me, .bell-n, .today-day-btn { display: none; } /* téléphone seulement (lot 5) */
+/* Sourdine façon Discord (lot 4) : petite icône à côté d'un projet ou d'un salon muet ; menu du clic droit */
+.muted-mark { display: inline-flex; flex: none; margin-left: var(--s-1); color: var(--muted); opacity: .85; }
+#sidebar .muted-mark, .channels .muted-mark { color: var(--on-navy-muted); }
+.mute-menu { min-width: 250px; }
+.mute-menu .pop-label { display: flex; align-items: center; gap: var(--s-1); margin-top: var(--s-2); }
+.mute-menu .pop-item .ico:last-child { margin-left: auto; color: var(--link); }
+.mute-menu .pop-note { display: block; max-width: 250px; padding: var(--s-1) var(--s-2) 0; white-space: normal; }
 .search { position: relative; flex: 0 1 420px; margin-left: auto; display: flex; align-items: center; gap: 8px; background: var(--navy-2); border-radius: var(--r-md); padding: 0 12px; color: var(--on-navy-muted); }
 .search input { background: none; border: 0; color: var(--card); padding: 9px 0; box-shadow: none; }
 .search input::placeholder { color: var(--on-navy-muted); }
@@ -2109,8 +2117,11 @@ input[type="checkbox"], input[type="radio"] { accent-color: var(--teal); }
 .nav-title-link:hover { color: var(--card); text-decoration: underline; }
 .me-row { display: flex; align-items: center; gap: var(--s-2); border-top: 1px solid var(--navy-3); margin-top: 10px; padding-top: 12px; }
 .me-row .me-card { flex: 1; min-width: 0; border-top: 0; margin-top: 0; padding: 0 8px; }
-.me-gear { color: var(--on-navy); padding: 8px; border-radius: var(--r-sm); display: inline-flex; flex: none; }
-.me-gear:hover, .me-gear.active { background: var(--navy-2); color: var(--card); }
+/* Couteau suisse des Paramètres : la seule entrée vers les Paramètres sur ordinateur (Apo, 29/11 : plus de bouton en haut
+   à droite), donc plus gros et bien visible */
+.me-gear { color: var(--card); background: var(--navy-2); width: 46px; height: 46px; border-radius: var(--r-md); display: inline-grid;
+  place-items: center; flex: none; }
+.me-gear:hover, .me-gear.active { background: var(--navy-3); color: var(--card); box-shadow: 0 0 0 2px var(--action); }
 
 /* La cloche : un panneau sous le bouton, plus une page */
 .bell-panel { position: fixed; top: 58px; right: 20px; z-index: 48; width: min(420px, calc(100vw - 24px)); max-height: min(70vh, 620px); display: flex; flex-direction: column;
@@ -2145,7 +2156,6 @@ input[type="checkbox"], input[type="radio"] { accent-color: var(--teal); }
   .bottom-nav .badge-count { position: absolute; top: 2px; left: calc(50% + 6px); margin: 0; }
   .bnav-me { display: inline-flex; }
   .bnav-me .avatar { box-shadow: none; }
-  #top-avatar { display: none; }      /* « Moi » est dans la barre du bas ; le « + » reste en haut (v0.8.86) */
   #view { padding-bottom: 0; }
   .bell-panel { top: 56px; left: 8px; right: 8px; width: auto; max-height: calc(100dvh - 150px); }
   .seg .ico { display: none; }
@@ -2207,6 +2217,9 @@ input[type="checkbox"], input[type="radio"] { accent-color: var(--teal); }
 .door-rows .door .n { position: static; }
 .door-go { color: var(--muted); display: inline-flex; flex: none; }
 .doors:not(.door-rows) .door-go { display: none; }
+/* Camp de base, colonne de gauche (Apo, 29/11) : « Mes tâches » et la rubrique Équipe en lignes avec flèche */
+#camp-todo .todo-doors { margin-top: var(--s-3); }
+#camp-todo .team-label { margin-top: var(--s-4); display: flex; align-items: center; gap: var(--s-2); }
 .where-go { display: inline-flex; align-items: center; gap: 2px; color: var(--link); font-weight: var(--fw-strong); font-size: var(--fs-small); white-space: nowrap; }
 .camp-grid .doors { align-content: start; }
 
@@ -2307,8 +2320,28 @@ input[type="checkbox"], input[type="radio"] { accent-color: var(--teal); }
   .search-btn { display: inline-flex; color: var(--on-navy); }
   .search { display: none; }
   body.search-open .search { display: flex; flex: 1 1 auto; }
-  body.search-open .search-btn ~ .top-actions, body.search-open .search-btn { display: none; }
+  body.search-open .search-btn ~ .top-actions, body.search-open .search-btn, body.search-open .top-me { display: none; }
   #topbar { justify-content: flex-end; }
+  /* Lot 5 (Apo, 29/11) : barre du haut BLANCHE. À gauche : mon avatar (Paramètres) puis la pastille de mon statut ;
+     à droite, depuis le bord : la cloche (avec le nombre de ce qui vous attend), le +, la loupe */
+  #topbar { background: var(--card); border-bottom: 1px solid var(--line); }
+  #topbar .icon-btn, #topbar .search-btn { color: var(--navy); }
+  #topbar .req-btn:hover { background: var(--column); }
+  .top-me { display: flex; align-items: center; gap: var(--s-1); margin-right: auto; }
+  .top-me-av { display: inline-flex; width: 44px; height: 44px; align-items: center; justify-content: center; border-radius: var(--r-round); }
+  .top-me-av .avatar { box-shadow: none; }
+  .top-status { width: 44px; height: 44px; display: grid; place-items: center; background: none; border: 0; padding: 0; cursor: pointer; }
+  .top-status .presence { position: static; width: 16px; height: 16px; border: 2px solid var(--card); box-shadow: 0 0 0 1px var(--line-strong); }
+  #bell-btn { position: relative; }
+  #bell-btn .dot { display: none; }
+  .bell-n { display: inline-grid; place-items: center; position: absolute; top: 2px; right: 0; min-width: 18px; height: 18px; padding: 0 4px;
+    border-radius: var(--r-round); background: var(--action); color: var(--card); font-size: var(--fs-label); font-weight: var(--fw-strong); }
+  .bell-n.hidden { display: none; }
+  #bottom-nav a { position: relative; }
+  #bottom-nav .badge-count { position: absolute; top: 2px; left: calc(50% + 8px); margin: 0; }
+  /* Aujourd'hui au téléphone : seulement le cadran « Bonjour » sur la scène ; ce qui vous attend est compté par la cloche */
+  .page.today:not(.show-day) #today-body { display: none; }
+  .today-day-btn { display: inline-flex; align-items: center; min-height: var(--touch); margin-top: var(--s-1); color: var(--link); font-weight: var(--fw-strong); }
   .bottom-nav { grid-template-columns: repeat(4, minmax(0, 1fr)); }
   .bottom-nav a { gap: 3px; }
   .bnav-ico { width: 56px; height: 30px; border-radius: var(--r-round); display: grid; place-items: center; }
