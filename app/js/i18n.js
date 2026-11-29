@@ -2476,7 +2476,23 @@ const EN = {
   "Reprendre l’enregistrement": "Resume recording",
   "Supprimer le message vocal": "Delete the voice message",
   "Vitesse de lecture": "Playback speed",
-  "Écouter le message vocal": "Play the voice message"
+  "Écouter le message vocal": "Play the voice message",
+  "Le serveur des notifications ne répond pas. Réessayez dans un moment.": "The notification server is not responding. Try again in a moment.",
+  "Ne plus proposer": "Don't ask again",
+  "Envoyer une notification d'essai": "Send a test notification",
+  "Pour l'essai : appuyez, puis quittez l'app tout de suite. La notification arrive en quelques secondes.": "To test: tap, then leave the app right away. The notification arrives within a few seconds.",
+  "{n} appareils reçoivent vos notifications :": "{n} devices receive your notifications:",
+  "{n} appareil reçoit vos notifications :": "{n} device receives your notifications:",
+  "Appareil": "Device",
+  "celui-ci": "this one",
+  "dernière notification le {d}": "last notification on {d}",
+  "ajouté le {d}": "added on {d}",
+  "Aucun appareil ne reçoit vos notifications quand l'app est fermée. Activez-les sur votre téléphone (app Android ou version web installée).": "No device receives your notifications when the app is closed. Turn them on on your phone (Android app or installed web version).",
+  "Aucun appareil enregistré : appuyez sur « Désactiver » puis « Activer ».": "No device registered: tap \"Turn off\" then \"Turn on\".",
+  "Envoyée sur {n} appareils.": "Sent to {n} devices.",
+  "Envoyée sur {n} appareil.": "Sent to {n} device.",
+  "Refusée par le service de notifications de l'appareil : appuyez sur « Désactiver » puis « Activer ».": "Rejected by the device's notification service: tap \"Turn off\" then \"Turn on\".",
+  "Notifications bloquées par le téléphone : Réglages → Applications → BIVOUAC → Notifications, puis revenez ici.": "Notifications blocked by the phone: Settings → Apps → BIVOUAC → Notifications, then come back here."
 };
 // ---- fin du dictionnaire
 

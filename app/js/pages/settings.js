@@ -181,6 +181,10 @@ B.pages.settings = async (view) => {
           <p><strong>${tr("Quand l'app est fermée (cet appareil)")}</strong></p>
           <div class="actions"><span class="muted small" id="push-state">…</span><span class="spacer"></span>
             <button type="button" class="btn hidden" id="push-toggle"></button></div>
+          <div class="actions hidden" id="push-test-row"><button type="button" class="btn" id="push-test">${tr("Envoyer une notification d'essai")}</button>
+            <span class="muted small" id="push-test-state"></span></div>
+          <p class="muted small hidden" id="push-test-help">${tr("Pour l'essai : appuyez, puis quittez l'app tout de suite. La notification arrive en quelques secondes.")}</p>
+          <div id="push-devices"></div>
         </div>` : ''}
         <p><strong>${tr('Pour moi, sur tous mes appareils')}</strong></p>
         <label class="check"><input type="checkbox" id="n-dm" ${B.notifySettings.prefs.dm ? 'checked' : ''} /> ${tr('Messages privés')}</label>
@@ -464,7 +468,9 @@ B.pages.settings = async (view) => {
       const st = await B.pushStatus();
       stateEl.textContent = {
         unsupported: tr("Ce navigateur ne reçoit pas de notifications quand l'app est fermée. Sur téléphone : installez l'app Android ou ajoutez la version web à l'écran d'accueil."),
-        denied: tr("Notifications bloquées par le navigateur : autorisez-les dans ses réglages (cadenas à gauche de l'adresse)."),
+        denied: B.isAndroidApp?.()
+          ? tr('Notifications bloquées par le téléphone : Réglages → Applications → BIVOUAC → Notifications, puis revenez ici.')
+          : tr("Notifications bloquées par le navigateur : autorisez-les dans ses réglages (cadenas à gauche de l'adresse)."),
         on: tr('Activées sur cet appareil.'),
         off: tr('Désactivées sur cet appareil.')
       }[st];
@@ -477,9 +483,45 @@ B.pages.settings = async (view) => {
       btn.disabled = true;
       try { await (btn.dataset.on ? B.disablePush() : B.enablePush()); } catch (e) { B.toast(esc(e.message), { type: 'error', timeout: 9000 }); }
       btn.disabled = false;
-      paint();
+      await paintAll();
     };
-    paint();
+    // Mes appareils qui reçoivent les notifications app fermée (v0.8.93) : pour voir d'un coup d'œil où ça coince
+    const devBox = $('#push-devices', pushBox);
+    const paintDevices = async () => {
+      const list = await B.listPushDevices().catch(() => []);
+      const when = (iso) => (iso ? new Date(iso).toLocaleDateString(B.locale(), { day: 'numeric', month: 'short' }) : '');
+      devBox.innerHTML = list.length
+        ? `<p class="muted small">${tr(list.length > 1 ? '{n} appareils reçoivent vos notifications :' : '{n} appareil reçoit vos notifications :', { n: list.length })}</p>
+          <ul class="push-devices">${list.map((d) => `<li><span translate="no">${esc(d.device || tr('Appareil'))}</span>${d.mine ? ` <span class="muted small">(${tr('celui-ci')})</span>` : ''}
+            <span class="muted small">· ${d.last_ok_at ? tr('dernière notification le {d}', { d: when(d.last_ok_at) }) : tr('ajouté le {d}', { d: when(d.created_at) })}</span>
+            <button type="button" class="link small" data-push-del="${esc(d.id)}">${tr('Retirer')}</button></li>`).join('')}</ul>`
+        : `<p class="muted small">${tr("Aucun appareil ne reçoit vos notifications quand l'app est fermée. Activez-les sur votre téléphone (app Android ou version web installée).")}</p>`;
+      $$('[data-push-del]', devBox).forEach((b) => b.onclick = async () => {
+        try { await B.removePushDevice(b.dataset.pushDel); } catch (e) { B.error(e); }
+        await paintAll();
+      });
+    };
+    const testBtn = $('#push-test', pushBox);
+    const testState = $('#push-test-state', pushBox);
+    testBtn.onclick = async () => {
+      testBtn.disabled = true;
+      testState.textContent = tr('Envoi…');
+      try {
+        const r = await B.testPush();
+        testState.textContent = !r.devices ? tr('Aucun appareil enregistré : appuyez sur « Désactiver » puis « Activer ».')
+          : r.sent ? tr(r.sent > 1 ? 'Envoyée sur {n} appareils.' : 'Envoyée sur {n} appareil.', { n: r.sent })
+          : tr("Refusée par le service de notifications de l'appareil : appuyez sur « Désactiver » puis « Activer ».");
+      } catch (e) { testState.textContent = e.message; }
+      testBtn.disabled = false;
+      paintDevices();
+    };
+    const paintAll = async () => {
+      await paint();
+      $('#push-test-row', pushBox).classList.toggle('hidden', !B.pushActive);
+      $('#push-test-help', pushBox).classList.toggle('hidden', !B.pushActive);
+      paintDevices();
+    };
+    paintAll();
   }
   const nTray = $('#n-tray', view);
   const nAuto = $('#n-autostart', view);

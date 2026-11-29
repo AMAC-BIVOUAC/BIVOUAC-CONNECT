@@ -3090,3 +3090,8 @@ body.guest-project #project-nav, .project.guest-view .atelier-link, .project.gue
 .ch-del-files .check-line { display: flex; align-items: center; gap: var(--s-2); margin: var(--s-3) 0 0; font-weight: var(--fw-strong); cursor: pointer; }
 .ch-del-files .check-line input { width: auto; margin: 0; }
 #ch-del-go:disabled { cursor: not-allowed; }
+
+/* Paramètres → Notifications : mes appareils qui reçoivent les notifications app fermée (v0.8.93) */
+.push-devices { list-style: none; margin: 0 0 8px; padding: 0; }
+.push-devices li { padding: 4px 0; min-width: 0; overflow-wrap: anywhere; }
+#push-test-row { flex-wrap: wrap; gap: 8px; align-items: center; }

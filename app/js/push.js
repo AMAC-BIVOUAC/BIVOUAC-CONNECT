@@ -101,9 +101,9 @@ async function saveSub(sub) {
 }
 
 /** Active les notifications app fermée sur cet appareil (demande l'autorisation du navigateur) */
-B.enablePush = async () => {
+B.enablePush = async ({ silent = false } = {}) => {
   if (!B.pushSupported()) throw new Error(tr("Ce navigateur ne sait pas recevoir de notifications quand l'app est fermée."));
-  const perm = await Notification.requestPermission();
+  const perm = silent ? Notification.permission : await Notification.requestPermission();
   if (perm !== 'granted') throw new Error(tr('Notifications refusées : autorisez-les dans les réglages du navigateur (cadenas à gauche de l\'adresse), puis réessayez.'));
   const { publicKey } = await fetch(PUSH_URL()).then((r) => r.json()).catch(() => ({}));
   if (!publicKey) throw new Error(tr("Les notifications ne sont pas encore prêtes côté serveur. Réessayez un peu plus tard."));
@@ -112,7 +112,6 @@ B.enablePush = async () => {
   if (!sub) sub = await reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: b64ToBytes(publicKey) });
   await saveSub(sub);
   B.pushActive = true;
-  store.set('push:asked', true);
 };
 
 /** Coupe les notifications app fermée sur cet appareil */
@@ -124,12 +123,37 @@ B.disablePush = async () => {
   B.pushActive = false;
 };
 
-/** Au démarrage : cet appareil reste rattaché à la personne connectée (changement de compte compris) */
+/** Au démarrage : cet appareil reste rattaché à la personne connectée (changement de compte compris).
+ *  Autorisation déjà donnée mais abonnement perdu (navigateur qui l'a renouvelé, données effacées, nouvelle APK) :
+ *  on le refait sans rien demander, sinon l'appareil ne recevrait plus rien sans que personne ne le sache (v0.8.93). */
 B.refreshPush = async () => {
   if (!B.pushSupported() || Notification.permission !== 'granted') return;
-  const sub = await currentSub().catch(() => null);
-  B.pushActive = !!sub;
-  if (sub) await saveSub(sub).catch(() => {});
+  let sub = await currentSub().catch(() => null);
+  if (!sub) {
+    try { await B.enablePush({ silent: true }); return; } catch { B.pushActive = false; return; }
+  }
+  B.pushActive = true;
+  await saveSub(sub).catch(() => {});
+};
+
+/** Notification d'essai sur mes appareils : renvoie { devices, sent, failed } (fonction « push », kind 'test') */
+B.testPush = async () => {
+  const { data, error } = await B.sb.functions.invoke('push', { body: { kind: 'test' } });
+  if (error) throw new Error(tr("Le serveur des notifications ne répond pas. Réessayez dans un moment."));
+  return data || { devices: 0, sent: 0, failed: 0 };
+};
+
+/** Mes appareils qui reçoivent les notifications app fermée (le mien est signalé) */
+B.listPushDevices = async () => {
+  const [{ data }, sub] = await Promise.all([
+    B.sb.from('push_subscriptions').select('id, device, endpoint, created_at, last_ok_at').order('created_at', { ascending: false }),
+    B.pushSupported() ? currentSub().catch(() => null) : null
+  ]);
+  return (data || []).map((d) => ({ ...d, mine: !!(sub && sub.endpoint === d.endpoint) }));
+};
+B.removePushDevice = async (id) => {
+  const { error } = await B.sb.from('push_subscriptions').delete().eq('id', id);
+  if (error) throw error;
 };
 
 /** Avant de se déconnecter : cet appareil ne reçoit plus rien pour ce compte */
@@ -138,21 +162,29 @@ B.forgetPushDevice = async () => {
   if (sub) await B.sb.from('push_subscriptions').delete().eq('endpoint', sub.endpoint).then(() => {}, () => {});
 };
 
-/** Proposé une fois (téléphone ou web app installée) : recevoir les notifications quand l'app est fermée */
+/** Proposé sur téléphone / web app installée / app Android tant que ce n'est pas activé (v0.8.93) :
+ *  avant, la question ne venait qu'une fois, 20 s, et disparaissait pour toujours : beaucoup ne l'avaient jamais vue.
+ *  Maintenant : de nouveau tous les 3 jours, jusqu'à « Activer » ou « Ne plus proposer ». */
+const OFFER_EVERY_MS = 3 * 24 * 3600 * 1000;
 B.offerPush = async () => {
-  if (store.get('push:asked') || (await B.pushStatus()) !== 'off') return;
+  if (store.get('push:never') || (await B.pushStatus()) !== 'off') return;
   if (!B.isPhone?.() && !matchMedia('(display-mode: standalone)').matches && !B.isAndroidApp?.()) return;
-  store.set('push:asked', true);
+  const last = Number(store.get('push:offered-at')) || 0;
+  if (Date.now() - last < OFFER_EVERY_MS) return;
+  store.set('push:offered-at', Date.now());
   B.toast(tr("Être prévenu des messages même quand l'app est fermée ?"), {
-    timeout: 20000,
+    timeout: 30000,
     actions: [[tr('Activer'), 'primary', () => B.enablePush().then(() => B.toast(tr('Notifications activées sur cet appareil.'), { type: 'success' }), (e) => B.toast(esc(e.message), { type: 'error', timeout: 9000 }))],
-      [tr('Plus tard'), '', () => {}]]
+      [tr('Plus tard'), '', () => {}],
+      [tr('Ne plus proposer'), '', () => store.set('push:never', true)]]
   });
 };
 
-// Clic sur une notification alors que l'app est déjà ouverte : le service worker demande d'aller au bon endroit
+// Clic sur une notification alors que l'app est déjà ouverte : le service worker demande d'aller au bon endroit.
+// Abonnement renouvelé par le navigateur (pushsubscriptionchange dans sw.js) : on enregistre le nouveau.
 if ('serviceWorker' in navigator) {
   navigator.serviceWorker.addEventListener('message', (e) => {
+    if (e.data?.type === 'bivouac:push-renewed' && B.me) { B.refreshPush().catch(() => {}); return; }
     const link = e.data?.type === 'bivouac:open' && e.data.link;
     if (typeof link === 'string' && /^#\/[\w\-/]*$/.test(link)) location.hash = link;
   });

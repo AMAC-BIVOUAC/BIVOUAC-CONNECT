@@ -4,7 +4,7 @@
 // sans connexion. Fichiers du site + (depuis la v0.8.82) dernières lectures de la base, pour lire hors connexion.
 // Le numéro est remplacé à la construction du site (scripts/build-web.mjs).
 // =====================================================================
-const CACHE = 'bivouac-0.8.92-mx1oroc9';
+const CACHE = 'bivouac-0.8.93-mx1slctn';
 const SHELL = ['./', 'index.html', 'styles.css', 'manifest.webmanifest'];
 
 self.addEventListener('install', (e) => {
@@ -110,4 +110,14 @@ self.addEventListener('notificationclick', (e) => {
     if (w) { w.postMessage({ type: 'bivouac:open', link: e.notification.data?.link || '#/home' }); return w.focus(); }
     return self.clients.openWindow(target);
   }));
+});
+
+// Le navigateur a renouvelé l'abonnement (rare, mais alors l'ancien ne reçoit plus rien) : on se réabonne avec la
+// même clé, et l'app ouverte enregistre le nouveau ; sinon elle le fera à la prochaine ouverture (B.refreshPush).
+self.addEventListener('pushsubscriptionchange', (e) => {
+  const key = e.oldSubscription?.options?.applicationServerKey;
+  e.waitUntil((key ? self.registration.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: key }) : Promise.resolve())
+    .catch(() => {})
+    .then(() => self.clients.matchAll({ type: 'window', includeUncontrolled: true }))
+    .then((wins) => wins.forEach((w) => w.postMessage({ type: 'bivouac:push-renewed' }))));
 });
