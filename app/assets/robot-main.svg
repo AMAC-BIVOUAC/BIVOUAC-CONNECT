@@ -1,0 +1,43 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 72 80" width="72" height="80">
+  <!-- Main du robot de Bivouac, chaleureuse (même style que robot-tete.webp) : doigts dodus, paume ouverte, petit cœur lumineux.
+       Légèrement penchée, comme quand on fait coucou. -->
+  <defs>
+    <radialGradient id="peau" cx="40%" cy="35%" r="75%">
+      <stop offset="0" stop-color="#FFF8EC"/>
+      <stop offset="1" stop-color="#F6E1C2"/>
+    </radialGradient>
+    <radialGradient id="lueur" cx="50%" cy="50%" r="50%">
+      <stop offset="0" stop-color="#FFB46B" stop-opacity=".55"/>
+      <stop offset="1" stop-color="#FFB46B" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+  <g transform="rotate(-12 36 44)">
+    <g stroke="#5A3A2A" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round" fill="url(#peau)">
+      <!-- doigts dodus, bouts bien ronds -->
+      <rect x="14" y="13" width="12" height="27" rx="6"/>
+      <rect x="27" y="7" width="12" height="31" rx="6"/>
+      <rect x="40" y="11" width="12" height="28" rx="6"/>
+      <!-- pouce -->
+      <rect x="49" y="30" width="12" height="20" rx="6" transform="rotate(35 55 40)"/>
+      <!-- paume, toute ronde -->
+      <path d="M12 32 h41 v12 c0 10 -7.5 17 -17 17 h-7 c-9.5 0 -17 -7 -17 -17 z"/>
+      <!-- poignet orange, arrondi -->
+      <rect x="19" y="59" width="31" height="14" rx="7" fill="#F28C28"/>
+    </g>
+    <!-- coussinets roses au bout des doigts -->
+    <g fill="#F7B79A" opacity=".85">
+      <ellipse cx="20" cy="19" rx="3" ry="2.2"/><ellipse cx="33" cy="13" rx="3" ry="2.2"/><ellipse cx="46" cy="17" rx="3" ry="2.2"/>
+    </g>
+    <!-- reflets doux -->
+    <g stroke="#FFFFFF" stroke-width="2" stroke-linecap="round" opacity=".9">
+      <path d="M17.5 18 v9"/><path d="M30.5 12 v10"/><path d="M43.5 16 v9"/>
+    </g>
+    <!-- cœur lumineux au creux de la paume -->
+    <circle cx="33" cy="45" r="11" fill="url(#lueur)"/>
+    <path d="M33 51 c-6 -4 -8.5 -7 -8.5 -10 c0 -2.6 2 -4.4 4.3 -4.4 c1.8 0 3.2 1 4.2 2.6 c1 -1.6 2.4 -2.6 4.2 -2.6 c2.3 0 4.3 1.8 4.3 4.4 c0 3 -2.5 6 -8.5 10 z"
+          fill="#FF8A5B" stroke="#5A3A2A" stroke-width="1.8" stroke-linejoin="round"/>
+    <path d="M28.6 40.5 c.6 -1 1.6 -1.4 2.4 -1.2" stroke="#FFFFFF" stroke-width="1.4" stroke-linecap="round" fill="none"/>
+    <!-- détail du poignet -->
+    <path d="M26 66 h17" stroke="#FFD2A3" stroke-width="2.2" stroke-linecap="round"/>
+  </g>
+</svg>

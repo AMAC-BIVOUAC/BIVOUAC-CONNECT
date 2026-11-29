@@ -145,7 +145,12 @@ const consentColumns = (c) => {
 /** Enregistre mes informations personnelles (et, s'il y en a, les cases de l'inscription) */
 B.savePersonal = async (x, consent = null) => {
   const { gender, ...clean } = x; // jamais de sexe (migration 031)
-  const { error } = await B.sb.from('profile_private').upsert({ id: B.me.id, ...clean, ...(consent ? consentColumns(consent) : {}) }, { onConflict: 'id' });
+  // Sans cases (Paramètres → Mon profil) : simple mise à jour. Un « upsert » tente d'abord une INSERTION, et le contrôle de la
+  // base (trg_private_guard) refuse cette ligne neuve sans les conditions acceptées, même si la ligne existe déjà
+  // (bug du 29/11 : « Acceptez les conditions… » en enregistrant Mes infos perso).
+  const { error } = consent
+    ? await B.sb.from('profile_private').upsert({ id: B.me.id, ...clean, ...consentColumns(consent) }, { onConflict: 'id' })
+    : await B.sb.from('profile_private').update(clean).eq('id', B.me.id);
   if (error) throw new Error(/naissance/i.test(error.message || '') ? tr('Date de naissance invalide.') : errText(error));
 };
 

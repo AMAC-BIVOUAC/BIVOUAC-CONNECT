@@ -387,7 +387,8 @@ const EN = {
   // ---------- Accueil ----------
   'Bonjour': 'Hello',
   'Bonsoir': 'Good evening',
-  '{hello} {name} ! 👋': '{hello} {name}! 👋',
+  '{hello} {name} !': '{hello} {name}!',
+  'Touchez le robot': 'Tap the robot',
   'Bienvenue sur votre camp de base.': 'Welcome to your base camp.',
   'Nouveau projet': 'New project',
   'Inviter un membre': 'Invite a member',

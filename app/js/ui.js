@@ -767,6 +767,7 @@ B.paintRequestBtn = () => {
   const c = $('.req-n', b);
   c.textContent = n ? String(n) : '';
   c.classList.toggle('hidden', !n);
+  B.reqRobotCount?.(n); // la tête du robot réagit : surprise à une nouvelle demande, étoiles quand une est traitée (robot.js)
 };
 $('#req-btn')?.addEventListener('click', () => {
   // d'abord celles qui attendent mon accord, puis celles acceptées sans réponse
@@ -799,7 +800,7 @@ B.openAiRequest = async (id) => {
   const open = pending || accepted;
   const m = B.modal(`
     <div class="req-head">
-      <img class="req-robot" src="assets/robot-tete.webp" alt="" width="72" height="72" />
+      ${B.robotHeadHtml ? B.robotHeadHtml('req-robot') : '<img class="req-robot" src="assets/robot-tete.webp" alt="" width="72" height="72" />'}
       <div><p class="card-label">${tr('Demande pour votre IA')}</p>
         <h2>${tr('{who} voudrait utiliser votre {ai}', { who: `<span translate="no">${esc(who.display_name)}</span>`, ai: esc(label) })}</h2></div>
     </div>
@@ -822,7 +823,16 @@ B.openAiRequest = async (id) => {
       : `<button class="btn primary" data-close>${tr('Fermer')}</button>`}</div>`);
   $('[data-close]', m)?.addEventListener('click', B.closeModal);
   const how = $('#req-how', m);
-  const done = (html) => {
+  // Le robot de la fenêtre suit la demande : surpris qu'on le demande, il réfléchit si c'est en cours, content si c'est
+  // traité, triste si c'est refusé ; il sourit au survol d'« Accepter » et fait la moue au survol de « Refuser » (robot.js)
+  const bot = B.bindRobotHead ? B.bindRobotHead($('.req-head', m), { greet: false }) : { react() {}, mood() {} };
+  bot.mood({ pending: 'smile', accepted: 'think', done: 'happy', refused: 'sad', error: 'sad' }[req.status] || 'smile');
+  if (pending) setTimeout(() => bot.react('wow', 1000), 250);
+  $('#req-yes', m)?.addEventListener('pointerenter', () => bot.react('happy', 1200));
+  $('#req-no', m)?.addEventListener('pointerenter', () => bot.react('sad', 1200));
+  const done = (html, face = 'laugh') => {
+    bot.mood(face === 'sad' ? 'sad' : 'happy');
+    if (face !== 'sad') bot.react(face, 1800);
     B.refreshRequests().catch(console.error);
     how.innerHTML = html;
     $('.req-actions', m).innerHTML = `<button class="btn primary" data-close>${tr('Fermer')}</button>`;
@@ -831,18 +841,20 @@ B.openAiRequest = async (id) => {
   };
   $('#req-no', m)?.addEventListener('click', async (e) => {
     e.target.disabled = true;
-    try { await B.refuseRequest(req); B.closeModal(); B.refreshRequests().catch(console.error); B.toast(tr('Demande refusée. {who} est prévenu·e.', { who: esc(who.display_name) })); }
-    catch (err) { e.target.disabled = false; B.error(err); }
+    bot.mood('sad');
+    try { await B.refuseRequest(req); await new Promise((r) => setTimeout(r, 450)); B.closeModal(); B.refreshRequests().catch(console.error); B.toast(tr('Demande refusée. {who} est prévenu·e.', { who: esc(who.display_name) })); }
+    catch (err) { e.target.disabled = false; bot.mood('smile'); B.error(err); }
   });
   $('#req-yes', m)?.addEventListener('click', (e) => {
     e.currentTarget.disabled = true;
     $('#req-no', m).disabled = true;
     if (withKey) {
+      bot.mood('think'); // son IA travaille
       how.innerHTML = `${icon('spark', 13)} ${tr('{ai} travaille pour {who}…', { ai: esc(label), who: esc(who.display_name) })}`;
       paintIcons(how);
       B.acceptRequest(req)
         .then(() => done(`${icon('check', 13)} ${tr('C’est fait : la réponse est dans l’Atelier IA.')} <a href="#/p/${req.project_id}/atelier" data-close>${tr('Voir')}</a>`))
-        .catch((err) => done(`<span class="error">${esc(errText(err))}</span>`));
+        .catch((err) => done(`<span class="error">${esc(errText(err))}</span>`, 'sad'));
       return;
     }
     // Dans le clic, sans attendre : sinon le navigateur bloque l'ouverture de l'IA
@@ -850,8 +862,8 @@ B.openAiRequest = async (id) => {
       .then((res) => done(`${icon('check', 13)} ${res.target === 'web'
         ? tr('{ai} s’ouvre dans votre navigateur avec la demande prête : envoyez-la.', { ai: esc(label) })
         : tr('Votre application {ai} s’ouvre avec la demande prête : envoyez-la.', { ai: esc(label) })}
-        <br>${tr('Si le texte n’y est pas, collez-le : il est déjà copié.')}`))
-      .catch((err) => done(`<span class="error">${esc(errText(err))}</span>`));
+        <br>${tr('Si le texte n’y est pas, collez-le : il est déjà copié.')}`, 'star'))
+      .catch((err) => done(`<span class="error">${esc(errText(err))}</span>`, 'sad'));
   });
 };
 

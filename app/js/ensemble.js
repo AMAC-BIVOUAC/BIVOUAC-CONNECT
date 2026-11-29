@@ -160,13 +160,13 @@ B.renderMemory = async (el, p) => {
 };
 
 // ---------------------------------------------------------------------
-// La veillée de la semaine : ce que l'équipe a fait ces 7 jours (étapes, décisions, tâches, documents, notes) et le
+// La veillée de la semaine : ce que l'équipe a fait depuis lundi (étapes, décisions, tâches, documents, notes) et le
 // prochain pas. Sur Aujourd'hui du vendredi 15 h au dimanche ; dans le Camp de base, toute la semaine.
 // ---------------------------------------------------------------------
 B.isVeillee = (d = new Date()) => (d.getDay() === 5 && d.getHours() >= 15) || d.getDay() === 6 || d.getDay() === 0;
 
 B.weekRecap = async (p) => {
-  const since = new Date(Date.now() - 7 * 864e5).toISOString();
+  const since = B.weekStart().toISOString(); // semaine du lundi au dimanche (Apo, 29/11)
   const [acts, items, done, files, notes] = await Promise.all([
     B.sb.from('activity').select('icon, text, actor_id, created_at').eq('project_id', p.id).gte('created_at', since).order('created_at').limit(300),
     B.sb.from('items').select('*').eq('project_id', p.id),

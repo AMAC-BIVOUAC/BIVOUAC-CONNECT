@@ -21,7 +21,7 @@ B.loadMyTasks = async () => {
 /** Range les tâches : en retard, aujourd'hui, en cours, cette semaine, plus tard / sans date */
 B.groupMyTasks = (tasks) => {
   const today = isoDay();
-  const week = isoDay(new Date(Date.now() + 7 * 86400000));
+  const week = B.weekEndDay(); // jusqu'au dimanche (semaine du lundi au dimanche)
   const g = { late: [], today: [], doing: [], week: [], later: [] };
   for (const t of tasks) {
     if (t.due_date && t.due_date < today) g.late.push(t);

@@ -51,6 +51,14 @@ B.dueHtml = (day) => {
   return `<span class="chip-date">${icon('calendar', 12)} ${B.daysUntil(day) <= 1 ? esc(B.daysText(day)) : esc(fmtDate(day))}</span>`;
 };
 
+/**
+ * Début de la semaine = lundi 0 h, heure de l'appareil (Apo, 29/11 : les semaines vont du lundi au dimanche, partout).
+ * Toute « cette semaine » de l'app part d'ici (Aujourd'hui, veillée, Mes tâches), jamais de « 7 derniers jours ».
+ */
+B.weekStart = (d = new Date()) => new Date(d.getFullYear(), d.getMonth(), d.getDate() - ((d.getDay() + 6) % 7));
+/** Dimanche de la semaine, en date ISO (AAAA-MM-JJ) */
+B.weekEndDay = (d = new Date()) => { const m = B.weekStart(d); return isoDay(new Date(m.getFullYear(), m.getMonth(), m.getDate() + 6)); };
+
 /** Mes tâches dans l'ordre où les faire : date passée, aujourd'hui, en cours, cette semaine, plus tard */
 B.orderMyTasks = (tasks) => {
   const g = B.groupMyTasks(tasks);
@@ -70,6 +78,7 @@ B.completeTask = async (t, after) => {
     }]]
   });
   B.loadProjects();
+  B.emit('task-done', t); // le robot du « Bonjour » se réjouit (robot.js)
   after?.();
   return true;
 };
@@ -122,9 +131,9 @@ B.pathOf = (items) => {
 };
 
 /** Tâches terminées récemment (activité « Tâche terminée : … »), les plus récentes d'abord */
-B.loadWins = async (projectIds, { days = null, limit = 200 } = {}) => {
+B.loadWins = async (projectIds, { days = null, since: from = null, limit = 200 } = {}) => {
   if (!projectIds.length) return [];
-  const since = days ? new Date(Date.now() - days * 86400000).toISOString() : null;
+  const since = from ? new Date(from).toISOString() : days ? new Date(Date.now() - days * 86400000).toISOString() : null;
   let q = B.sb.from('activity').select('*').in('project_id', projectIds).eq('icon', 'done');
   if (since) q = q.gte('created_at', since);
   const { data, error } = await q.order('created_at', { ascending: false }).limit(limit);

@@ -24,6 +24,10 @@
   --mint: #5ECDB5;            /* présence en ligne */
   --orange: #F28C28;          /* DESSIN seulement : logo, icônes, traits. Jamais de texte ni de bouton. */
   --sand: #F7E1C0;
+  --robot-screen: #596968;    /* écran du visage du robot (robot-tete.webp), recouvert pour dessiner ses expressions */
+  --robot-glow: #C4FFEB;      /* yeux et bouche lumineux du robot */
+  --robot-heart: #FF8A7A;     /* yeux en cœur, langue */
+  --robot-cheek: #FF9E8A;     /* joues roses */
   --action: #B4560A;          /* boutons principaux et compteurs (blanc dessus = 4,91) */
   --action-hover: #9A4808;
 
@@ -1865,6 +1869,32 @@ input[type="checkbox"], input[type="radio"] { accent-color: var(--teal); }
 /* audit 27/11 : le bandeau n'est plus teinté (une seule zone teintée par écran = « On vous attend ») */
 .today-hello { min-width: 0; }
 .today-hero h1 { margin: var(--s-1) 0; }
+/* Bonjour : la main et la tête du robot remplacent la 👋 (Apo, 29/11) ; la main fait coucou, coupé par .no-anim / reduced-motion */
+.hello-robot { display: inline-flex; align-items: flex-end; gap: 2px; margin-left: var(--s-2); vertical-align: -14px; }
+.hello-robot img { display: block; height: 1.25em; width: auto; }
+.hello-robot .hello-hand { height: 1.15em; transform-origin: 50% 90%; animation: hello-wave 2.4s ease-in-out 0.4s 2; cursor: pointer; }
+.hello-robot .hello-hand.waving { animation: hello-wave-again 2.4s ease-in-out; }
+@keyframes hello-wave { 0%, 60%, 100% { transform: rotate(0); } 10%, 30%, 50% { transform: rotate(16deg); } 20%, 40% { transform: rotate(-10deg); } }
+@keyframes hello-wave-again { 0%, 60%, 100% { transform: rotate(0); } 10%, 30%, 50% { transform: rotate(16deg); } 20%, 40% { transform: rotate(-10deg); } }
+/* Tête du robot : l'image + son visage dessiné par-dessus (robot.js) */
+.robot-head { position: relative; display: block; aspect-ratio: 235 / 240; cursor: pointer; touch-action: manipulation; user-select: none; }
+.robot-head img { width: 100%; height: 100%; object-fit: contain; display: block; }
+.hello-robot .robot-head { height: 1.75em; }
+.req-btn .robot-head { height: 30px; }
+.wait-ico.req-ico .robot-head { height: 30px; }
+/* Petites têtes : traits plus épais pour rester lisibles */
+.req-btn .robot-face .rf-line, .wait-ico .robot-face .rf-line { stroke-width: 9; }
+.robot-face { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; pointer-events: none; }
+.robot-face .rf-screen { fill: var(--robot-screen); }
+.robot-face .rf-glow { fill: var(--robot-glow); }
+.robot-face .rf-line { fill: none; stroke: var(--robot-glow); stroke-width: 6; stroke-linecap: round; stroke-linejoin: round; }
+.robot-face .rf-heart { fill: var(--robot-heart); }
+.robot-face .rf-cheek { fill: var(--robot-cheek); opacity: .55; }
+.robot-face .rf-expr { transform-box: fill-box; transform-origin: center; }
+.robot-head.rf-pop .rf-expr { animation: rf-pop .28s ease-out; }
+@keyframes rf-pop { 0% { transform: scale(.7); opacity: .4; } 70% { transform: scale(1.08); opacity: 1; } 100% { transform: scale(1); } }
+.no-anim .hello-robot .hello-hand, .no-anim .robot-head.rf-pop .rf-expr { animation: none; }
+@media (prefers-reduced-motion: reduce) { .hello-robot .hello-hand, .robot-head.rf-pop .rf-expr { animation: none; } }
 .today-sum { margin: 0; color: var(--text); }
 .today-date { margin: 0 0 var(--s-1); color: var(--muted); font-size: var(--fs-small); }
 .nowrap { white-space: nowrap; }

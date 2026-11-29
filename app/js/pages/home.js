@@ -20,7 +20,7 @@ B.pages.home = async (view) => {
     <div class="page today">
       <section class="today-hero">
         <div class="today-hello">
-          <h1>${tr('{hello} {name} ! 👋', { hello, name: esc(B.me.display_name) })}</h1>
+          <h1>${tr('{hello} {name} !', { hello, name: esc(B.me.display_name) })}<span class="hello-robot" aria-hidden="true" title="${esc(tr('Touchez le robot'))}"><img class="hello-hand" src="assets/robot-main.svg" alt="" width="30" height="34" />${B.robotHeadHtml('hello-head')}</span></h1>
           <p class="today-date">${esc(dateText.charAt(0).toUpperCase() + dateText.slice(1))}</p>
           <p class="today-sum" id="today-sum"></p>
           <div class="today-ambient" id="today-ambient" hidden></div>
@@ -28,6 +28,7 @@ B.pages.home = async (view) => {
       </section>
       <div id="today-body"><div class="loading">${tr('Chargement…')}</div></div>
     </div>`;
+  B.bindRobotHead?.($('.today-hello', view)); // visage du robot qui s'anime et réagit (robot.js)
   B.mountAmbiance?.(view); // fond animé (montagnes, chamois, feu de camp, marmotte) et son d'ambiance — ambiance.js
 
   let tasks = [], items = [], votes = [], mentions = [], wins = [], dueNotes = [];
@@ -41,7 +42,7 @@ B.pages.home = async (view) => {
         B.loadMyTasks(),
         B.sb.from('items').select('*').in('project_id', ids),
         B.sb.from('notifications').select('*').eq('user_id', B.me.id).eq('type', 'mention').is('read_at', null).order('created_at', { ascending: false }).limit(10),
-        B.loadWins(ids, { days: 7 }).catch(() => []),
+        B.loadWins(ids, { since: B.weekStart() }).catch(() => []),
         B.dueNotes?.().catch(() => []) || []
       ]);
       dueNotes = dn || [];
@@ -85,10 +86,12 @@ B.pages.home = async (view) => {
     // La semaine (tâches terminées par les équipes) : en pied de « Les prochains pas » (plus dans le bandeau, 29/11)
     let weekHtml = '';
     if (wins.length) {
-      const perDay = [...Array(7)].map((_, k) => { const d = isoDay(new Date(Date.now() - (6 - k) * 86400000)); return wins.filter((a) => isoDay(new Date(a.created_at)) === d).length; });
+      // Semaine du lundi au dimanche (Apo, 29/11) : une barre par jour, les jours à venir restent vides
+      const monday = B.weekStart();
+      const dayOf = (k) => new Date(monday.getFullYear(), monday.getMonth(), monday.getDate() + k);
+      const perDay = [...Array(7)].map((_, k) => { const d = isoDay(dayOf(k)); return wins.filter((a) => isoDay(new Date(a.created_at)) === d).length; });
       const max = Math.max(...perDay, 1);
       // Chaque barre porte l'initiale de son jour (L M M J V S D) et le nombre est lu par les lecteurs d'écran
-      const dayOf = (k) => new Date(Date.now() - (6 - k) * 86400000);
       weekHtml = `<div class="next-week" id="today-week"><span class="week-bars" role="img" aria-label="${esc(perDay.map((n, k) => `${dayOf(k).toLocaleDateString(B.locale(), { weekday: 'long' })} : ${n}`).join(', '))}">${perDay.map((n, k) => `<span class="week-day" title="${n}"><i class="${n ? '' : 'none'}"${n ? ` style="height:${Math.max(30, Math.round((n / max) * 100))}%"` : ''}></i><small aria-hidden="true">${esc(dayOf(k).toLocaleDateString(B.locale(), { weekday: 'narrow' }))}</small></span>`).join('')}</span>
         <span class="week-text"><b>${tr(wins.length > 1 ? '{n} tâches terminées' : '{n} tâche terminée', { n: wins.length })}</b><span>${tr('par vos équipes cette semaine')}</span></span></div>`;
     }
@@ -103,7 +106,7 @@ B.pages.home = async (view) => {
       <section class="card wait" id="today-wait">
         <div class="card-label wait-label"><span class="label-ico">${icon('bell', 15)}</span>${tr('On vous attend')}<span class="n">${waiting}</span></div>
         ${reqs.map((r) => `<div class="wait-row">
-            <span class="wait-ico req-ico"><img src="assets/robot-tete.webp" alt="" width="30" height="30" /></span>
+            <span class="wait-ico req-ico">${B.robotHeadHtml('wait-head')}</span>
             <div class="wait-text"><b>${tr(r.status === 'accepted' ? '{who} attend la réponse de votre {ai}' : '{who} veut utiliser votre {ai}', { who: `<span translate="no">${esc(B.person(r.requester_id).display_name)}</span>`, ai: esc(PROVIDERS[r.provider]?.label || r.provider) })}</b>
               <span class="meta">${projDot(B.project(r.project_id))}<span class="sep">·</span>${timeAgo(r.created_at)}</span></div>
             <button class="${btn()}" data-req="${r.id}">${tr('Voir')}</button>
@@ -172,6 +175,12 @@ B.pages.home = async (view) => {
       </section>`;
 
     body.innerHTML = `<div class="today-grid"><div class="today-main">${todoHtml}</div><div class="today-side">${waitHtml}${projHtml}</div></div>`;
+    // Les petites têtes de robot des demandes d'IA : vivantes, et contentes quand on survole « Voir » (robot.js)
+    $$('.wait-row', body).forEach((row) => {
+      if (!row.querySelector('[data-robot]')) return;
+      const bot = B.bindRobotHead(row, { greet: false, small: true, tap: false });
+      row.querySelector('[data-req]')?.addEventListener('pointerenter', () => bot.react('happy', 1200));
+    });
     B.paintUnread(body);
     paintAmbient();
   };
