@@ -512,7 +512,7 @@ const EN = {
   "Seulement quand on me mentionne": "Only when I'm mentioned",
   "Quand je ferme la fenêtre, BIVOUAC-TECH reste ouvert près de l'horloge pour me prévenir": "When I close the window, BIVOUAC-TECH keeps running near the clock to notify me",
   "Pour le fermer vraiment : clic droit sur son icône près de l'horloge → Quitter.": "To really close it: right-click its icon near the clock → Quit.",
-  "Activer le son d'ambiance (feu de camp, vent)": 'Turn on the ambient sound (campfire, wind)',
+  "Activer le son d'ambiance (feu, vent, lac, animaux)": 'Turn on the ambient sound (campfire, wind, lake, wildlife)',
   'Sur la version web, les clés API ne sont pas disponibles (elles restent sur votre PC). Branchez votre IA avec le connecteur : Paramètres → Mes IA.': 'API keys aren\'t available in the web version (they stay on your PC). Connect your AI with the connector: Settings → My AIs.',
   'Menu': 'Menu',
   // Reconnaître les IA de chacun (2026-11-07)

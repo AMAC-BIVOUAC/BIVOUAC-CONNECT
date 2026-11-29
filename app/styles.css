@@ -2664,8 +2664,13 @@ input[type="checkbox"], input[type="radio"] { accent-color: var(--teal); }
 
 /* Accueil : illustration fixe pendant le chargement et en cas d'échec. */
 .scn { position: absolute; inset: 0; overflow: hidden; pointer-events: none;
-  background: center / cover no-repeat url("assets/scenes/camp-jour-1000.webp"); }
+  background: 57% 70% / cover no-repeat url("assets/scenes/camp-jour-1000.webp"); } /* même point fixe que le moteur (le feu) */
 .scn[data-mode="nuit"] { background-image: url("assets/scenes/camp-nuit-1000.webp"); }
+/* Écran en hauteur : l'image de secours de la version téléphone, bas de l'image (personnages, feu) toujours visible */
+@media (max-aspect-ratio: 1/1) {
+  .scn { background-image: url("assets/scenes/camp-jour-mobile.webp"); background-position: 50% 100%; }
+  .scn[data-mode="nuit"] { background-image: url("assets/scenes/camp-nuit-mobile.webp"); }
+}
 .scn[data-scene="ready"] { background-image: none; }
 .scn canvas { display: block; width: 100%; height: 100%; }
 .scn:not([data-scene="ready"]) canvas { visibility: hidden; }

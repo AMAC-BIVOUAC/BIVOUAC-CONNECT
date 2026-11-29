@@ -1,26 +1,23 @@
 // Façade de la scène d’Aujourd’hui, partagée entre Electron et la PWA.
-// Le moteur et les images ne sont demandés qu’à la première visite de l’accueil.
+// Depuis le 29/11 (Amaury) : le campement du projet Godot « Bivouac_Dialogue_Long_Godot », transposé en canvas dans
+// src/assets/campement/campement.js (+ donnees.js, images .webp), et sa version téléphone (projet Godot « …_Mobile »,
+// src/assets/campement/mobile/) quand la zone est plus haute que large. Moteur et images ne sont demandés qu’à la première
+// visite de l’accueil, et seulement le décor du moment (jour ou nuit) de la version affichée.
 (() => {
   const B = window.B = window.B || {};
-  const runtimeURL = new URL('../assets/camp/camp-standalone.js', document.currentScript.src);
+  const base = new URL('../assets/campement/', document.currentScript.src);
   let pending;
 
+  // Le moteur charge lui-même ses données (version ordinateur ou téléphone) et ses images, selon la forme de la zone.
   function loadEngine() {
-    if (window.BivouacCamp) return Promise.resolve(window.BivouacCamp);
-    if (pending) return pending;
-    pending = new Promise((resolve, reject) => {
+    if (window.BivouacCampement) return Promise.resolve(window.BivouacCampement);
+    pending ||= new Promise((resolve, reject) => {
       const script = document.createElement('script');
-      script.src = runtimeURL.href;
-      script.onload = () => {
-        if (window.BivouacCamp?.mountCamp) resolve(window.BivouacCamp);
-        else reject(new Error('Moteur du campement indisponible'));
-      };
+      script.src = new URL('campement.js', base).href;
+      script.onload = () => (window.BivouacCampement?.mount ? resolve(window.BivouacCampement) : reject(new Error('Moteur du campement indisponible')));
       script.onerror = () => reject(new Error('Chargement du campement interrompu'));
       document.head.append(script);
-    }).catch((error) => {
-      pending = undefined;
-      throw error;
-    });
+    }).catch((error) => { pending = undefined; throw error; });
     return pending;
   }
 
@@ -36,7 +33,7 @@
     let disposed = false;
     const ready = loadEngine().then(async (module) => {
       if (disposed) return false;
-      engine = module.mountCamp(root, state);
+      engine = module.mount(root, state);
       await engine.ready;
       if (disposed) return false;
       root.dataset.scene = 'ready';
@@ -54,6 +51,8 @@
       el: root,
       ready,
       get mode() { return state.mode; },
+      /** Instant de la boucle, force du vent et du feu (pour accorder le son d'ambiance à l'image), ou null */
+      now() { return engine?.now?.() || null; },
       setMode(mode) {
         state.mode = modeName(mode);
         root.dataset.mode = state.mode;
