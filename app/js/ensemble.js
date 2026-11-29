@@ -238,16 +238,17 @@ B.renderCampfire = async (box) => {
   if (!groups.length) { box.innerHTML = ''; box.hidden = true; return; }
   const { data: chans } = await B.sb.from('channels').select('id, name, project_id').in('id', groups.map((g) => g.channelId));
   if (!box.isConnected) return;
-  box.hidden = false;
-  box.innerHTML = `<div class="card-label">${icon('headphones', 14)} ${tr('Autour du feu')}</div>
-    ${groups.map((g) => {
-      const c = (chans || []).find((x) => x.id === g.channelId);
-      const p = B.project(g.projectId);
-      if (!c || !p) return '';
-      return `<div class="campfire-row"><span class="campfire-people">${g.people.slice(0, 5).map((u) => avatar(B.person(u), 26)).join('')}</span>
-        <span class="campfire-where"><strong translate="no">#${esc(c.name)}</strong><small translate="no">${esc(p.name)} · ${tr(g.people.length > 1 ? '{n} personnes' : '{n} personne', { n: g.people.length })}</small></span>
-        <button class="btn small" data-fire-join="${esc(c.id)}" data-fire-pid="${esc(p.id)}">${icon('mic', 14)} ${tr('Rejoindre en silence')}</button></div>`;
-    }).join('')}`;
+  // UNE ligne dans le bandeau d'Aujourd'hui (critique du 27/11), seulement quand quelqu'un est en vocal :
+  // « 🔥 3 personnes autour du feu » puis un bouton par salon (« #général · Asso », on y entre micro coupé)
+  const live = groups.map((g) => ({ g, c: (chans || []).find((x) => x.id === g.channelId), p: B.project(g.projectId) })).filter((x) => x.c && x.p);
+  const everyone = [...new Set(live.flatMap((x) => x.g.people))];
+  const rows = live.length ? `<div class="fire-line">${icon('flame', 14)}
+      <span class="campfire-people">${everyone.slice(0, 4).map((u) => avatar(B.person(u), 22)).join('')}</span>
+      <span class="fire-text">${tr(everyone.length > 1 ? '{n} personnes autour du feu' : '{n} personne autour du feu', { n: everyone.length })}</span>
+      ${live.map(({ c, p }) => `<button class="btn small" data-fire-join="${esc(c.id)}" data-fire-pid="${esc(p.id)}" title="${esc(tr('Rejoindre, micro coupé'))}"
+        aria-label="${esc(tr('Rejoindre #{salon} ({projet}), micro coupé', { salon: c.name, projet: p.name }))}">${icon('mic', 14)} <span translate="no">#${esc(c.name)}&nbsp;· ${esc(p.name)}</span></button>`).join('')}</div>` : '';
+  box.hidden = !rows;
+  box.innerHTML = rows;
   paintIcons(box);
   box.onclick = async (e) => {
     const b = e.target.closest('[data-fire-join]');

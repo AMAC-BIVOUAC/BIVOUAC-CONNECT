@@ -283,12 +283,12 @@ B.pages.hub = async (el, p) => {
     const local = new Date(d - d.getTimezoneOffset() * 6e4).toISOString().slice(0, 16);
     const m = B.modal(`
       <h2>${tr('Soumettre une décision au vote')}</h2>
-      <label>${tr('La question')}</label><input id="vt-title" maxlength="200" value="${item ? esc(item.title) : ''}" placeholder="${tr('Ex. : On part sur quelle date pour le lancement ?')}" />
+      <label for="vt-title">${tr('La question')}</label><input id="vt-title" maxlength="200" value="${item ? esc(item.title) : ''}" placeholder="${tr('Ex. : On part sur quelle date pour le lancement ?')}" />
       <label>${tr('Les choix (2 à 6)')}</label>
       <div class="vote-inputs">${[1, 2, 3, 4, 5, 6].map((n) => `<input class="vt-opt" maxlength="80" placeholder="${tr('Choix {n}', { n })}" ${n > 3 ? 'hidden' : ''} />`).join('')}
         <button class="link small" id="vt-more">${icon('plus', 13)} ${tr('Ajouter un choix')}</button></div>
       <label class="check"><input type="checkbox" id="vt-multi" /> ${tr('Plusieurs réponses possibles (chacun peut cocher plusieurs choix)')}</label>
-      <label>${tr('Clôture du vote')}</label><input id="vt-until" type="datetime-local" value="${local}" />
+      <label for="vt-until">${tr('Clôture du vote')}</label><input id="vt-until" type="datetime-local" value="${local}" />
       <p class="muted small">${tr('Chaque membre a une voix, qu\'il peut changer jusqu\'à la clôture. Ensuite le résultat est définitif.')}</p>
       <p class="msg" id="vt-msg"></p>
       <div class="actions"><button class="btn" data-close>${tr('Annuler')}</button><button class="btn primary" id="vt-go">${tr('Lancer le vote')}</button></div>`);
@@ -408,12 +408,12 @@ B.pages.hub = async (el, p) => {
         ${[['task', tr('une tâche'), 'checksq'], ['milestone', tr('une étape du chemin'), 'route'], ['idea', tr('une idée'), 'bulb']]
           .map(([k, label, ic], n) => `<label class="follow-type ${n === 0 ? 'on' : ''}"><input type="radio" name="fu-type" value="${k}" ${n === 0 ? 'checked' : ''} />${icon(ic, 15)} ${label}</label>`).join('')}
       </div>
-      <label>${tr('Titre')}</label><input id="fu-title" maxlength="200" value="${esc(title.slice(0, 200))}" />
-      <label>${tr('Détails')}</label><textarea id="fu-body" rows="4" maxlength="5000">${esc(details)}</textarea>
+      <label for="fu-title">${tr('Titre')}</label><input id="fu-title" maxlength="200" value="${esc(title.slice(0, 200))}" />
+      <label for="fu-body">${tr('Détails')}</label><textarea id="fu-body" rows="4" maxlength="5000">${esc(details)}</textarea>
       <div class="form-row">
-        <div class="fu-assignee"><label>${tr('Responsable')}</label><select id="fu-who"><option value="">${tr('Personne pour l\'instant')}</option>
+        <div class="fu-assignee"><label for="fu-who">${tr('Responsable')}</label><select id="fu-who"><option value="">${tr('Personne pour l\'instant')}</option>
           ${members.map((x) => `<option value="${x.id}">${esc(x.display_name)}</option>`).join('')}</select></div>
-        <div class="fu-date"><label>${tr('Date (facultatif)')}</label><input id="fu-date" type="date" /></div>
+        <div class="fu-date"><label for="fu-date">${tr('Date (facultatif)')}</label><input id="fu-date" type="date" /></div>
       </div>
       <label class="check"><input type="checkbox" id="fu-done" checked /> ${tr('Marquer la décision comme appliquée')}</label>
       <p class="msg" id="fu-msg"></p>
@@ -476,9 +476,9 @@ B.pages.hub = async (el, p) => {
     const t = ITEM_TYPES[item.type];
     const m = B.modal(`
       <h2>${esc(((one) => one[0].toUpperCase() + one.slice(1))(tr(t.one)))}</h2>
-      <label>${tr('Titre')}</label><input id="it-title" maxlength="200" value="${esc(item.title)}" />
-      <label>${tr('Détails')}</label><textarea id="it-body" class="long-text" rows="10" maxlength="5000">${esc(item.body || '')}</textarea>
-      <label>${tr('Date (facultatif)')}</label><input id="it-date" type="date" value="${item.due_date || ''}" />
+      <label for="it-title">${tr('Titre')}</label><input id="it-title" maxlength="200" value="${esc(item.title)}" />
+      <label for="it-body">${tr('Détails')}</label><textarea id="it-body" class="long-text" rows="10" maxlength="5000">${esc(item.body || '')}</textarea>
+      <label for="it-date">${tr('Date (facultatif)')}</label><input id="it-date" type="date" value="${item.due_date || ''}" />
       ${item.type === 'milestone' ? `<label class="check"><input type="checkbox" id="it-major" ${item.major ? 'checked' : ''} /> ${tr('Étape majeure')} <span class="muted small">${tr('(un grand pas : plus visible sur le chemin)')}</span></label>` : ''}
       <p class="muted small">${tr('Ajouté par {who}', { who: esc(B.person(item.author_id).display_name) })} · ${timeAgo(item.created_at)}</p>
       <div class="actions">

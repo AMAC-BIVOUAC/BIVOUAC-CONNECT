@@ -27,10 +27,10 @@ B.pages.settings = async (view) => {
           <input type="file" id="s-photo-input" accept="image/*" class="hidden" />
         </div>
         <div class="form-row">
-          <div><label>${tr('Nom affiché')}</label><input id="s-name" maxlength="40" value="${esc(me.display_name)}" /></div>
-          <div><label>${tr('Pseudo (pour les @mentions)')}</label><input id="s-handle" maxlength="30" value="${esc(me.handle)}" /></div>
+          <div><label for="s-name">${tr('Nom affiché')}</label><input id="s-name" maxlength="40" value="${esc(me.display_name)}" /></div>
+          <div><label for="s-handle">${tr('Pseudo (pour les @mentions)')}</label><input id="s-handle" maxlength="30" value="${esc(me.handle)}" /></div>
         </div>
-        <label>${tr("Rôle / métier (affiché dans l'équipe)")}</label>
+        <label for="s-title">${tr("Rôle / métier (affiché dans l'équipe)")}</label>
         <input id="s-title" maxlength="60" value="${esc(me.title || '')}" placeholder="${tr('ex. Product designer, Chef de projet…')}" />
         ${'timezone' in me ? `<h3 class="set-sub">${tr('Lieu de résidence')}</h3>
         <p class="muted small">${tr('Visible par les membres de vos projets et par leurs IA : ils voient l’heure qu’il est chez vous. Votre adresse reste privée (Mes informations personnelles).')}</p>
@@ -52,7 +52,7 @@ B.pages.settings = async (view) => {
 
       <section class="card" data-sec="connexion">
         <div class="card-head"><h2>${tr('Connexion')}</h2></div>
-        <label>${tr('Adresse e-mail')}</label><input id="pw-email" disabled />
+        <label for="pw-email">${tr('Adresse e-mail')}</label><input id="pw-email" disabled />
         <h3 class="sub-h">${tr('Changer de mot de passe')}</h3>
         <form id="pw-form" autocomplete="off">
           <label for="pw-cur">${tr('Mot de passe actuel')}</label><input id="pw-cur" type="password" autocomplete="current-password" required />

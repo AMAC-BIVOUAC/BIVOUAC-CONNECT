@@ -10,7 +10,12 @@ function avatar(person, size = 36) {
   if (p.avatar && /^data:image\/(jpeg|png);base64,/.test(p.avatar)) {
     return `<img class="avatar photo" src="${esc(p.avatar)}" alt="" width="${size}" height="${size}" style="width:${size}px;height:${size}px" />`;
   }
-  return `<span class="avatar" style="width:${size}px;height:${size}px;font-size:${Math.round(size * 0.38)}px;background:${colorFor(p.id)}">${esc(initials(p.display_name))}</span>`;
+  // Couleur du texte choisie pour être lisible sur le fond (jamais blanc sur menthe) ; mini-avatar = une seule lettre, plus grande
+  const bg = colorFor(p.id);
+  const ini = initials(p.display_name);
+  const small = size < 26;
+  const fs = small ? Math.max(Math.round(size * 0.55), 9) : Math.round(size * 0.38);
+  return `<span class="avatar" style="width:${size}px;height:${size}px;font-size:${fs}px;background:${bg};color:${inkFor(bg)}">${esc(small ? ini.slice(0, 1) : ini)}</span>`;
 }
 
 /** Transforme une image choisie en photo de profil : carré central, 160 px, JPEG */
@@ -923,4 +928,55 @@ document.addEventListener('click', (e) => {
     e.preventDefault();
     window.bivouac.openExternal(a.href);
   }
+});
+
+// Accessibilité (audit « impeccable » du 27/11) : chaque champ doit avoir un nom pour les lecteurs d'écran.
+// Filet de sécurité pour tout l'écran : une étiquette posée juste avant un champ lui est reliée (for/id), et un champ
+// qui n'a qu'un texte d'exemple (placeholder) le reçoit aussi comme nom (aria-label, suivi s'il change).
+// Le mieux reste d'écrire <label for="…"> dans le code : ceci rattrape les oublis.
+(() => {
+  const FIELD = 'input:not([type="hidden"]):not([type="checkbox"]):not([type="radio"]):not([type="file"]), select, textarea';
+  let n = 0;
+  const named = (f) => f.labels?.length || f.getAttribute('aria-labelledby') ||
+    (f.getAttribute('aria-label') && !f.dataset.autoLabel) || f.getAttribute('aria-hidden') === 'true';
+  const fix = (f) => {
+    if (f.dataset.autoLabel) { // nom repris du texte d'exemple : le garder à jour
+      const ph = f.getAttribute('placeholder');
+      if (ph && f.getAttribute('aria-label') !== ph) f.setAttribute('aria-label', ph);
+      return;
+    }
+    if (named(f)) return;
+    const prev = f.previousElementSibling;
+    if (prev?.tagName === 'LABEL' && !prev.htmlFor && !prev.querySelector(FIELD)) {
+      if (!f.id) f.id = `fld-auto-${++n}`;
+      prev.htmlFor = f.id;
+      return;
+    }
+    const ph = f.getAttribute('placeholder');
+    if (ph) { f.setAttribute('aria-label', ph); f.dataset.autoLabel = '1'; }
+  };
+  const scan = (root) => {
+    if (root.nodeType !== 1) return;
+    if (root.matches(FIELD)) fix(root);
+    root.querySelectorAll?.(FIELD).forEach(fix);
+  };
+  const start = () => {
+    scan(document.body);
+    new MutationObserver((list) => {
+      for (const m of list) {
+        if (m.type === 'attributes') { if (m.target.matches?.(FIELD)) fix(m.target); continue; }
+        m.addedNodes.forEach(scan);
+      }
+    }).observe(document.body, { childList: true, subtree: true, attributes: true, attributeFilter: ['placeholder'] });
+  };
+  if (document.body) start(); else document.addEventListener('DOMContentLoaded', start);
+})();
+
+// « Aller au contenu » (audit 27/11) : pas un lien « #view » (l'adresse sert à la navigation), un bouton qui pose le focus
+document.addEventListener('click', (e) => {
+  if (!e.target.closest('#skip-link')) return;
+  const target = document.querySelector('#view h1') || document.getElementById('view');
+  if (target && !target.hasAttribute('tabindex') && target.id !== 'view') target.setAttribute('tabindex', '-1');
+  target?.focus();
+  target?.scrollIntoView?.({ block: 'start' });
 });

@@ -34,13 +34,13 @@ B.openTask = (task, after) => {
   const members = B.projectMembers(task.project_id);
   const m = B.modal(`
     <h2>${isNew ? tr('Nouvelle tâche') : tr('Tâche')}</h2>
-    <label>${tr('Titre')}</label><input id="tk-title" maxlength="200" value="${esc(task.title || '')}" placeholder="${tr('ex. Finaliser la maquette')}" />
-    <label>${tr('Description')}</label><textarea id="tk-desc" class="long-text" rows="10" maxlength="5000">${esc(task.description || '')}</textarea>
+    <label for="tk-title">${tr('Titre')}</label><input id="tk-title" maxlength="200" value="${esc(task.title || '')}" placeholder="${tr('ex. Finaliser la maquette')}" />
+    <label for="tk-desc">${tr('Description')}</label><textarea id="tk-desc" class="long-text" rows="10" maxlength="5000">${esc(task.description || '')}</textarea>
     <div class="form-row">
-      <div><label>${tr('Responsable')}</label><select id="tk-who"><option value="">${tr('— Personne —')}</option>
+      <div><label for="tk-who">${tr('Responsable')}</label><select id="tk-who"><option value="">${tr('— Personne —')}</option>
         ${members.map((p) => `<option value="${p.id}" ${p.id === task.assignee_id ? 'selected' : ''}>${esc(p.display_name)}</option>`).join('')}</select></div>
-      <div><label>${tr('Échéance')}</label><input id="tk-due" type="date" value="${task.due_date || ''}" /></div>
-      <div><label>${tr('Statut')}</label><select id="tk-status">${STATUSES.map(([v, l]) => `<option value="${v}" ${v === (task.status || 'todo') ? 'selected' : ''}>${tr(l)}</option>`).join('')}</select></div>
+      <div><label for="tk-due">${tr('Échéance')}</label><input id="tk-due" type="date" value="${task.due_date || ''}" /></div>
+      <div><label for="tk-status">${tr('Statut')}</label><select id="tk-status">${STATUSES.map(([v, l]) => `<option value="${v}" ${v === (task.status || 'todo') ? 'selected' : ''}>${tr(l)}</option>`).join('')}</select></div>
     </div>
     <div class="actions">
       ${isNew || !B.canDelete(task.project_id, task.created_by) ? '' : `<button class="btn danger-ghost" id="tk-del">${icon('trash', 15)} ${tr('Supprimer')}</button>`}

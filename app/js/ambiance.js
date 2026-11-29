@@ -189,7 +189,7 @@
     const paintBtn = () => {
       const on = soundWanted();
       btn.setAttribute('aria-pressed', String(on));
-      const label = (on ? tr("Couper le son d'ambiance") : tr("Activer le son d'ambiance (feu de camp, vent)")) + ` · ${tr('clic droit : volume')}`;
+      const label = (on ? tr("Couper le son d'ambiance") : tr("Activer le son d'ambiance (feu de camp, vent)")) + ` · ${tr('clic droit ou Maj+F10 : volume')}`;
       btn.title = label; btn.setAttribute('aria-label', label);
       btn.innerHTML = icon(on ? 'volume' : 'volumeoff', 18);
     };
@@ -207,7 +207,10 @@
     // Clic droit : régler le volume (comme pour le vocal)
     btn.oncontextmenu = (e) => {
       e.preventDefault();
-      const menu = B.popMenu(e.clientX, e.clientY, `
+      // Au clavier (Maj+F10, touche Menu), l'événement n'a pas de position : le menu s'ouvre au-dessus du bouton
+      const r = btn.getBoundingClientRect();
+      const kb = !e.clientX && !e.clientY;
+      const menu = B.popMenu(kb ? r.left : e.clientX, kb ? r.top : e.clientY, `
         <div class="pop-title">${icon('volume', 15)} ${tr("Son d'ambiance")}</div>
         <label class="pop-label" for="amb-vol">${tr('Volume')}</label>
         <div class="pop-range"><input id="amb-vol" type="range" min="0" max="100" step="5" value="${Math.round(level() * 100)}" /><span></span></div>

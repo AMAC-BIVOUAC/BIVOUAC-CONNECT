@@ -487,6 +487,16 @@ const EN = {
   "Son d'ambiance": 'Ambient sound',
   'Volume': 'Volume',
   'clic droit : volume': 'right-click: volume',
+  'clic droit ou Maj+F10 : volume': 'right-click or Shift+F10: volume',
+  '{n} choses vous attendent': '{n} things are waiting for you',
+  '{n} chose vous attend': '{n} thing is waiting for you',
+  'Rien ne vous attend': 'Nothing is waiting for you',
+  '{n} personnes autour du feu': '{n} people around the fire',
+  '{n} personne autour du feu': '{n} person around the fire',
+  'Rejoindre, micro coupé': 'Join, microphone off',
+  'Aller au contenu': 'Skip to content',
+  'Rejoindre #{salon} ({projet}), micro coupé': 'Join #{salon} ({projet}), microphone off',
+  'C’est la veillée : ce que vos équipes ont accompli': 'It’s campfire time: what your teams accomplished',
   "Message privé à {name}": "Private message to {name}",
   "Confiée à {name}": "Assigned to {name}",
   "Aide et contact": "Help and contact",
@@ -2502,8 +2512,8 @@ function translateStatic(root) {
     const key = n.nodeValue.trim();
     if (key && EN[key] !== undefined) n.nodeValue = n.nodeValue.replace(key, EN[key]);
   }
-  for (const el of root.querySelectorAll('[placeholder], [title]')) {
-    for (const attr of ['placeholder', 'title']) {
+  for (const el of root.querySelectorAll('[placeholder], [title], [aria-label]')) {
+    for (const attr of ['placeholder', 'title', 'aria-label']) {
       const v = el.getAttribute(attr);
       if (v && EN[v] !== undefined) el.setAttribute(attr, EN[v]);
     }

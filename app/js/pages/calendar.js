@@ -105,14 +105,14 @@ B.openEvent = (ev, after) => {
   const isNew = !ev.id;
   const m = B.modal(`
     <h2>${isNew ? tr('Nouvel événement') : tr('Événement')}</h2>
-    <label>${tr('Titre')}</label><input id="ev-title" maxlength="200" value="${esc(ev.title || '')}" placeholder="${tr('ex. Réunion de lancement')}" />
+    <label for="ev-title">${tr('Titre')}</label><input id="ev-title" maxlength="200" value="${esc(ev.title || '')}" placeholder="${tr('ex. Réunion de lancement')}" />
     <div class="form-row">
-      <div><label>${tr('Date')}</label><input id="ev-day" type="date" value="${esc(ev.day || isoDay())}" /></div>
-      <div><label>${tr('Début (facultatif)')}</label><input id="ev-start" type="time" value="${esc(hhmm(ev.start_time))}" /></div>
-      <div><label>${tr('Fin (facultatif)')}</label><input id="ev-end" type="time" value="${esc(hhmm(ev.end_time))}" /></div>
+      <div><label for="ev-day">${tr('Date')}</label><input id="ev-day" type="date" value="${esc(ev.day || isoDay())}" /></div>
+      <div><label for="ev-start">${tr('Début (facultatif)')}</label><input id="ev-start" type="time" value="${esc(hhmm(ev.start_time))}" /></div>
+      <div><label for="ev-end">${tr('Fin (facultatif)')}</label><input id="ev-end" type="time" value="${esc(hhmm(ev.end_time))}" /></div>
     </div>
     <p class="muted small">${tr("Sans heure, l'événement dure toute la journée.")}</p>
-    <label>${tr('Détails')}</label><textarea id="ev-desc" rows="3" maxlength="5000" placeholder="${tr('Lieu, lien de visio, ordre du jour…')}">${esc(ev.description || '')}</textarea>
+    <label for="ev-desc">${tr('Détails')}</label><textarea id="ev-desc" rows="3" maxlength="5000" placeholder="${tr('Lieu, lien de visio, ordre du jour…')}">${esc(ev.description || '')}</textarea>
     ${isNew ? '' : `<p class="muted small">${tr('Ajouté par {who}', { who: esc(B.person(ev.author_id).display_name) })}</p>`}
     <p class="msg" id="ev-msg"></p>
     <div class="actions">
@@ -151,8 +151,8 @@ B.openMilestone = (it, after) => {
   const m = B.modal(`
     <h2>${isNew ? tr('Nouvelle étape') : tr('Étape')}</h2>
     <p class="muted small">${tr('Une grande étape du projet, visible dans la feuille de route.')}</p>
-    <label>${tr('Titre')}</label><input id="ms-title" maxlength="200" value="${esc(it.title || '')}" placeholder="${tr('ex. Version de test prête')}" />
-    <label>${tr('Date')}</label><input id="ms-day" type="date" value="${esc(it.due_date || isoDay())}" />
+    <label for="ms-title">${tr('Titre')}</label><input id="ms-title" maxlength="200" value="${esc(it.title || '')}" placeholder="${tr('ex. Version de test prête')}" />
+    <label for="ms-day">${tr('Date')}</label><input id="ms-day" type="date" value="${esc(it.due_date || isoDay())}" />
     ${isNew ? '' : `<label class="check"><input type="checkbox" id="ms-done" ${it.done ? 'checked' : ''} /> ${tr('Atteinte')}</label>`}
     <div class="actions">
       ${isNew || !B.canDelete(it.project_id, it.author_id) ? '' : `<button class="btn danger-ghost" id="ms-del">${icon('trash', 15)} ${tr('Supprimer')}</button>`}

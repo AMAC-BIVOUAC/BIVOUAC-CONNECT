@@ -253,23 +253,23 @@
       const who = B.projectMembers(pid);
       const t = esc(firstLine(text)), body = esc(rest(text));
       $('#nv-fields', m).innerHTML = {
-        task: `<label>${tr('Titre')}</label><input id="nv-title" maxlength="200" value="${t}" />
-          <label>${tr('Description')}</label><textarea id="nv-desc" rows="4" maxlength="5000">${body}</textarea>
-          <div class="form-row"><div><label>${tr('Responsable')}</label><select id="nv-who"><option value="">${tr('— Personne —')}</option>
+        task: `<label for="nv-title">${tr('Titre')}</label><input id="nv-title" maxlength="200" value="${t}" />
+          <label for="nv-desc">${tr('Description')}</label><textarea id="nv-desc" rows="4" maxlength="5000">${body}</textarea>
+          <div class="form-row"><div><label for="nv-who">${tr('Responsable')}</label><select id="nv-who"><option value="">${tr('— Personne —')}</option>
             ${who.map((p) => `<option value="${p.id}" ${p.id === B.me.id ? 'selected' : ''}>${esc(p.display_name)}</option>`).join('')}</select></div>
-            <div><label>${tr('Échéance')}</label><input id="nv-due" type="date" /></div></div>`,
-        idea: `<label>${tr('L’idée')}</label><input id="nv-title" maxlength="200" value="${t}" />
-          <label>${tr('Détails (facultatif)')}</label><textarea id="nv-desc" rows="4" maxlength="5000">${body}</textarea>`,
-        decision: `<label>${tr('La question')}</label><input id="nv-title" maxlength="200" value="${t}" />
+            <div><label for="nv-due">${tr('Échéance')}</label><input id="nv-due" type="date" /></div></div>`,
+        idea: `<label for="nv-title">${tr('L’idée')}</label><input id="nv-title" maxlength="200" value="${t}" />
+          <label for="nv-desc">${tr('Détails (facultatif)')}</label><textarea id="nv-desc" rows="4" maxlength="5000">${body}</textarea>`,
+        decision: `<label for="nv-title">${tr('La question')}</label><input id="nv-title" maxlength="200" value="${t}" />
           <label>${tr('Les choix (2 à 6)')}</label>
           <div class="vote-inputs">${[1, 2, 3, 4, 5, 6].map((k) => `<input class="nv-opt" maxlength="80" placeholder="${tr('Choix {n}', { n: k })}" value="${k === 1 ? esc(tr('Oui')) : k === 2 ? esc(tr('Non')) : ''}" ${k > 3 ? 'hidden' : ''} />`).join('')}</div>
-          <label>${tr('Clôture du vote')}</label><input id="nv-until" type="datetime-local" value="${local}" />`,
-        event: `<label>${tr('Titre')}</label><input id="nv-title" maxlength="200" value="${t}" />
-          <div class="form-row"><div><label>${tr('Date')}</label><input id="nv-day" type="date" value="${isoDay()}" /></div>
-            <div><label>${tr('Début (facultatif)')}</label><input id="nv-start" type="time" /></div>
-            <div><label>${tr('Fin (facultatif)')}</label><input id="nv-end" type="time" /></div></div>
-          <label>${tr('Détails')}</label><textarea id="nv-desc" rows="3" maxlength="5000">${body}</textarea>`,
-        atelier: `<label>${tr('Le message')}</label><textarea id="nv-desc" rows="5" maxlength="4000">${esc(text)}</textarea>
+          <label for="nv-until">${tr('Clôture du vote')}</label><input id="nv-until" type="datetime-local" value="${local}" />`,
+        event: `<label for="nv-title">${tr('Titre')}</label><input id="nv-title" maxlength="200" value="${t}" />
+          <div class="form-row"><div><label for="nv-day">${tr('Date')}</label><input id="nv-day" type="date" value="${isoDay()}" /></div>
+            <div><label for="nv-start">${tr('Début (facultatif)')}</label><input id="nv-start" type="time" /></div>
+            <div><label for="nv-end">${tr('Fin (facultatif)')}</label><input id="nv-end" type="time" /></div></div>
+          <label for="nv-desc">${tr('Détails')}</label><textarea id="nv-desc" rows="3" maxlength="5000">${body}</textarea>`,
+        atelier: `<label for="nv-desc">${tr('Le message')}</label><textarea id="nv-desc" rows="5" maxlength="4000">${esc(text)}</textarea>
           <p class="muted small">${tr('Il part dans l’Atelier IA du projet, à votre nom. Mentionnez une IA (@claude…) pour la solliciter.')}</p>`
       }[kind];
       $('#nv-go', m).textContent = kind === 'atelier' ? tr('Envoyer') : tr('Créer');

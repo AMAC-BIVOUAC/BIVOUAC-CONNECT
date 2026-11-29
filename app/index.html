@@ -68,6 +68,8 @@
 
   <!-- ===================== APPLICATION ===================== -->
   <section id="app" class="hidden">
+    <!-- Accessibilité (audit 27/11) : premier élément au clavier, visible seulement quand il a le focus ; amène au contenu de la page -->
+    <button type="button" class="skip-link" id="skip-link">Aller au contenu</button>
     <aside id="sidebar">
       <a class="brand" href="#/home" data-tour="brand">
         <img class="brand-logo" src="assets/logo-blanc.svg" alt="BIVOUAC-TECH" width="210" height="74" />
@@ -111,7 +113,7 @@
           <a href="#/settings" id="top-avatar" class="avatar-link" title="Paramètres"></a>
         </div>
       </header>
-      <main id="view"></main>
+      <main id="view" tabindex="-1"></main>
       <!-- Téléphone seulement (phone.js) : « en vocal » partout, puis la barre du bas.
            Dans l'appli : Aujourd'hui · Projets · Messages · Moi. Dans un projet : ses 5 rubriques. -->
       <div id="voice-pill" class="voice-pill hidden"></div>

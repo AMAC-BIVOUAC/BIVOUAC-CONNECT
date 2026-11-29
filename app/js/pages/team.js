@@ -146,8 +146,8 @@ B.pages.team = async (el, p) => {
       <section class="card">
         <div class="card-head"><h2>${tr('Réglages du projet')}</h2></div>
         ${isOwner ? `
-          <label>${tr('Nom')}</label><input id="pj-name" maxlength="60" value="${esc(p.name)}" />
-          <label>${tr('Description')}</label><input id="pj-desc" maxlength="300" value="${esc(p.description || '')}" />
+          <label for="pj-name">${tr('Nom')}</label><input id="pj-name" maxlength="60" value="${esc(p.name)}" />
+          <label for="pj-desc">${tr('Description')}</label><input id="pj-desc" maxlength="300" value="${esc(p.description || '')}" />
           <div class="pj-look">
             <div><label for="pj-icon">${tr('Icône')}</label>
               <button type="button" class="pj-icon-btn" id="pj-icon" data-icon="${esc(p.icon || 'users')}" style="background:${esc(p.color)}"

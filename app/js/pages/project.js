@@ -220,8 +220,8 @@ async function renderDiscussion(el, p, channelId, { atelier = false } = {}) {
   // Responsables (Créateur, Administrateurs) : renommer / supprimer un salon (#général ne se supprime pas)
   $('#ch-rename', el)?.addEventListener('click', () => {
     const m = B.modal(`<h2>${tr('Modifier le salon')}</h2>
-      <label>${tr('Nom')}</label><input id="cr-name" maxlength="40" value="${esc(current.name)}" />
-      <label>${tr('Sujet (facultatif)')}</label><input id="cr-desc" maxlength="200" value="${esc(current.description || '')}" />
+      <label for="cr-name">${tr('Nom')}</label><input id="cr-name" maxlength="40" value="${esc(current.name)}" />
+      <label for="cr-desc">${tr('Sujet (facultatif)')}</label><input id="cr-desc" maxlength="200" value="${esc(current.description || '')}" />
       ${aiAccessFields(aiAccessOf(current))}
       <p class="msg" id="cr-msg"></p>
       <div class="actions"><span class="spacer"></span><button class="btn" data-close>${tr('Annuler')}</button><button class="btn primary" id="cr-ok">${tr('Enregistrer')}</button></div>`);

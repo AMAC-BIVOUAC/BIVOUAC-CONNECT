@@ -50,6 +50,18 @@ function colorFor(id) {
   return PALETTE[n % PALETTE.length];
 }
 
+/** Couleur du texte posé sur une couleur de PALETTE : nuit ou blanc, celui qui contraste le plus (audit du 27/11). */
+function inkFor(hex) {
+  const lum = (h) => {
+    const [r, g, b] = [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16) / 255)
+      .map((c) => (c <= 0.03928 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4));
+    return 0.2126 * r + 0.7152 * g + 0.0722 * b;
+  };
+  const bg = lum(hex);
+  const ratio = (a, b) => (Math.max(a, b) + 0.05) / (Math.min(a, b) + 0.05);
+  return ratio(bg, lum('#0E2A3B')) > ratio(bg, 1) ? 'var(--navy)' : 'var(--card)';
+}
+
 /** "de Paul" / "d'Amaury" */
 function de(name) {
   return /^[aeiouyhàâéèêëîïôûù]/i.test(name || '') ? `d'${name}` : `de ${name}`;
