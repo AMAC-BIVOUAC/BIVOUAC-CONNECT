@@ -568,6 +568,16 @@ async function renderDecider(el, p) {
         <span class="step-mark ${i.done || (i.vote_until && new Date(i.vote_until) <= new Date()) ? 'done' : ''}">${i.done || (i.vote_until && new Date(i.vote_until) <= new Date()) ? icon('check', 14) : ''}</span>
         <span class="tap-text"><b translate="no">${esc(i.title)}</b></span>${icon('chevron', 16)}</a>`).join('')}</section>` : ''}`;
     paintIcons(box);
+    // Venu de « Voter » sur Aujourd'hui (29/11) : on va droit à CE vote, mis en évidence, premier choix prêt au clavier
+    if (B.pendingVote) {
+      const card = $(`[data-vote="${CSS.escape(B.pendingVote)}"]`, box)?.closest('.vote-card');
+      B.pendingVote = null;
+      if (card) {
+        card.classList.add('flash');
+        card.scrollIntoView({ block: 'center', behavior: B.animationsOn?.() === false ? 'auto' : 'smooth' });
+        $('.vote-b', card)?.focus({ preventScroll: true });
+      }
+    }
   };
   el.addEventListener('click', async (e) => {
     if (e.target.closest('[data-new-vote-go]')) B.pendingNewVote = true; // « Tout le projet » ouvre la fenêtre du vote

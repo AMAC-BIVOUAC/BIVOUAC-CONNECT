@@ -1631,7 +1631,9 @@ video.mirror { transform: scaleX(-1); }
   .doc-table td:first-child { overflow-wrap: anywhere; }
   .doc-table td.doc-actions { padding-left: 0; padding-right: 0; white-space: normal; width: 80px; }
   /* Cases à cocher des listes (tâches, étapes) : assez grandes pour le doigt */
-  li.item > input[type="checkbox"] { width: 24px; height: 24px; flex: none; margin: 0; } /* étapes de « Tout le projet » */
+  li.item > .item-check input { width: 24px; height: 24px; flex: none; margin: 0; } /* étapes de « Tout le projet » */
+  /* zone de 44 px autour de la case de 24 px (2e audit, 29/11), sans déplacer la ligne */
+  li.item > .item-check { display: grid; place-items: center; width: var(--touch); height: var(--touch); margin: -10px; flex: none; cursor: pointer; }
 
   /* Fenêtres : plein écran ou presque */
   #modal, #modal.wide { width: 100%; max-width: calc(100vw - 16px); max-height: 92vh; padding: 18px 16px; border-radius: var(--r-lg); }
@@ -1804,8 +1806,8 @@ input[type="checkbox"], input[type="radio"] { accent-color: var(--teal); }
   select, textarea, input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="color"]):not([type="file"]) { min-height: var(--touch); }
   .btn:not(.tiny):not(.link), .composer .send { min-width: var(--touch); }
   h1 { font-size: var(--fs-title-sm); }
-  :where(.icon-btn, .tick, .btn.tiny, .link, .toast-close, .read-indicator, .menu-btn, .avatar-link, .pill, .who-chip, .cal-chip, .crumb, .mytask-title, .team-row > a, .reaction, .notif small a, .summit-title, .major-check, .thread-link, .weather-chip, .today-veillee a) { position: relative; }
-  :where(.icon-btn, .tick, .btn.tiny, .link, .toast-close, .read-indicator, .menu-btn, .avatar-link, .pill, .who-chip, .cal-chip, .crumb, .mytask-title, .team-row > a, .reaction, .notif small a, .summit-title, .major-check, .thread-link, .weather-chip, .today-veillee a)::after {
+  :where(.icon-btn, .tick, .btn.tiny, .link, .toast-close, .read-indicator, .menu-btn, .avatar-link, .pill, .who-chip, .cal-chip, .crumb, .mytask-title, .team-row > a, .reaction, .notif small a, .summit-title, .major-check, .thread-link, .weather-chip, .ambient-line .btn) { position: relative; }
+  :where(.icon-btn, .tick, .btn.tiny, .link, .toast-close, .read-indicator, .menu-btn, .avatar-link, .pill, .who-chip, .cal-chip, .crumb, .mytask-title, .team-row > a, .reaction, .notif small a, .summit-title, .major-check, .thread-link, .weather-chip, .ambient-line .btn)::after {
     content: ''; position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%);
     width: max(100%, var(--touch)); height: max(100%, var(--touch));
   }
@@ -1858,7 +1860,7 @@ input[type="checkbox"], input[type="radio"] { accent-color: var(--teal); }
 .win b { font-weight: var(--fw-strong); color: var(--title-info); }
 
 /* ---------- Aujourd'hui ---------- */
-.today-hero { display: flex; align-items: center; justify-content: space-between; gap: var(--s-5); padding: var(--s-5) var(--s-6); border-radius: var(--r-lg);
+.today-hero { display: flex; align-items: center; gap: var(--s-5); padding: var(--s-4) var(--s-6); border-radius: var(--r-lg);
   border: 1px solid var(--amb-chip-line); background: var(--amb-chip); backdrop-filter: blur(6px); margin-bottom: 18px; }
 /* audit 27/11 : le bandeau n'est plus teinté (une seule zone teintée par écran = « On vous attend ») */
 .today-hello { min-width: 0; }
@@ -1866,34 +1868,39 @@ input[type="checkbox"], input[type="radio"] { accent-color: var(--teal); }
 .today-sum { margin: 0; color: var(--text); }
 .today-date { margin: 0 0 var(--s-1); color: var(--muted); font-size: var(--fs-small); }
 .nowrap { white-space: nowrap; }
-/* Veillée et « Autour du feu » : une ligne chacune dans le bandeau (critique du 27/11) */
-.today-fire { display: flex; flex-direction: column; gap: var(--s-1); margin-top: var(--s-2); }
-.today-fire[hidden], .today-veillee[hidden] { display: none; }
-.fire-line { display: flex; align-items: center; gap: var(--s-2); flex-wrap: wrap; color: var(--title-decide); }
-.fire-text { font-weight: var(--fw-strong); color: var(--text); }
-.fire-text small { font-weight: var(--fw-text); color: var(--muted); font-size: var(--fs-small); }
-.today-veillee { margin: var(--s-2) 0 0; font-size: var(--fs-small); }
-.today-veillee > span { margin-right: var(--s-1); }
-.veillee-ico { display: inline-flex; vertical-align: -2px; color: var(--title-decide); }
+/* UNE ligne d'ambiance dans le bandeau : « Autour du feu », sinon la veillée (2e critique, 29/11) */
+.today-ambient { margin-top: var(--s-3); }
+.today-ambient[hidden] { display: none; }
+.ambient-line { display: flex; align-items: center; gap: var(--s-2); flex-wrap: wrap; color: var(--title-decide); }
+.ambient-text { color: var(--text); font-weight: var(--fw-strong); margin-right: var(--s-1); }
+.ambient-line .btn.small { display: inline-flex; align-items: center; gap: var(--s-1); }
+.veillee-ico { display: inline-flex; color: var(--title-decide); }
+.pop-dot { width: 9px; height: 9px; border-radius: var(--r-sm); flex: none; }
 /* Séparateur « · » des lignes d'infos : caché quand la ligne passe à la ligne (téléphone), jamais seul en début de ligne */
 .meta > .sep { margin: 0 -2px; }
 @media (max-width: 760px) { .wait-text .meta > .sep { display: none; } .wait-text .meta { column-gap: var(--s-3); } }
-.today-veillee a { color: var(--link); font-weight: var(--fw-strong); }
 /* Toute la ligne d'une tâche s'ouvre */
 .next-row.todo-row { cursor: pointer; }
 .next-row.todo-row:hover .next-title { color: var(--link); }
-.today-week { display: flex; align-items: center; gap: var(--s-4); flex: none; } /* plus de carte dans la carte (27/11) */
+/* La semaine : pied de « Les prochains pas » (29/11 ; plus dans le bandeau, où les lettres passaient sous 4,5:1 sur le décor) */
+.next-week { display: flex; align-items: center; gap: var(--s-4); margin-top: var(--s-4); padding-top: var(--s-4); border-top: 1px solid var(--line); }
 .week-bars { display: flex; align-items: flex-end; gap: 5px; height: 48px; }
 .week-day { display: flex; flex-direction: column; align-items: center; justify-content: flex-end; gap: 2px; height: 100%; }
 .week-day small { font-size: var(--fs-label); color: var(--muted); line-height: 1; }
 .week-day i { display: block; width: 10px; max-height: 32px; flex: none; }
 .week-bars i { width: 9px; border-radius: var(--r-sm); background: var(--done); }
-.week-bars i.none { background: var(--line); }
+.week-bars i.none { background: var(--line-strong); height: 4px; } /* jour sans tâche : un petit trait visible */
 .week-text { display: flex; flex-direction: column; }
 .week-text b { font-size: var(--fs-strong); font-weight: var(--fw-title); color: var(--title-info); }
 .week-text span { color: var(--muted); font-size: var(--fs-small); }
-.today-grid { display: grid; grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr); gap: 18px; align-items: start; }
+.today-grid { display: grid; grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr); gap: 18px; align-items: start; }
 .today-main, .today-side { min-width: 0; }
+/* Vos projets : une carte comme les autres (même étiquette), les portes en lignes dedans, sans second cadre */
+#today-projects .doors.door-rows { border: 0; border-radius: 0; background: none; }
+#today-projects .door-rows .door { padding-left: 0; padding-right: 0; }
+.vote-card.flash { animation: msg-flash 1.6s ease; }
+.no-anim .vote-card.flash { animation: none; }
+@media (prefers-reduced-motion: reduce) { .vote-card.flash { animation: none; } }
 .card.wait { background: var(--wait-bg); border: 1px solid var(--wait-line); box-shadow: none; }
 .wait-row { display: flex; align-items: center; gap: var(--s-4); padding: var(--s-3) 0; }
 .wait-row + .wait-row { border-top: 1px solid var(--wait-line); }
@@ -2306,7 +2313,7 @@ input[type="checkbox"], input[type="radio"] { accent-color: var(--teal); }
   /* Accueils : de l'air, et tout tient sans défiler */
   .page.today { padding: var(--s-4) var(--s-5) var(--s-5); }
   .today-hero { background: none; border: 0; padding: var(--s-2) 0 0; margin-bottom: var(--s-4); }
-  .today-week { display: none; }
+  .next-week { display: none; }
   .today-grid, .today-main, .today-side { gap: var(--s-6); display: flex; flex-direction: column; }
   .camp { padding: 0 0 var(--s-5); }
   .camp .landcard { border-radius: 0; border-left: 0; border-right: 0; margin: 0; }
@@ -3118,4 +3125,12 @@ body.guest-project #project-nav, .project.guest-view .atelier-link, .project.gue
   .set-compact .set-index { position: static; }
   .set-compact .page-head { display: flex; flex-direction: column; align-items: flex-start; gap: var(--s-1); }
   .set-desk .set-back { display: inline-flex; align-items: center; gap: var(--s-1); min-height: var(--touch); color: var(--link); font-weight: var(--fw-strong); text-decoration: none; }
+}
+
+/* 2e audit « impeccable » (29/11) : zones de toucher de 44 px au téléphone, là où charte.mjs ne passait pas
+   (cases « Messages privés / Son / Vibreur » de Paramètres → Notifications, Mes notes, choix d'un vote dans Tout le projet) */
+@media (max-width: 760px) {
+  label.check { min-height: var(--touch); }
+  .vote-opt { min-height: var(--touch); }
+  .sound-vol input[type="range"] { min-height: var(--touch); }
 }

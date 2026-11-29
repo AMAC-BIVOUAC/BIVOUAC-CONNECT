@@ -229,40 +229,55 @@ B.celebrateStep = (p, item) => {
 };
 
 // ---------------------------------------------------------------------
-// Autour du feu (Aujourd'hui) : les coéquipiers en vocal en ce moment, dans tous mes projets ; « Rejoindre en silence »
-// entre dans le vocal micro coupé (pour travailler ensemble sans parler, comme autour d'un feu).
+// Autour du feu (Aujourd'hui) : les coéquipiers en vocal en ce moment, dans tous mes projets ; « Rejoindre » entre dans
+// le vocal micro coupé (pour travailler ensemble sans parler, comme autour d'un feu).
+// 2e critique (29/11) : UNE ligne courte (« 🔥 Apo est autour du feu · Rejoindre ») ; plusieurs salons = un petit menu.
+// Renvoie vrai si la ligne est affichée (sinon Aujourd'hui peut y mettre la veillée).
 // ---------------------------------------------------------------------
+const joinFire = async (pid, cid) => {
+  const p = B.project(pid);
+  const { data: ch } = await B.sb.from('channels').select('*').eq('id', cid).maybeSingle();
+  if (!p || !ch) return;
+  location.hash = `#/p/${p.id}/discussion/${ch.id}`;
+  try {
+    await B.voiceJoin(p, ch);
+    if (B.voice && !B.voice.muted) B.voiceToggleMute();
+    B.toast(tr('Vous êtes autour du feu, micro coupé. Réactivez-le quand vous voulez parler.'), { timeout: 5000 });
+  } catch (err) { B.error(err); }
+};
 B.renderCampfire = async (box) => {
-  if (!box) return;
+  if (!box) return false;
   const groups = (B.voiceGatherings?.() || []).filter((g) => g.people.some((u) => u !== B.me.id));
-  if (!groups.length) { box.innerHTML = ''; box.hidden = true; return; }
+  if (!groups.length) { box.innerHTML = ''; box.hidden = true; return false; }
   const { data: chans } = await B.sb.from('channels').select('id, name, project_id').in('id', groups.map((g) => g.channelId));
-  if (!box.isConnected) return;
-  // UNE ligne dans le bandeau d'Aujourd'hui (critique du 27/11), seulement quand quelqu'un est en vocal :
-  // « 🔥 3 personnes autour du feu » puis un bouton par salon (« #général · Asso », on y entre micro coupé)
+  if (!box.isConnected) return false;
   const live = groups.map((g) => ({ g, c: (chans || []).find((x) => x.id === g.channelId), p: B.project(g.projectId) })).filter((x) => x.c && x.p);
-  const everyone = [...new Set(live.flatMap((x) => x.g.people))];
-  const rows = live.length ? `<div class="fire-line">${icon('flame', 14)}
-      <span class="campfire-people">${everyone.slice(0, 4).map((u) => avatar(B.person(u), 22)).join('')}</span>
-      <span class="fire-text">${tr(everyone.length > 1 ? '{n} personnes autour du feu' : '{n} personne autour du feu', { n: everyone.length })}</span>
-      ${live.map(({ c, p }) => `<button class="btn small" data-fire-join="${esc(c.id)}" data-fire-pid="${esc(p.id)}" title="${esc(tr('Rejoindre, micro coupé'))}"
-        aria-label="${esc(tr('Rejoindre #{salon} ({projet}), micro coupé', { salon: c.name, projet: p.name }))}">${icon('mic', 14)} <span translate="no">#${esc(c.name)}&nbsp;· ${esc(p.name)}</span></button>`).join('')}</div>` : '';
-  box.hidden = !rows;
-  box.innerHTML = rows;
+  if (!live.length) { box.innerHTML = ''; box.hidden = true; return false; }
+  const others = [...new Set(live.flatMap((x) => x.g.people))].filter((u) => u !== B.me.id);
+  const text = others.length > 1 ? tr('{n} personnes autour du feu', { n: others.length })
+    : tr('{who} est autour du feu', { who: `<span translate="no">${esc(B.person(others[0]).display_name)}</span>` });
+  const one = live.length === 1 ? live[0] : null;
+  box.innerHTML = `<div class="ambient-line fire-line">${icon('flame', 14)}
+      <span class="campfire-people">${others.slice(0, 3).map((u) => avatar(B.person(u), 22)).join('')}</span>
+      <span class="ambient-text">${text}</span>
+      ${one ? `<button class="btn small" data-fire-join="${esc(one.c.id)}" data-fire-pid="${esc(one.p.id)}"
+          aria-label="${esc(tr('Rejoindre #{salon} ({projet}), micro coupé', { salon: one.c.name, projet: one.p.name }))}">${icon('mic', 14)} ${tr('Rejoindre')}</button>`
+        : `<button class="btn small" data-fire-pick aria-haspopup="menu">${icon('mic', 14)} ${tr('Rejoindre')}${icon('down', 14)}</button>`}</div>`;
+  box.hidden = false;
   paintIcons(box);
-  box.onclick = async (e) => {
+  box.onclick = (e) => {
     const b = e.target.closest('[data-fire-join]');
-    if (!b) return;
-    const p = B.project(b.dataset.firePid);
-    const { data: ch } = await B.sb.from('channels').select('*').eq('id', b.dataset.fireJoin).maybeSingle();
-    if (!p || !ch) return;
-    location.hash = `#/p/${p.id}/discussion/${ch.id}`;
-    try {
-      await B.voiceJoin(p, ch);
-      if (B.voice && !B.voice.muted) B.voiceToggleMute();
-      B.toast(tr('Vous êtes autour du feu, micro coupé. Réactivez-le quand vous voulez parler.'), { timeout: 5000 });
-    } catch (err) { B.error(err); }
+    if (b) return joinFire(b.dataset.firePid, b.dataset.fireJoin);
+    const pick = e.target.closest('[data-fire-pick]');
+    if (!pick) return;
+    const r = pick.getBoundingClientRect();
+    const m = B.popMenu(r.left, r.bottom + 6, live.map(({ c, p, g }) => `<button class="pop-item" data-c="${esc(c.id)}" data-p="${esc(p.id)}">${icon('mic', 16)}
+      <span translate="no">#${esc(c.name)} · ${esc(p.name)}</span><small>${g.people.length}</small></button>`).join(''));
+    paintIcons(m);
+    m.onclick = (ev) => { const it = ev.target.closest('[data-c]'); if (!it) return; B.closePopMenu(); joinFire(it.dataset.p, it.dataset.c); };
+    $('.pop-item', m)?.focus();
   };
+  return true;
 };
 
 // ---------------------------------------------------------------------

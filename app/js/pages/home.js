@@ -5,7 +5,10 @@
 // Règle de clarté : un écran = une question (« que dois-je faire ? »), tient sans défiler sur téléphone.
 // Une seule carte teintée (« On vous attend »), une seule carte principale (« Les prochains pas »).
 // Critique « impeccable » du 27/11 (AMELIORATIONS-DESIGN.md) : la veillée et « Autour du feu » sont des lignes du bandeau
-// (plus des cartes), le bandeau n'est plus teinté, toute la ligne d'une tâche l'ouvre, « Voter » ouvre « À décider ».
+// (plus des cartes), le bandeau n'est plus teinté, toute la ligne d'une tâche l'ouvre.
+// 2e critique (29/11, Amaury) : bandeau = bonjour + UNE ligne de résumé + UNE ligne d'ambiance (le feu, sinon la veillée) ;
+// « Les prochains pas » en premier (carte principale, avec la semaine en pied de carte) ; « On vous attend » et « Vos projets »
+// à côté (dessous au téléphone) ; « Voter » ouvre « À décider » sur CE vote (B.pendingVote, camp.js).
 // Les actions rapides sont dans le bouton « Créer » de la barre du haut (steps.js).
 // =====================================================================
 
@@ -20,10 +23,8 @@ B.pages.home = async (view) => {
           <h1>${tr('{hello} {name} ! 👋', { hello, name: esc(B.me.display_name) })}</h1>
           <p class="today-date">${esc(dateText.charAt(0).toUpperCase() + dateText.slice(1))}</p>
           <p class="today-sum" id="today-sum"></p>
-          <div class="today-fire" id="today-fire" hidden></div>
-          <p class="today-veillee" id="today-veillee" hidden></p>
+          <div class="today-ambient" id="today-ambient" hidden></div>
         </div>
-        <div class="today-week hidden" id="today-week"></div>
       </section>
       <div id="today-body"><div class="loading">${tr('Chargement…')}</div></div>
     </div>`;
@@ -81,21 +82,23 @@ B.pages.home = async (view) => {
       waiting ? tr(waiting > 1 ? '{n} choses vous attendent' : '{n} chose vous attend', { n: waiting }) : tr('Rien ne vous attend'),
       tasks.length ? tr(tasks.length > 1 ? '{n} tâches pour vous' : '{n} tâche pour vous', { n: tasks.length }) : tr('aucune tâche pour vous')
     ].map((t, k, all) => `<span class="nowrap">${esc(t)}${k < all.length - 1 ? '&nbsp;·' : ''}</span>`).join(' ');
-    const week = $('#today-week', view);
-    week.classList.toggle('hidden', !wins.length);
+    // La semaine (tâches terminées par les équipes) : en pied de « Les prochains pas » (plus dans le bandeau, 29/11)
+    let weekHtml = '';
     if (wins.length) {
       const perDay = [...Array(7)].map((_, k) => { const d = isoDay(new Date(Date.now() - (6 - k) * 86400000)); return wins.filter((a) => isoDay(new Date(a.created_at)) === d).length; });
       const max = Math.max(...perDay, 1);
       // Chaque barre porte l'initiale de son jour (L M M J V S D) et le nombre est lu par les lecteurs d'écran
       const dayOf = (k) => new Date(Date.now() - (6 - k) * 86400000);
-      week.innerHTML = `<span class="week-bars" role="img" aria-label="${esc(perDay.map((n, k) => `${dayOf(k).toLocaleDateString(B.locale(), { weekday: 'long' })} : ${n}`).join(', '))}">${perDay.map((n, k) => `<span class="week-day" title="${n}"><i class="${n ? '' : 'none'}" style="height:${n ? Math.max(30, Math.round((n / max) * 100)) : 18}%"></i><small aria-hidden="true">${esc(dayOf(k).toLocaleDateString(B.locale(), { weekday: 'narrow' }))}</small></span>`).join('')}</span>
-        <span class="week-text"><b>${tr(wins.length > 1 ? '{n} tâches terminées' : '{n} tâche terminée', { n: wins.length })}</b><span>${tr('par vos équipes cette semaine')}</span></span>`;
+      weekHtml = `<div class="next-week" id="today-week"><span class="week-bars" role="img" aria-label="${esc(perDay.map((n, k) => `${dayOf(k).toLocaleDateString(B.locale(), { weekday: 'long' })} : ${n}`).join(', '))}">${perDay.map((n, k) => `<span class="week-day" title="${n}"><i class="${n ? '' : 'none'}"${n ? ` style="height:${Math.max(30, Math.round((n / max) * 100))}%"` : ''}></i><small aria-hidden="true">${esc(dayOf(k).toLocaleDateString(B.locale(), { weekday: 'narrow' }))}</small></span>`).join('')}</span>
+        <span class="week-text"><b>${tr(wins.length > 1 ? '{n} tâches terminées' : '{n} tâche terminée', { n: wins.length })}</b><span>${tr('par vos équipes cette semaine')}</span></span></div>`;
     }
 
     const projDot = (p) => `<i class="dot" style="background:${esc(p?.color || '')}"></i><span translate="no">${esc(p?.name || '')}</span>`;
     const until = (i) => new Date(i.vote_until).toLocaleString(B.locale(), { weekday: 'long', hour: '2-digit', minute: '2-digit' });
 
-    // On vous attend : la seule carte teintée (titres neutres, seul le bouton est orange)
+    // On vous attend : la seule carte teintée (titres neutres). Un seul bouton plein : celui de la première ligne (la plus pressée)
+    let firstBtn = true;
+    const btn = () => { const c = firstBtn ? 'btn primary' : 'btn'; firstBtn = false; return c; };
     const waitHtml = waiting ? `
       <section class="card wait" id="today-wait">
         <div class="card-label wait-label"><span class="label-ico">${icon('bell', 15)}</span>${tr('On vous attend')}<span class="n">${waiting}</span></div>
@@ -103,7 +106,7 @@ B.pages.home = async (view) => {
             <span class="wait-ico req-ico"><img src="assets/robot-tete.webp" alt="" width="30" height="30" /></span>
             <div class="wait-text"><b>${tr(r.status === 'accepted' ? '{who} attend la réponse de votre {ai}' : '{who} veut utiliser votre {ai}', { who: `<span translate="no">${esc(B.person(r.requester_id).display_name)}</span>`, ai: esc(PROVIDERS[r.provider]?.label || r.provider) })}</b>
               <span class="meta">${projDot(B.project(r.project_id))}<span class="sep">·</span>${timeAgo(r.created_at)}</span></div>
-            <button class="btn primary" data-req="${r.id}">${tr('Voir')}</button>
+            <button class="${btn()}" data-req="${r.id}">${tr('Voir')}</button>
           </div>`).join('')}
         ${wv.map((i) => {
           const voted = new Set(votes.filter((v) => v.item_id === i.id).map((v) => v.user_id)).size;
@@ -111,20 +114,20 @@ B.pages.home = async (view) => {
             <span class="wait-ico">${icon('decision', 18)}</span>
             <div class="wait-text"><b>${tr('Vote : {title}', { title: `<span translate="no">${esc(i.title)}</span>` })}</b>
               <span class="meta">${projDot(B.project(i.project_id))}<span class="sep">·</span>${tr('se termine {when}', { when: esc(until(i)) })}${voted ? `<span class="sep">·</span>${tr(voted > 1 ? '{n} ont déjà voté' : '{n} a déjà voté', { n: voted })}` : ''}</span></div>
-            <a class="btn primary" href="#/p/${i.project_id}/projet/decider">${tr('Voter')}</a>
+            <a class="${btn()}" href="#/p/${i.project_id}/projet/decider" data-vote-go="${i.id}">${tr('Voter')}</a>
           </div>`;
         }).join('')}
         ${mentions.map((n) => `<div class="wait-row">
             <span class="wait-ico">${icon('at', 18)}</span>
             <div class="wait-text"><b translate="no">${esc(n.text)}</b>
               <span class="meta">${n.project_id ? `${projDot(B.project(n.project_id))}<span class="sep">·</span>` : ''}${timeAgo(n.created_at)}</span></div>
-            <button class="btn" data-answer="${n.id}">${tr('Répondre')}</button>
+            <button class="${btn()}" data-answer="${n.id}">${tr('Répondre')}</button>
           </div>`).join('')}
         ${dueNotes.map((n) => `<div class="wait-row">
             <span class="wait-ico">${icon('edit', 18)}</span>
             <div class="wait-text"><b translate="no">${esc((n.content || '').trim().split('\n')[0].slice(0, 140) || tr('Note vocale'))}</b>
               <span class="meta">${tr('Rappel de Mes notes')}<span class="sep">·</span>${timeAgo(n.remind_at)}</span></div>
-            <a class="btn" href="#/notes/${n.id}">${tr('Voir')}</a>
+            <a class="${btn()}" href="#/notes/${n.id}">${tr('Voir')}</a>
           </div>`).join('')}
       </section>` : '';
 
@@ -149,12 +152,13 @@ B.pages.home = async (view) => {
         }).join('')}</div>
           ${tasks.length > groups.length ? `<button class="more-link" data-all>${tr('Toutes mes tâches ({n})', { n: tasks.length })}${icon('chevron', 16)}</button>` : ''}`
           : `<p class="muted calm">${tr("Rien à faire de votre côté pour l'instant. Dans un projet, prenez une tâche pour la retrouver ici.")}</p>`}
+        ${weekHtml}
       </section>`; // plus de paysage sous la carte (22/11, Apo)
 
     // Vos projets : une porte par projet (où il en est, sa prochaine étape)
     const projHtml = `
-      <section id="today-projects">
-        <h2 class="sec-title card-label">${icon('compass', 15)} ${tr('Vos projets')}</h2>
+      <section class="card" id="today-projects">
+        <h2 class="card-label"><span class="label-ico">${icon('compass', 15)}</span>${tr('Vos projets')}</h2>
         <div class="doors door-rows">${B.projects.slice(0, 6).map((p) => {
           const path = B.pathOf(items.filter((i) => i.project_id === p.id));
           const line = path.next ? `${tr('Prochaine')} : <span translate="no">${esc(path.next.title)}</span>`
@@ -167,22 +171,41 @@ B.pages.home = async (view) => {
         ${B.projects.length > 6 ? `<a href="#/projects" class="more-link">${tr('Voir tout')}${icon('chevron', 16)}</a>` : ''}
       </section>`;
 
-    // La veillée (vendredi 15 h → dimanche) et « Autour du feu » (qui est en vocal) : v0.8.83, ensemble.js
-    // Critique du 27/11 : plus de cartes pour elles, une ligne chacune dans le bandeau du haut (« Vos projets » reprend sa place)
-    const veillee = $('#today-veillee', view);
-    veillee.hidden = !(B.isVeillee?.() && B.projects.length);
-    if (!veillee.hidden) {
-      veillee.innerHTML = `<span class="veillee-ico">${icon('flame', 14)}</span><span>${tr('C’est la veillée : ce que vos équipes ont accompli')}</span> <span>${B.projects.slice(0, 3)
-        .map((p) => `<a href="#/p/${p.id}/projet/veillee" translate="no">${esc(p.name)}</a>`).join(', ')}</span>`;
-    }
-    body.innerHTML = `<div class="today-grid"><div class="today-main">${waitHtml}${todoHtml}</div><div class="today-side">${projHtml}</div></div>`;
+    body.innerHTML = `<div class="today-grid"><div class="today-main">${todoHtml}</div><div class="today-side">${waitHtml}${projHtml}</div></div>`;
     B.paintUnread(body);
-    B.renderCampfire?.($('#today-fire', view));
+    paintAmbient();
+  };
+
+  // UNE ligne d'ambiance sous le résumé (29/11) : « Autour du feu » si quelqu'un est en vocal (ensemble.js),
+  // sinon la veillée (vendredi 15 h → dimanche) avec un seul lien « Lire le récap » (un menu s'il y a plusieurs projets)
+  const paintAmbient = async () => {
+    const box = $('#today-ambient', view);
+    if (!box) return;
+    if (await B.renderCampfire?.(box)) return;
+    if (!(B.isVeillee?.() && B.projects.length)) { box.hidden = true; box.innerHTML = ''; return; }
+    const ps = B.projects;
+    box.innerHTML = `<div class="ambient-line"><span class="veillee-ico">${icon('flame', 14)}</span>
+      <span class="ambient-text">${tr('C’est la veillée : le récap de la semaine est prêt')}</span>
+      ${ps.length === 1 ? `<a class="btn small" href="#/p/${ps[0].id}/projet/veillee">${tr('Lire le récap')}</a>`
+        : `<button class="btn small" data-veillee-pick aria-haspopup="menu">${tr('Lire le récap')}${icon('down', 14)}</button>`}</div>`;
+    box.hidden = false;
+    paintIcons(box);
+    box.onclick = (e) => {
+      const b = e.target.closest('[data-veillee-pick]');
+      if (!b) return;
+      const r = b.getBoundingClientRect();
+      const m = B.popMenu(r.left, r.bottom + 6, ps.slice(0, 8).map((p) => `<a class="pop-item" href="#/p/${p.id}/projet/veillee">
+        <i class="pop-dot" style="background:${esc(p.color || '')}"></i><span translate="no">${esc(p.name)}</span></a>`).join(''));
+      m.onclick = () => B.closePopMenu();
+      $('.pop-item', m)?.focus();
+    };
   };
 
   // Clics : cocher, ouvrir, reporter, répondre, voir tout
   // (sur la page elle-même, recréée à chaque visite : #view, lui, reste en place)
   $('.today', view).addEventListener('click', async (e) => {
+    const vote = e.target.closest('[data-vote-go]');
+    if (vote) { B.pendingVote = vote.dataset.voteGo; return; } // « À décider » s'ouvre sur ce vote
     const see = e.target.closest('[data-req]');
     if (see) return B.openAiRequest(see.dataset.req);
     const answer = e.target.closest('[data-answer]');
@@ -211,5 +234,5 @@ B.pages.home = async (view) => {
   B.onLeave(B.on('notification', soon));
   B.onLeave(B.on('notification-read', soon));
   B.onLeave(B.on('requests', render)); // demandes d'IA : relues par B.refreshRequests (ui.js)
-  B.onLeave(B.on('online', debounce(() => B.renderCampfire?.($('#today-fire', view)), 600))); // quelqu'un entre ou sort d'un vocal
+  B.onLeave(B.on('online', debounce(paintAmbient, 600))); // quelqu'un entre ou sort d'un vocal
 };

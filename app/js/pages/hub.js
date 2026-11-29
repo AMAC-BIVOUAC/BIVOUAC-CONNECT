@@ -176,7 +176,7 @@ B.pages.hub = async (el, p) => {
   /** Une ligne d'élément (étape, idée, décision) */
   const itemRow = (i, type) => `
         <li class="item ${i.done ? 'done' : ''} ${i.major ? 'major' : ''} ${i.followup_type === 'none' ? 'no-follow' : ''}" data-id="${i.id}">
-          ${type === 'milestone' ? `<input type="checkbox" ${i.done ? 'checked' : ''} title="${tr('Étape franchie')}" aria-label="${tr('Étape franchie')}" />` : `<span class="bullet"></span>`}
+          ${type === 'milestone' ? `<label class="item-check" title="${tr('Étape franchie')}"><input type="checkbox" ${i.done ? 'checked' : ''} aria-label="${tr('Étape franchie')}" /></label>` : `<span class="bullet"></span>`}
           <span class="item-title">${type === 'milestone' && i.major ? `<span class="major-tag">${tr('Étape majeure')}</span>` : ''}${esc(i.title)}${i.body ? `<small>${esc(i.body.slice(0, 120))}</small>` : ''}${i.vote_options ? voteHtml(i) : type === 'decision' ? (i.followup_type === 'none' ? noFollowState() : i.followup_type ? followLink(i) : followButtons()) : ''}</span>
           ${i.due_date ? `<span class="due">${icon('calendar', 13)} ${fmtDate(i.due_date)}</span>` : ''}
           <span class="item-meta">${avatar(B.person(i.author_id), 20)}</span>
@@ -358,6 +358,7 @@ B.pages.hub = async (el, p) => {
       await loadVotes();
       return render();
     }
+    if (e.target.matches('.item-check')) return; // clic à côté de la case (zone de 44 px) : le navigateur coche la case juste après
     if (e.target.matches('input[type=checkbox]')) {
       const { error } = await B.sb.from('items').update({ done: e.target.checked }).eq('id', item.id);
       if (!error && e.target.checked && item.type === 'milestone') B.celebrateStep?.(p, item); // fêter l'étape (v0.8.83)
