@@ -4,7 +4,7 @@
 // sans connexion. Fichiers du site + (depuis la v0.8.82) dernières lectures de la base, pour lire hors connexion.
 // Le numéro est remplacé à la construction du site (scripts/build-web.mjs).
 // =====================================================================
-const CACHE = 'bivouac-0.8.93-mx1slctn';
+const CACHE = 'bivouac-0.8.94-mx1ue09y';
 const SHELL = ['./', 'index.html', 'styles.css', 'manifest.webmanifest'];
 
 self.addEventListener('install', (e) => {

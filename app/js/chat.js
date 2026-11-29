@@ -1027,7 +1027,7 @@ B.chat = async (root, { project, channel, mode }) => {
             if ((B.me.connector_providers || []).includes(provider)) {
               return B.toast(tr('Vous utilisez {ai} avec votre abonnement : demandez-le-lui depuis son application, par exemple « Dans Bivouac, projet {project}, {text} ». Sa réponse apparaîtra ici.', { ai: PROVIDERS[provider].label, project: esc(project.name), text: esc(text.replace(/^@\S+\s*/, '').slice(0, 60)) }), { timeout: 10000 });
             }
-            return B.toast(tr('Branchez d\'abord votre clé {ai} dans <a href="#/settings">Paramètres</a>, ou utilisez le connecteur avec votre abonnement.', { ai: PROVIDERS[provider].label }), { type: 'error' });
+            return B.toast(tr('Branchez d\'abord votre clé {ai} dans <a href="#/settings/ia">Paramètres</a>, ou utilisez le connecteur avec votre abonnement.', { ai: PROVIDERS[provider].label }), { type: 'error' });
           }
           await post(content);
           const t = typing(tr('{ai} réfléchit… (votre clé)', { ai: PROVIDERS[provider].label }));

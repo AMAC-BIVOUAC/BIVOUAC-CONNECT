@@ -264,7 +264,7 @@ B.pages.settings = async (view) => {
       </section>
     </div>`;
 
-  phoneSections(view);
+  settingsSections(view);
 
   // Photo de profil : recadrée au centre, réduite à 160 px, JPEG (quelques Ko)
   const photoInput = $('#s-photo-input', view);
@@ -674,10 +674,12 @@ B.pages.settings = async (view) => {
 };
 
 // ---------------------------------------------------------------------
-// Téléphone (24/11, Amaury) : Paramètres en deux niveaux, pour s'y retrouver et respirer.
-// #/settings = un sommaire (une ligne par rubrique) ; #/settings/<rubrique> = cette rubrique seule, avec « ← Paramètres ».
-// Les rubriques sont les cartes de la page (attribut data-sec) : rien n'est dupliqué, les réglages restent au même endroit
-// dans le code. Sur ordinateur, rien ne change (tout sur une page).
+// Paramètres rangés par rubriques. Les rubriques sont les cartes de la page (attribut data-sec) : rien n'est dupliqué,
+// les réglages restent au même endroit dans le code.
+//  • Téléphone (24/11, Amaury) : deux niveaux. #/settings = un sommaire (une ligne par rubrique) ;
+//    #/settings/<rubrique> = cette rubrique seule, avec « ← Paramètres ».
+//  • Ordinateur (29/11, Amaury : « une mise en page comme sur mobile, c'est très clair ») : le même sommaire à gauche,
+//    UNE rubrique à droite (Mon profil par défaut) ; #/settings/<rubrique> ouvre directement la bonne.
 // ---------------------------------------------------------------------
 const SECTION_ICONS = {
   admin: 'lock', profil: 'users', infos: 'lock', connexion: 'key', donnees: 'download', langue: 'chat', ia: 'bot',
@@ -687,27 +689,51 @@ const SECTION_ICONS = {
 // ordre du sommaire : l'essentiel d'abord
 const SECTION_ORDER = ['admin', 'profil', 'ia', 'notifications', 'accompagnement', 'langue', 'vocal', 'sons', 'animations',
   'correcteur', 'resume', 'infos', 'connexion', 'donnees', 'aide', 'version'];
+const DEFAULT_SECTION = 'profil';
+const SPLIT_MIN_PX = 860; // largeur de la page en dessous de laquelle le sommaire et la rubrique ne tiennent pas côte à côte
 
-function phoneSections(view) {
-  if (!B.isPhone()) return;
+function settingsSections(view) {
   const page = $('.page', view);
   const cards = $$('section.card[data-sec]', page);
   const want = (location.hash.match(/^#\/settings\/([\w-]+)/) || [])[1];
-  const open = want && cards.find((c) => c.dataset.sec === want);
+  const order = (c) => { const i = SECTION_ORDER.indexOf(c.dataset.sec); return i < 0 ? 99 : i; };
+  const sorted = cards.slice().sort((a, b) => order(a) - order(b));
+  const titleOf = (c) => $('.card-head h2', c)?.textContent.trim() || '';
+  const rows = (active) => sorted.map((c) => {
+    const on = c.dataset.sec === active;
+    return `<a class="set-row${on ? ' active' : ''}" href="#/settings/${c.dataset.sec}"${on ? ' aria-current="page"' : ''}>
+      <span class="set-ico">${icon(SECTION_ICONS[c.dataset.sec] || 'settings', 20)}</span>
+      <span class="set-title">${esc(titleOf(c))}</span>${icon('chevron', 18)}</a>`;
+  }).join('');
+
+  if (!B.isPhone()) {
+    // Écran moyen (web app installée, ~900 px) : pas la place pour deux colonnes, on fait comme au téléphone
+    // (le sommaire, puis la rubrique choisie en pleine largeur avec « ← Paramètres »).
+    const compact = view.clientWidth < SPLIT_MIN_PX;
+    const chosen = want && cards.find((c) => c.dataset.sec === want);
+    const open = chosen || (compact ? null : cards.find((c) => c.dataset.sec === DEFAULT_SECTION) || sorted[0]);
+    page.classList.remove('narrow');
+    page.classList.add('set-desk');
+    page.classList.toggle('set-compact', compact);
+    cards.forEach((c) => c.classList.toggle('hidden', c !== open));
+    open?.classList.add('set-open');
+    const showNav = !compact || !open;
+    const split = h(`<div class="set-split">${showNav ? `<nav class="set-index card" aria-label="${tr('Paramètres')}">${rows(open?.dataset.sec)}</nav>` : ''}
+      <div class="set-pane"></div></div>`);
+    $('.page-head', page).after(split);
+    cards.forEach((c) => $('.set-pane', split).append(c)); // les cartes gardent leurs écouteurs
+    if (compact && open) $('.page-head', page).insertAdjacentHTML('afterbegin', `<a class="set-back" href="#/settings">${icon('back', 18)} ${tr('Paramètres')}</a>`);
+    return;
+  }
+
   page.classList.add('set-phone');
+  const open = want && cards.find((c) => c.dataset.sec === want);
   if (open) {
     cards.forEach((c) => c.classList.toggle('hidden', c !== open));
-    const title = $('.card-head h2', open)?.textContent.trim() || tr('Paramètres');
-    $('.page-head', page).innerHTML = `<a class="set-back" href="#/settings">${icon('back', 18)} ${tr('Paramètres')}</a><h1>${esc(title)}</h1>`;
+    $('.page-head', page).innerHTML = `<a class="set-back" href="#/settings">${icon('back', 18)} ${tr('Paramètres')}</a><h1>${esc(titleOf(open) || tr('Paramètres'))}</h1>`;
     open.classList.add('set-open');
     return;
   }
   cards.forEach((c) => c.classList.add('hidden'));
-  const order = (c) => { const i = SECTION_ORDER.indexOf(c.dataset.sec); return i < 0 ? 99 : i; };
-  const rows = cards.slice().sort((a, b) => order(a) - order(b)).map((c) => {
-    const title = $('.card-head h2', c)?.textContent.trim() || '';
-    return `<a class="set-row" href="#/settings/${c.dataset.sec}"><span class="set-ico">${icon(SECTION_ICONS[c.dataset.sec] || 'settings', 20)}</span>
-      <span class="set-title">${esc(title)}</span>${icon('chevron', 18)}</a>`;
-  }).join('');
-  $('.page-head', page).insertAdjacentHTML('afterend', `<nav class="set-index card" aria-label="${tr('Paramètres')}">${rows}</nav>`);
+  $('.page-head', page).insertAdjacentHTML('afterend', `<nav class="set-index card" aria-label="${tr('Paramètres')}">${rows(null)}</nav>`);
 }

@@ -215,7 +215,7 @@ ${window.BIVOUAC_WEB ? '' : `        <button class="cw-choice" data-advanced>${a
     }));
     $('[data-advanced]', m)?.addEventListener('click', () => {
       close();
-      if (!location.hash.startsWith('#/settings')) location.hash = '#/settings';
+      location.hash = '#/settings/ia';
       setTimeout(() => {
         const adv = $('#ai-advanced');
         if (adv) { adv.open = true; adv.scrollIntoView({ behavior: 'smooth', block: 'start' }); }

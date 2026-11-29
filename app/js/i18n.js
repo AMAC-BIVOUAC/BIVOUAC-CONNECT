@@ -378,8 +378,8 @@ const EN = {
   "{who} t'a mentionné dans {where} ({project}) : « {text} »": '{who} mentioned you in {where} ({project}): “{text}”',
   'Vous utilisez {ai} avec votre abonnement : demandez-le-lui depuis son application, par exemple « Dans Bivouac, projet {project}, {text} ». Sa réponse apparaîtra ici.':
     'You use {ai} with your subscription: ask it from its app, for example “In Bivouac, project {project}, {text}”. Its answer will appear here.',
-  'Branchez d\'abord votre clé {ai} dans <a href="#/settings">Paramètres</a>, ou utilisez le connecteur avec votre abonnement.':
-    'First connect your {ai} key in <a href="#/settings">Settings</a>, or use the connector with your subscription.',
+  'Branchez d\'abord votre clé {ai} dans <a href="#/settings/ia">Paramètres</a>, ou utilisez le connecteur avec votre abonnement.':
+    'First connect your {ai} key in <a href="#/settings/ia">Settings</a>, or use the connector with your subscription.',
   '{ai} réfléchit… (votre clé)': '{ai} is thinking… (your key)',
   'Réagis aux derniers échanges.': 'React to the latest messages.',
   "{name} n'a pas branché {ai}.": '{name} hasn’t connected {ai}.',
@@ -995,8 +995,8 @@ const EN = {
   '{n} message': '{n} message',
   'Dans « {project} », depuis votre dernière visite ({date}).': 'In “{project}”, since your last visit ({date}).',
   'Rien de nouveau depuis votre dernière visite.': 'Nothing new since your last visit.',
-  "Résumé simple, fait sans IA. Pour un vrai résumé rédigé par l'une de vos IA, choisissez-la dans <a href=\"#/settings\">Paramètres</a>.":
-    'Simple summary, made without AI. For a real summary written by one of your AIs, choose it in <a href="#/settings">Settings</a>.',
+  "Résumé simple, fait sans IA. Pour un vrai résumé rédigé par l'une de vos IA, choisissez-la dans <a href=\"#/settings/resume\">Paramètres</a>.":
+    'Simple summary, made without AI. For a real summary written by one of your AIs, choose it in <a href="#/settings/resume">Settings</a>.',
   '{ai} rédige votre résumé…': '{ai} is writing your summary…',
   'Rédigé par {ai} · votre clé API': 'Written by {ai} · your API key',
   "{ai} n'a pas pu rédiger le résumé : {err}": '{ai} could not write the summary: {err}',
@@ -1220,7 +1220,7 @@ const EN = {
   "{n} date à venir": "{n} upcoming date",
   "et {n} autre": "and {n} more",
   "et {n} autres": "and {n} more",
-  "Envie d'un résumé rédigé par l'une de vos IA ? Choisissez-la dans <a href=\"#/settings\">Paramètres</a>.": "Want a summary written by one of your AIs? Pick it in <a href=\"#/settings\">Settings</a>.",
+  "Envie d'un résumé rédigé par l'une de vos IA ? Choisissez-la dans <a href=\"#/settings/resume\">Paramètres</a>.": "Want a summary written by one of your AIs? Pick it in <a href=\"#/settings/resume\">Settings</a>.",
   "Clôture {when}": "Closes {when}",
   "Rien de nouveau depuis votre dernière visite. Vous êtes à jour !": "Nothing new since your last visit. You're up to date!",
   "{n} pour vous": "{n} for you",

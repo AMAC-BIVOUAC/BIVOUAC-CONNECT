@@ -180,7 +180,7 @@ async function renderDiscussion(el, p, channelId, { atelier = false } = {}) {
       <h2>${icon('spark', 18)} <span class="conv-name">${tr('Atelier IA')}<small class="conv-sub" translate="no">${esc(p.name)}</small></span></h2>
       <p>${tr('Humains et IA travaillent ensemble ici.')} ${mine.length
         ? `<span class="my-ais-line">${tr('Vos IA')} : ${mine.map((id) => `<span class="my-ai">${aiAvatar(id, 20, B.me)}<span>${esc(PROVIDERS[id].label)}</span></span>`).join('')}</span>`
-        : `${tr('Aucune IA branchée.')} <a href="#/settings">${tr('Ajouter une IA')}</a>`}</p>
+        : `${tr('Aucune IA branchée.')} <a href="#/settings/ia">${tr('Ajouter une IA')}</a>`}</p>
       ${subs.length ? `<p>${tr("Avec l'abonnement, parlez à votre IA depuis son application : « Dans Bivouac, projet {project}, … ».", { project: esc(p.name) })}</p>` : ''}
       <span class="channel-tools"><button class="icon-btn ch-files-btn" data-ch-files title="${tr('Fichiers partagés dans ce salon')}" aria-label="${tr('Fichiers partagés dans ce salon')}">${icon('clip', 15)}</button><span class="pins-slot"></span></span>
     </header>`;

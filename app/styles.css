@@ -3095,3 +3095,27 @@ body.guest-project #project-nav, .project.guest-view .atelier-link, .project.gue
 .push-devices { list-style: none; margin: 0 0 8px; padding: 0; }
 .push-devices li { padding: 4px 0; min-width: 0; overflow-wrap: anywhere; }
 #push-test-row { flex-wrap: wrap; gap: 8px; align-items: center; }
+
+/* Paramètres sur ordinateur (29/11, Amaury : « comme sur mobile, c'est très clair ») : le sommaire des rubriques à gauche,
+   une seule rubrique à droite (settings.js, settingsSections). Au téléphone : le bloc « Téléphone aéré » plus haut. */
+@media (min-width: 761px) {
+  .page.set-desk { max-width: 1120px; }
+  .set-split { display: grid; grid-template-columns: minmax(220px, 280px) minmax(0, 1fr); gap: var(--s-5); align-items: start; }
+  .set-split > * { min-width: 0; }
+  .set-desk .set-index { position: sticky; top: var(--s-4); padding: var(--s-1) 0; margin: 0; }
+  .set-desk .set-row { display: flex; align-items: center; gap: var(--s-3); min-height: 48px; padding: var(--s-2) var(--s-4); color: var(--navy);
+    text-decoration: none; font-weight: var(--fw-strong); font-size: var(--fs-text); border-left: 3px solid transparent; }
+  .set-desk .set-row + .set-row { border-top: 1px solid var(--line); }
+  .set-desk .set-row:hover { background: var(--bg); }
+  .set-desk .set-row.active { background: var(--teal-soft); color: var(--link); border-left-color: var(--action); }
+  .set-desk .set-ico { width: 34px; height: 34px; border-radius: var(--r-md); background: var(--teal-soft); color: var(--link); display: grid; place-items: center; flex: none; }
+  .set-desk .set-row.active .set-ico { background: var(--card); }
+  .set-desk .set-title { flex: 1; min-width: 0; }
+  .set-desk .set-row > .ico:last-child { color: var(--muted); flex: none; }
+  .set-desk .set-pane > .card { margin-top: 0; }
+  /* Écran moyen : une seule colonne (le sommaire OU la rubrique), comme au téléphone */
+  .set-compact .set-split { grid-template-columns: minmax(0, 1fr); }
+  .set-compact .set-index { position: static; }
+  .set-compact .page-head { display: flex; flex-direction: column; align-items: flex-start; gap: var(--s-1); }
+  .set-desk .set-back { display: inline-flex; align-items: center; gap: var(--s-1); min-height: var(--touch); color: var(--link); font-weight: var(--fw-strong); text-decoration: none; }
+}
