@@ -75,7 +75,7 @@ B.pages.home = async (view) => {
 
   // « On vous attend » vide à l'arrivée sur la page (Apo, 30/11) : sous 1500 px, la carte est cachée et Bonjour passe à
   // gauche des prochains pas. Fixé pour toute la visite : la disposition ne change qu'au prochain passage sur Aujourd'hui.
-  let waitNoneAtEntry;
+  let waitNoneAtEntry, emptyPick;
   const render = () => {
     const body = $('#today-body', view);
     if (!body) return;
@@ -104,15 +104,21 @@ B.pages.home = async (view) => {
     // On vous attend : la seule carte teintée (titres neutres). Un seul bouton plein : celui de la première ligne (la plus pressée)
     let firstBtn = true;
     const btn = () => { const c = firstBtn ? 'btn primary' : 'btn'; firstBtn = false; return c; };
-    // Rien qui attend : la bulle reste, avec un petit mot du bivouac (Apo, 30/11), un par jour
+    // Rien qui attend : la bulle reste, avec un petit mot du bivouac pris au hasard parmi dix (Apo, 30/11)
     const EMPTY_WAIT = [
       tr("Calme plat au bivouac : même les marmottes font la sieste."),
       tr("Personne ne frappe à la toile de tente. Vous pouvez enlever vos chaussures de rando."),
       tr("Rien à l'horizon. Le feu crépite, c'est le moment de griller une guimauve."),
-      tr("Le sac est bouclé, la gourde est pleine, et personne ne vous attend. Le luxe.")
+      tr("Le sac est bouclé, la gourde est pleine, et personne ne vous attend. Le luxe."),
+      tr("Aucun message au pied de la tente. Même l'écureuil du coin n'a rien à signaler."),
+      tr("Le chemin est dégagé : pas un caillou dans la chaussure."),
+      tr("Personne ne vous cherche. Le hamac, lui, vous attend."),
+      tr("Silence radio au campement, à part le crépitement du feu."),
+      tr("Tout est rangé dans le sac à dos. Vous pouvez admirer la vue."),
+      tr("Pas de nouvelles, bonne nouvelle : la tente tient bon.")
     ];
-    const today0 = new Date();
-    const emptyWait = EMPTY_WAIT[Math.floor((today0 - new Date(today0.getFullYear(), 0, 0)) / 864e5) % EMPTY_WAIT.length];
+    if (emptyPick === undefined) emptyPick = Math.floor(Math.random() * EMPTY_WAIT.length); // tirée au hasard à chaque visite
+    const emptyWait = EMPTY_WAIT[emptyPick];
     const waitHtml = `
       <section class="card wait" id="today-wait">
         <div class="card-label wait-label"><span class="label-ico">${icon('bell', 15)}</span>${tr('On vous attend')}${waiting ? `<span class="n">${waiting}</span>` : ''}</div>
