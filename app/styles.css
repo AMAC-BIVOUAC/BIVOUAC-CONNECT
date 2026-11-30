@@ -3202,3 +3202,53 @@ body.guest-project #project-nav, .project.guest-view .atelier-link, .project.gue
   .vote-opt { min-height: var(--touch); }
   .sound-vol input[type="range"] { min-height: var(--touch); }
 }
+
+/* Alignements au téléphone (v0.8.100, 30/11, Amaury : « des menus et des cases ne sont pas alignés, l'heure chevauche le message ») */
+@media (max-width: 760px) {
+  /* Zone d'écriture (salons, Atelier, messages privés) : le texte sur toute la largeur, les boutons dessous, Envoyer à droite.
+     Avant : cinq boutons sur la même ligne, il restait 50 à 110 px pour écrire et le texte d'aide passait sur deux lignes. */
+  .composer-row, .dm-compose-row { flex-wrap: wrap; align-items: center; row-gap: 2px; }
+  .composer-row > textarea, .dm-compose-row > textarea { order: -1; flex: 1 1 100%; width: 100%; min-height: var(--touch); }
+  .composer-row > .send, .dm-compose-row > [type="submit"] { margin-left: auto; }
+  .dm-compose-row { gap: var(--s-1); background: var(--bg); border: 1px solid var(--line); border-radius: var(--r-lg); padding: 6px 8px; }
+  .dm-compose-row:focus-within { border-color: var(--teal); background: var(--card); }
+  .dm-compose-row:has(textarea:focus-visible) { outline: 2px solid var(--focus); outline-offset: 2px; }
+  .dm-compose-row > textarea { border: 0; background: none; box-shadow: none; padding: 8px 4px; font-size: var(--fs-touch); }
+  .dm-compose-row > textarea:focus-visible { outline: 0; }
+  .dm-compose-row .icon-btn { width: var(--touch); min-width: var(--touch); padding: 0; }
+  .dm-compose > small { display: none; } /* « 10 fichiers maximum » : rappelé par un message si on dépasse */
+
+  /* Conversation privée ouverte = plein écran, comme un salon (phone.js : phone-full) : ni barre du haut, ni barre du bas */
+  body.phone-full #topbar { display: none; }
+  .dm-page.has-conv { padding: 0; height: 100%; max-width: none; }
+  .dm-page.has-conv .dm.card { height: 100%; min-height: 0; padding: 0; margin: 0; border: 0; border-radius: 0; box-shadow: none; }
+  .dm-page.has-conv .dm-note { display: none; }
+  .dm-page.has-conv .dm-head { padding-top: max(var(--s-3), env(safe-area-inset-top)); }
+  .dm-page.has-conv .dm-compose { padding-bottom: max(var(--s-3), env(safe-area-inset-bottom)); }
+
+  /* Heure des messages qui se suivent : jamais sur le texte. La marge s'élargit si le texte est agrandi (réglage du téléphone)
+     ou en anglais (« 6:21 AM »), et l'heure est sur la même ligne que la première ligne du message. */
+  .msg.cont { align-items: baseline; }
+  .msg-gutter { width: auto; min-width: 38px; padding-top: 0; }
+  .msg-gutter .time { font-variant-numeric: tabular-nums; }
+
+  /* Fenêtres (nouvelle tâche, détails…) : une description vide reste petite, pour voir les boutons Annuler / Créer
+     sans défiler ; elle grandit en écrivant (B.growTextarea) */
+  #modal textarea.long-text { min-height: 110px; }
+
+  /* Tâches : « Liste » et « Tout le monde » se partagent la ligne au lieu de sortir de l'écran */
+  .tasks-phone-bar { flex: 1 1 100%; min-width: 0; }
+  .tasks-phone-bar select { flex: 1 1 0; min-width: 0; }
+  .tasks-phone-bar #who-toggle { flex: 1 1 0; min-width: 0; justify-content: center; }
+  .tasks-phone-bar #who-label { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+
+  /* Documents : type et tri gardent leur texte lisible (moins de marge intérieure) */
+  .docs-tools #doc-type, .docs-tools #doc-sort { padding: 0 var(--s-2) 0 var(--s-3); }
+}
+
+/* iPhone (Safari) : les champs de date et d'heure gardent leur propre dessin, moins hauts que les autres cases et au texte
+   centré ; ils s'alignent maintenant sur les autres champs (v0.8.100). Seulement sur iPhone / iPad (-webkit-touch-callout). */
+@supports (-webkit-touch-callout: none) {
+  input[type="date"], input[type="time"], input[type="datetime-local"] { -webkit-appearance: none; appearance: none; min-height: var(--touch); display: flex; align-items: center; }
+  input::-webkit-date-and-time-value { text-align: left; }
+}

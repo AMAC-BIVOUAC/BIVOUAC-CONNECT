@@ -265,9 +265,10 @@ B.chat = async (root, { project, channel, mode }) => {
     const prev = groupPrev(m, prevShown);
     let head, side, headHtml;
     if (prev) {
-      // Suite d'un bloc : ni avatar ni nom ; l'heure dans la marge seulement si elle change (sinon au survol)
+      // Suite d'un bloc : ni avatar ni nom ; l'heure dans la marge seulement si elle change (sinon au survol).
+      // Toujours l'heure seule (v0.8.100) : la date est déjà en tête du bloc, et « 29/11 22:16 » débordait sur le texte.
       const extra = pinTag + editedHtml(m);
-      side = `<span class="msg-gutter" aria-hidden="${B.msgSameMinute(prev, m)}"><span class="time ${B.msgSameMinute(prev, m) ? '' : 'show'}">${fmtTime(m.created_at)}</span></span>`;
+      side = `<span class="msg-gutter" aria-hidden="${B.msgSameMinute(prev, m)}"><span class="time ${B.msgSameMinute(prev, m) ? '' : 'show'}" title="${esc(fmtTime(m.created_at))}">${new Date(m.created_at).toLocaleTimeString(B.locale(), { hour: '2-digit', minute: '2-digit' })}</span></span>`;
       headHtml = extra ? `<div class="msg-head mini">${extra}</div>` : '';
     } else if (m.is_ai) {
       const asked = m.requested_by && m.requested_by !== m.author_id

@@ -35,7 +35,9 @@ B.renderPhoneNav = () => {
   const at = B.whereInProject();
   const project = at && B.project(at.pid);
   // Plein écran : une conversation ouverte, ou « Pendant votre absence »
-  const full = Boolean(project && ((at.raw === 'discussion' && at.sub) || at.raw === 'atelier' || (at.raw === 'projet' && at.sub === 'absence')));
+  // (v0.8.100) aussi une conversation privée ouverte (#/messages/<id>)
+  const full = Boolean(project && ((at.raw === 'discussion' && at.sub) || at.raw === 'atelier' || (at.raw === 'projet' && at.sub === 'absence')))
+    || /^#\/messages\/[^/]+/.test(location.hash);
   document.body.classList.toggle('in-project', Boolean(project));
   document.body.classList.toggle('phone-full', full);
   // Sous-page du Camp de base (chemin, à décider…) : son propre en-tête « ← titre » remplace celui du projet
