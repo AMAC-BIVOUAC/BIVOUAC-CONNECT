@@ -1936,6 +1936,26 @@ input[type="checkbox"], input[type="radio"] { accent-color: var(--teal); }
 .today-grid { display: grid; grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr); gap: 18px; align-items: start; }
 .today-main, .today-side { min-width: 0; }
 .today-grid.solo { grid-template-columns: minmax(0, 1fr); } /* rien qui attend : « Les prochains pas » seuls */
+/* Disposition d'Aujourd'hui sur ordinateur et tablette (v0.8.103, Apo) : bandeau « Bonjour » et cartes dans UNE grille
+   (#today-body et .today-grid s'effacent avec display: contents). Règle d'Apo : dès que 3 bulles côte à côte deviennent
+   serrées ou moins lisibles, on passe à « Bonjour en haut, puis 2 colonnes » ; plus étroit encore, tout l'un sous l'autre.
+   Chaque bulle garde sa hauteur ; le bandeau garde son aspect (texte à gauche). Téléphone inchangé. */
+@media (min-width: 761px) {
+  .page.today { display: grid; grid-template-columns: minmax(0, 1fr); grid-template-areas: "hello" "next" "wait"; gap: 18px; align-items: start; }
+  .page.today #today-body, .page.today .today-grid { display: contents; }
+  .page.today > .today-hero { grid-area: hello; margin: 0; }
+  .page.today .today-main { grid-area: next; }
+  .page.today .today-side { grid-area: wait; }
+}
+@media (min-width: 1180px) { /* Bonjour seul en haut, « Les prochains pas » à gauche, « On vous attend » à droite */
+  .page.today { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); grid-template-areas: "hello hello" "next wait"; }
+  .page.today:has(.today-grid.solo) { grid-template-areas: "hello hello" "next next"; }
+}
+@media (min-width: 1500px) { /* grand écran : les 3 bulles en haut, sur toute la largeur, Bonjour au centre */
+  .page.today { max-width: none; grid-template-columns: minmax(0, 1fr) minmax(0, 0.9fr) minmax(0, 1fr); grid-template-areas: "next hello wait"; }
+  .page.today:has(.today-grid.solo) { grid-template-columns: minmax(0, 1fr) minmax(0, 0.9fr); grid-template-areas: "next hello"; }
+  .page.today > .today-hero { padding: var(--s-4) var(--s-5); }
+}
 .vote-card.flash { animation: msg-flash 1.6s ease; }
 .no-anim .vote-card.flash { animation: none; }
 @media (prefers-reduced-motion: reduce) { .vote-card.flash { animation: none; } }
