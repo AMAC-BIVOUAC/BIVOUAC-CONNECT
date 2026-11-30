@@ -1947,9 +1947,12 @@ input[type="checkbox"], input[type="radio"] { accent-color: var(--teal); }
   .page.today:has(.today-grid.wait-none) { grid-template-columns: fit-content(50%) minmax(0, 1fr); grid-template-areas: "hello next"; }
   .page.today:has(.today-grid.wait-none) > .today-hero { justify-self: stretch; width: auto; }
 }
-@media (min-width: 1500px) { /* grand écran : les 3 bulles en haut, sur toute la largeur (Apo, 30/11) : Bonjour à gauche et
-     « On vous attend » à droite, chacun à sa taille (sans s'élargir), « Les prochains pas » prend le reste au centre */
-  .page.today { max-width: none; grid-template-columns: max-content minmax(0, 1fr) fit-content(34%); grid-template-areas: "hello next wait"; }
+@media (min-width: 1500px) { /* grand écran : les 3 bulles en haut (Apo, 30/11) : Bonjour à gauche, « Les prochains pas » au
+     milieu, « On vous attend » à droite. Chaque bulle à la largeur de son contenu, jamais plus (v0.9.1, Apo : sur un 34"
+     ultra-large, « Les prochains pas » s'étirait sur 2 000 px) ; l'espace qui reste se répartit entre les bulles. */
+  .page.today { max-width: none; grid-template-columns: max-content auto auto; justify-content: space-between; grid-template-areas: "hello next wait"; }
+  .page.today .today-main { max-width: 760px; }
+  .page.today .today-side { max-width: 560px; }
   .page.today > .today-hero { padding: var(--s-4) var(--s-5); }
   .today-grid.wait-none .today-side { display: block; }
 }
