@@ -105,7 +105,7 @@ B.pages.docs = async (el, p, { channel = null } = {}) => {
       <button class="btn primary docs-add" id="pick-phone">${icon('plus', 18)} ${tr('Ajouter un fichier')}</button>
       <p class="muted small docs-hint">${icon('edit', 14)} ${window.BIVOUAC_WEB
         // version web et téléphone : pas de modification sur place (web.js), le document s'ouvre ou se télécharge
-        ? tr('Touchez un document pour l’ouvrir ou le télécharger ; les anciennes versions restent dans « Versions ».')
+        ? tr('Touchez un document pour le lire ici (PDF, Excel, Word, PowerPoint, textes) ; pour le modifier, téléchargez-le ou ouvrez-le dans l’app Windows. Les anciennes versions restent dans « Versions ».')
         : tr('Cliquez sur un document pour l\'ouvrir dans le logiciel de votre PC (Word, Excel…). Quand vous l\'enregistrez, la nouvelle version est envoyée toute seule au projet ; les précédentes restent dans « Versions ».')} ${tr('Les images s\'ouvrent d\'abord en aperçu.')}</p>
       <section class="notes-strip" aria-label="${tr('Notes du projet')}"></section>`}
       <div class="docs-tools">

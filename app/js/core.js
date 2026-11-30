@@ -367,6 +367,8 @@ async function signedUrl(path) {
  * old : { version, path } pour ouvrir une ancienne version (lecture seule, jamais renvoyée).
  */
 B.openFile = async (f, old = null) => {
+  // Version web et téléphone : PDF, Excel, Word, PowerPoint, LibreOffice et textes s'affichent en aperçu dans l'app (apercu.js)
+  if (window.BIVOUAC_WEB && B.previewKind?.(f)) return void await B.previewFile(f, old);
   const url = await signedUrl(old ? old.path : f.path);
   if (!window.bivouac.openFile) return window.bivouac.openExternal(url); // ancienne version de l'app
   B.toast(tr('Ouverture de « {name} »…', { name: esc(f.name) }), { timeout: 2500 });

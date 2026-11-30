@@ -1859,7 +1859,6 @@ const EN = {
   "Retrouvez un message, une idée, une tâche ou un projet.": "Find a message, an idea, a task or a project.",
   // Les IA dans un salon (24/11)
   "Ajouter un fichier": "Add a file",
-  "Touchez un document pour l’ouvrir ou le télécharger ; les anciennes versions restent dans « Versions ».": "Tap a document to open or download it; previous versions stay in \"Versions\".",
   "Pas d’accès": "No access",
   "Les IA ne voient pas ce salon.": "AIs can't see this channel.",
   "Lecture seule": "Read only",
@@ -2526,7 +2525,34 @@ const EN = {
   "Envoyée sur {n} appareils.": "Sent to {n} devices.",
   "Envoyée sur {n} appareil.": "Sent to {n} device.",
   "Refusée par le service de notifications de l'appareil : appuyez sur « Désactiver » puis « Activer ».": "Rejected by the device's notification service: tap \"Turn off\" then \"Turn on\".",
-  "Notifications bloquées par le téléphone : Réglages → Applications → BIVOUAC → Notifications, puis revenez ici.": "Notifications blocked by the phone: Settings → Apps → BIVOUAC → Notifications, then come back here."
+  "Notifications bloquées par le téléphone : Réglages → Applications → BIVOUAC → Notifications, puis revenez ici.": "Notifications blocked by the phone: Settings → Apps → BIVOUAC → Notifications, then come back here.",
+  // Aperçu des documents (apercu.js, 30/11)
+  "Touchez un document pour le lire ici (PDF, Excel, Word, PowerPoint, textes) ; pour le modifier, téléchargez-le ou ouvrez-le dans l’app Windows. Les anciennes versions restent dans « Versions ».": "Tap a document to read it here (PDF, Excel, Word, PowerPoint, text); to edit it, download it or open it in the Windows app. Previous versions stay in \"Versions\".",
+  "Agrandir": "Zoom in",
+  "Aperçu de « {name} »": "Preview of \"{name}\"",
+  "Aperçu impossible. Téléchargez le fichier pour l’ouvrir.": "Preview not available. Download the file to open it.",
+  "Aperçu limité au début du texte : téléchargez le fichier pour tout voir.": "Preview limited to the beginning of the text: download the file to see everything.",
+  "Aperçu limité aux {r} premières lignes et {c} premières colonnes : téléchargez le fichier pour tout voir.": "Preview limited to the first {r} rows and {c} columns: download the file to see everything.",
+  "Ce PDF est protégé par un mot de passe : téléchargez-le pour l'ouvrir.": "This PDF is password-protected: download it to open it.",
+  "Ce classeur ne contient aucune feuille visible.": "This workbook has no visible sheet.",
+  "Ce document est abîmé ou n'est pas dans le format annoncé.": "This document is damaged or not in the expected format.",
+  "Ce document est trop gros pour l'aperçu. Téléchargez-le.": "This document is too large to preview. Download it.",
+  "Ce document est vide.": "This document is empty.",
+  "Ce document pèse plus de {max} Mo : il est trop lourd pour l’aperçu. Téléchargez-le pour l’ouvrir.": "This document is over {max} MB: too heavy to preview. Download it to open it.",
+  "Ce navigateur ne sait pas lire ce document. Téléchargez-le.": "This browser can't read this document. Download it.",
+  "Cette feuille est vide.": "This sheet is empty.",
+  "Cette page n'a pas pu être affichée.": "This page could not be displayed.",
+  "Cette présentation ne contient aucune diapositive.": "This presentation has no slides.",
+  "Diapositive sans texte.": "Slide without text.",
+  "Diapositive {n} sur {total}": "Slide {n} of {total}",
+  "FAUX": "FALSE",
+  "VRAI": "TRUE",
+  "Feuille {n}": "Sheet {n}",
+  "Feuilles": "Sheets",
+  "Le lecteur de ce type de document n'a pas pu être chargé. Vérifiez la connexion.": "The reader for this type of document could not be loaded. Check your connection.",
+  "Ouverture de l’aperçu…": "Opening preview…",
+  "Page {n} sur {total}": "Page {n} of {total}",
+  "Version {v} (ancienne)": "Version {v} (previous)"
 };
 // ---- fin du dictionnaire
 

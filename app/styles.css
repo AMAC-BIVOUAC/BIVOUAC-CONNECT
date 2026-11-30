@@ -2791,6 +2791,67 @@ input[type="checkbox"], input[type="radio"] { accent-color: var(--teal); }
 }
 .img-viewer [hidden] { display: none; }
 
+/* Aperçu des documents (apercu.js, 30/11, Apo) : version web et téléphone, lecture seule.
+   Même cadre que la visionneuse d'images (barre nuit), le document posé sur une feuille claire. */
+.doc-viewer .iv-top { flex-wrap: nowrap; }
+.dv-zoom { display: flex; align-items: center; gap: var(--s-1); }
+.dv-zoom-level { min-width: 4.5em; text-align: center; font-size: var(--fs-small); color: var(--on-navy); }
+.doc-viewer .icon-btn:disabled { opacity: .4; cursor: default; background: none; }
+.dv-stage { flex: 1; min-height: 0; overflow: auto; background: var(--column); color: var(--text); -webkit-overflow-scrolling: touch; overscroll-behavior: contain; }
+.dv-stage:focus-visible { outline: 2px solid var(--focus); outline-offset: -2px; }
+.dv-loading, .dv-empty { margin: var(--s-5) auto; color: var(--muted); font-size: var(--fs-text); text-align: center; }
+.dv-fail { max-width: 460px; margin: var(--s-6) auto; padding: var(--s-5); background: var(--card); border-radius: var(--r-lg); box-shadow: var(--shadow); text-align: center; }
+.dv-fail p { margin: 0 0 var(--s-4); font-size: var(--fs-text); }
+.dv-note { margin: 0; padding: var(--s-2) var(--s-3); background: var(--wait-bg); color: var(--late-text); font-size: var(--fs-small); }
+/* Page de texte (Word, LibreOffice, texte brut) */
+.dv-paper { max-width: 820px; margin: var(--s-4) auto; padding: var(--s-6); background: var(--card); border-radius: var(--r-sm); box-shadow: var(--shadow); font-size: var(--fs-text); line-height: 1.6; overflow-wrap: anywhere; }
+.dv-doc :is(h1, h2, h3, h4, h5, h6) { color: var(--text); }
+.dv-doc h1 { font-size: var(--fs-title-sm); font-weight: var(--fw-title); margin: var(--s-4) 0 var(--s-2); }
+.dv-doc h2 { font-size: var(--fs-strong); font-weight: var(--fw-title); margin: var(--s-4) 0 var(--s-2); }
+.dv-doc :is(h3, h4, h5, h6) { font-size: var(--fs-text); font-weight: var(--fw-title); margin: var(--s-3) 0 var(--s-1); }
+.dv-doc p { margin: 0 0 var(--s-2); }
+.dv-doc img, .dv-slide img { max-width: 100%; height: auto; }
+.dv-doc a { color: var(--link); }
+.dv-doc table, .dv-slide table { border-collapse: collapse; margin: var(--s-3) 0; max-width: 100%; }
+.dv-doc :is(td, th), .dv-slide td { border: 1px solid var(--line-strong); padding: var(--s-1) var(--s-2); vertical-align: top; }
+.dv-text pre { margin: 0; font-family: var(--font-code); font-size: var(--fs-small); white-space: pre-wrap; overflow-wrap: anywhere; }
+/* Tableur : lettres de colonnes et numéros de lignes figés, comme dans Excel */
+.dv-sheet-wrap { display: flex; flex-direction: column; height: 100%; min-height: 0; }
+.dv-tabs { display: flex; gap: var(--s-1); padding: var(--s-2) var(--s-3) 0; overflow-x: auto; background: var(--column); flex: none; }
+.dv-tabs button { min-height: var(--touch); padding: 0 var(--s-3); border: 1px solid var(--line-strong); border-bottom: none; border-radius: var(--r-sm) var(--r-sm) 0 0; background: var(--bg); color: var(--text); font-size: var(--fs-small); font-weight: var(--fw-strong); white-space: nowrap; cursor: pointer; }
+.dv-tabs button[aria-selected="true"] { background: var(--card); color: var(--link); }
+.dv-sheet { flex: 1; min-height: 0; overflow: auto; background: var(--card); }
+.dv-grid { border-collapse: separate; border-spacing: 0; font-size: var(--fs-small); }
+.dv-grid :is(td, th) { border-right: 1px solid var(--line); border-bottom: 1px solid var(--line); padding: var(--s-1) var(--s-2); white-space: pre-wrap; max-width: 320px; min-width: 64px; vertical-align: top; overflow-wrap: anywhere; }
+.dv-grid td.num { text-align: right; white-space: nowrap; }
+.dv-grid thead th { position: sticky; top: 0; z-index: 1; background: var(--column); color: var(--muted); font-weight: var(--fw-strong); text-align: center; }
+.dv-grid tbody th { position: sticky; left: 0; background: var(--column); color: var(--muted); font-weight: var(--fw-strong); text-align: right; min-width: 40px; }
+.dv-grid .dv-corner { left: 0; z-index: 2; }
+/* Présentation : une carte par diapositive */
+.dv-slides { max-width: 860px; margin: 0 auto; padding: var(--s-4); display: grid; gap: var(--s-4); }
+.dv-slide { background: var(--card); border-radius: var(--r-md); box-shadow: var(--shadow); padding: var(--s-5); min-height: 200px; overflow-wrap: anywhere; }
+.dv-slide-n { margin: 0 0 var(--s-2); font-size: var(--fs-label); font-weight: var(--fw-label); letter-spacing: var(--ls-label); text-transform: uppercase; color: var(--muted); }
+.dv-slide h3 { margin: 0 0 var(--s-3); font-size: var(--fs-strong); font-weight: var(--fw-title); color: var(--text); }
+.dv-slide-box { margin: 0 0 var(--s-3); }
+.dv-slide-box p { margin: 0 0 var(--s-1); font-size: var(--fs-text); white-space: pre-wrap; }
+.dv-slide-box p.lvl { padding-left: var(--s-4); }
+.dv-slide-box p.lvl-2 { padding-left: var(--s-6); }
+.dv-slide-box p:is(.lvl-3, .lvl-4) { padding-left: calc(var(--s-6) + var(--s-4)); }
+.dv-slide img { display: block; margin: var(--s-2) auto; max-height: 420px; object-fit: contain; border-radius: var(--r-sm); }
+/* PDF : pages dessinées par pdf.js */
+.dv-pdf { display: flex; flex-direction: column; align-items: center; gap: var(--s-3); padding: var(--s-3); }
+.dv-pdf.wide { align-items: flex-start; width: max-content; min-width: 100%; }
+.dv-pdf-page { background: var(--card); box-shadow: var(--shadow); flex: none; display: grid; place-items: center; }
+.dv-pdf-page canvas { display: block; width: 100%; height: 100%; }
+@media (max-width: 760px) {
+  .dv-paper { margin: 0; padding: var(--s-4); border-radius: 0; box-shadow: none; min-height: 100%; }
+  .dv-slides { padding: var(--s-2); gap: var(--s-2); }
+  .dv-slide { padding: var(--s-4); }
+  .dv-pdf { padding: var(--s-2); gap: var(--s-2); }
+  .doc-viewer .iv-top { gap: 0; padding: var(--s-1) var(--s-2); }
+  .dv-zoom-level { display: none; }
+}
+
 /* =====================================================================
    Téléphone aéré (24/11, Amaury) : plus d'air, rien de tronqué, une navigation plus claire.
    Placé en fin de fichier : ces règles l'emportent sur les précédentes pour les petits écrans.
