@@ -1,13 +1,13 @@
 // =====================================================================
 // Aujourd'hui (remplace l'accueil ; refonte, livraison 2, revue pour le téléphone le 16/11 — voir REFONTE.md)
 //   bandeau discret (avec les tâches terminées de la semaine) → On vous attend (votes où je n'ai pas voté, mentions)
-//   → Les prochains pas (UNE tâche par projet, sur un paysage animé ; 22/11) → Vos projets (une porte par projet).
+//   → Les prochains pas (UNE tâche par projet, sur un paysage animé ; 22/11). Plus de « Vos projets » (30/11, Apo : doublon).
 // Règle de clarté : un écran = une question (« que dois-je faire ? »), tient sans défiler sur téléphone.
 // Une seule carte teintée (« On vous attend »), une seule carte principale (« Les prochains pas »).
 // Critique « impeccable » du 27/11 (AMELIORATIONS-DESIGN.md) : la veillée et « Autour du feu » sont des lignes du bandeau
 // (plus des cartes), le bandeau n'est plus teinté, toute la ligne d'une tâche l'ouvre.
 // 2e critique (29/11, Amaury) : bandeau = bonjour + UNE ligne de résumé + UNE ligne d'ambiance (le feu, sinon la veillée) ;
-// « Les prochains pas » en premier (carte principale, avec la semaine en pied de carte) ; « On vous attend » et « Vos projets »
+// « Les prochains pas » en premier (carte principale, avec la semaine en pied de carte) ; « On vous attend »
 // à côté (dessous au téléphone) ; « Voter » ouvre « À décider » sur CE vote (B.pendingVote, camp.js).
 // Les actions rapides sont dans le bouton « Créer » de la barre du haut (steps.js).
 // =====================================================================
@@ -170,23 +170,8 @@ B.pages.home = async (view) => {
         ${weekHtml}
       </section>`; // plus de paysage sous la carte (22/11, Apo)
 
-    // Vos projets : une porte par projet (où il en est, sa prochaine étape)
-    const projHtml = `
-      <section class="card" id="today-projects">
-        <h2 class="card-label"><span class="label-ico">${icon('compass', 15)}</span>${tr('Vos projets')}</h2>
-        <div class="doors door-rows">${B.projects.slice(0, 6).map((p) => {
-          const path = B.pathOf(items.filter((i) => i.project_id === p.id));
-          const line = path.next ? `${tr('Prochaine')} : <span translate="no">${esc(path.next.title)}</span>`
-            : path.total ? tr('Toutes les étapes sont franchies') : tr("Pas encore d'étape sur le chemin");
-          return `<a class="door tproj" href="#/p/${p.id}/projet">
-            <span class="door-ico" style="background:${esc(p.color)}">${projectIcon(p, 20)}</span>
-            <span class="door-text"><b translate="no">${esc(p.name)}</b><span>${line}</span></span>
-            <span class="unread-badge hidden" data-unread="project:${p.id}"></span><span class="door-go">${icon('chevron', 16)}</span></a>`;
-        }).join('')}</div>
-        ${B.projects.length > 6 ? `<a href="#/projects" class="more-link">${tr('Voir tout')}${icon('chevron', 16)}</a>` : ''}
-      </section>`;
-
-    body.innerHTML = `<div class="today-grid"><div class="today-main">${todoHtml}</div><div class="today-side">${waitHtml}${projHtml}</div></div>`;
+    // Plus de carte « Vos projets » (Apo, 30/11) : ils sont déjà dans la colonne de gauche (ordinateur) et la barre du bas (téléphone)
+    body.innerHTML = `<div class="today-grid${waitHtml ? '' : ' solo'}"><div class="today-main">${todoHtml}</div>${waitHtml ? `<div class="today-side">${waitHtml}</div>` : ''}</div>`;
     // Les petites têtes de robot des demandes d'IA : vivantes, et contentes quand on survole « Voir » (robot.js)
     $$('.wait-row', body).forEach((row) => {
       if (!row.querySelector('[data-robot]')) return;

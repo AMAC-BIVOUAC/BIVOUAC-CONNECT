@@ -384,6 +384,8 @@ textarea { resize: vertical; }
 .search input::placeholder { color: var(--on-navy-muted); }
 .top-actions { display: flex; align-items: center; gap: 14px; }
 .top-actions .bell { color: var(--on-navy); position: relative; }
+/* Cloche un peu plus grande, pour ne pas paraître minuscule à côté du + (Apo, 30/11 : ordinateur, web et téléphone) */
+#bell-btn svg { width: 24px; height: 24px; }
 .top-actions .bell:hover { background: var(--navy-2); color: var(--card); }
 .dot { position: absolute; top: 5px; right: 6px; width: 8px; height: 8px; border-radius: var(--r-round); background: var(--orange); }
 .avatar-link .avatar { box-shadow: 0 0 0 2px var(--navy-3); }
@@ -1933,9 +1935,7 @@ input[type="checkbox"], input[type="radio"] { accent-color: var(--teal); }
 .week-text span { color: var(--muted); font-size: var(--fs-small); }
 .today-grid { display: grid; grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr); gap: 18px; align-items: start; }
 .today-main, .today-side { min-width: 0; }
-/* Vos projets : une carte comme les autres (même étiquette), les portes en lignes dedans, sans second cadre */
-#today-projects .doors.door-rows { border: 0; border-radius: 0; background: none; }
-#today-projects .door-rows .door { padding-left: 0; padding-right: 0; }
+.today-grid.solo { grid-template-columns: minmax(0, 1fr); } /* rien qui attend : « Les prochains pas » seuls */
 .vote-card.flash { animation: msg-flash 1.6s ease; }
 .no-anim .vote-card.flash { animation: none; }
 @media (prefers-reduced-motion: reduce) { .vote-card.flash { animation: none; } }
@@ -1952,11 +1952,6 @@ input[type="checkbox"], input[type="radio"] { accent-color: var(--teal); }
 .todo-row:first-of-type .todo-n { background: var(--title-mine); color: var(--card); }
 .todo-text { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; align-items: flex-start; }
 .todo-title { font-size: var(--fs-strong); overflow-wrap: anywhere; }
-.tproj { display: flex; flex-direction: column; gap: var(--s-2); padding: var(--s-3) 0; color: var(--text); }
-.tproj + .tproj { border-top: 1px solid var(--line); }
-.tproj-top { display: flex; align-items: center; gap: var(--s-2); min-width: 0; }
-.tproj-top b { color: var(--title-info); font-size: var(--fs-strong); font-weight: var(--fw-strong); min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.tproj:hover .tproj-top b { text-decoration: underline; }
 .tproj .sq { width: 14px; height: 14px; border-radius: var(--r-sm); flex: none; }
 .tproj-count { margin-left: auto; color: var(--muted); font-size: var(--fs-small); white-space: nowrap; }
 .tproj-next { display: flex; gap: var(--s-2); color: var(--muted); font-size: var(--fs-small); line-height: 1.4; }
@@ -2219,7 +2214,7 @@ input[type="checkbox"], input[type="radio"] { accent-color: var(--teal); }
 .doors:not(.door-rows) .door-go { display: none; }
 /* Camp de base, colonne de gauche (Apo, 29/11) : « Mes tâches » et la rubrique Équipe en lignes avec flèche */
 #camp-todo .todo-doors { margin-top: var(--s-3); }
-#camp-todo .team-label { margin-top: var(--s-4); display: flex; align-items: center; gap: var(--s-2); }
+#camp-todo .todo-doors.team-doors { margin-top: 0; } /* plus de titre « Équipe » : les 3 portes se suivent (Apo, 30/11) */
 .where-go { display: inline-flex; align-items: center; gap: 2px; color: var(--link); font-weight: var(--fw-strong); font-size: var(--fs-small); white-space: nowrap; }
 .camp-grid .doors { align-content: start; }
 
@@ -2845,9 +2840,6 @@ input[type="checkbox"], input[type="radio"] { accent-color: var(--teal); }
   .wait-row { align-items: flex-start; padding: var(--s-4) 0; }
   .wait-text b { display: block; -webkit-line-clamp: unset; overflow: visible; }
   .wait-text .meta { white-space: normal; overflow: visible; line-height: 1.45; }
-  #today-projects .doors { grid-template-columns: minmax(0, 1fr); }
-  #today-projects .door { flex-direction: row; align-items: center; justify-content: flex-start; min-height: 64px; }
-  #today-projects .door-text span { white-space: normal; overflow: visible; display: block; }
 
   /* Tâches : vue, personnes et « Masquer finies » sur une même ligne quand ça tient */
   .tasks-head { gap: var(--s-2); }

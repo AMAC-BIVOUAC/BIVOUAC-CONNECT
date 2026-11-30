@@ -379,13 +379,12 @@ async function renderCampHome(el, p) {
         ${door(`#/p/${p.id}/taches`, 'checksq', tr('Mes tâches'),
           tasks.length ? tr(tasks.length > 1 ? '{n} tâches à faire' : '{n} tâche à faire', { n: tasks.length }) : tr('Aucune tâche pour vous'), { attrs: 'data-tasks="me"' })}
       </nav>
-      <div class="card-label team-label">${icon('users', 15)} ${tr('Équipe')}</div>
-      <nav class="doors door-rows todo-doors" aria-label="${tr('Tâches de l’équipe')}">
+      <nav class="doors door-rows todo-doors team-doors" aria-label="${tr('Tâches de l’équipe')}">
         ${door(`#/p/${p.id}/taches`, 'list', tr('Tâches de l’équipe à faire'),
           tr(teamOpen.length > 1 ? '{n} tâches' : '{n} tâche', { n: teamOpen.length }), { attrs: 'data-tasks="all"' })}
         ${door(`#/p/${p.id}/taches`, 'userplus', tr('Tâches non attribuées'),
           tr(unassigned > 1 ? '{n} tâches' : '{n} tâche', { n: unassigned }), { attrs: 'data-tasks="none"', badge: 0 })}
-      </nav>`; // « Mes tâches » en ligne avec flèche + rubrique Équipe (Apo, 29/11) ; plus de « Reporter » ici (22/11, Apo)
+      </nav>`; // « Mes tâches » en ligne avec flèche, puis les tâches de l'équipe juste dessous, sans titre « Équipe » (Apo, 29/11 puis 30/11) ; plus de « Reporter » ici (22/11, Apo)
   };
 
   // ---------- Les portes ----------
