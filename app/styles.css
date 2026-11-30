@@ -1923,19 +1923,8 @@ input[type="checkbox"], input[type="radio"] { accent-color: var(--teal); }
 .next-row.todo-row { cursor: pointer; }
 .next-row.todo-row:hover .next-title { color: var(--link); }
 /* La semaine : pied de « Les prochains pas » (29/11 ; plus dans le bandeau, où les lettres passaient sous 4,5:1 sur le décor) */
-.next-week { display: flex; align-items: center; gap: var(--s-4); margin-top: var(--s-4); padding-top: var(--s-4); border-top: 1px solid var(--line); }
-.week-bars { display: flex; align-items: flex-end; gap: 5px; height: 48px; }
-.week-day { display: flex; flex-direction: column; align-items: center; justify-content: flex-end; gap: 2px; height: 100%; }
-.week-day small { font-size: var(--fs-label); color: var(--muted); line-height: 1; }
-.week-day i { display: block; width: 10px; max-height: 32px; flex: none; }
-.week-bars i { width: 9px; border-radius: var(--r-sm); background: var(--done); }
-.week-bars i.none { background: var(--line-strong); height: 4px; } /* jour sans tâche : un petit trait visible */
-.week-text { display: flex; flex-direction: column; }
-.week-text b { font-size: var(--fs-strong); font-weight: var(--fw-title); color: var(--title-info); }
-.week-text span { color: var(--muted); font-size: var(--fs-small); }
 .today-grid { display: grid; grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr); gap: 18px; align-items: start; }
 .today-main, .today-side { min-width: 0; }
-.today-grid.solo { grid-template-columns: minmax(0, 1fr); } /* rien qui attend : « Les prochains pas » seuls */
 /* Disposition d'Aujourd'hui sur ordinateur et tablette (v0.8.103, Apo) : bandeau « Bonjour » et cartes dans UNE grille
    (#today-body et .today-grid s'effacent avec display: contents). Règle d'Apo : dès que 3 bulles côte à côte deviennent
    serrées ou moins lisibles, on passe à « Bonjour en haut, puis 2 colonnes » ; plus étroit encore, tout l'un sous l'autre.
@@ -1943,18 +1932,25 @@ input[type="checkbox"], input[type="radio"] { accent-color: var(--teal); }
 @media (min-width: 761px) {
   .page.today { display: grid; grid-template-columns: minmax(0, 1fr); grid-template-areas: "hello" "next" "wait"; gap: 18px; align-items: start; }
   .page.today #today-body, .page.today .today-grid { display: contents; }
-  .page.today > .today-hero { grid-area: hello; margin: 0; }
+  /* Bonjour toujours centré dans la page, à sa taille, texte à gauche (Apo, 30/11) */
+  .page.today > .today-hero { grid-area: hello; margin: 0; justify-self: center; width: fit-content; max-width: 100%; }
   .page.today .today-main { grid-area: next; }
   .page.today .today-side { grid-area: wait; }
 }
 @media (min-width: 1180px) { /* Bonjour seul en haut, « Les prochains pas » à gauche, « On vous attend » à droite */
   .page.today { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); grid-template-areas: "hello hello" "next wait"; }
-  .page.today:has(.today-grid.solo) { grid-template-areas: "hello hello" "next next"; }
+}
+/* Rien n'attendait en arrivant (classe fixée pour la visite, home.js) : sous 1500 px, pas de carte « On vous attend » ;
+   1180-1499 px : Bonjour à gauche, Les prochains pas à droite (Apo, 30/11). Au-delà, la bulle vide reste. */
+.today-grid.wait-none .today-side { display: none; }
+@media (min-width: 1180px) and (max-width: 1499px) {
+  .page.today:has(.today-grid.wait-none) { grid-template-columns: fit-content(50%) minmax(0, 1fr); grid-template-areas: "hello next"; }
+  .page.today:has(.today-grid.wait-none) > .today-hero { justify-self: stretch; width: auto; }
 }
 @media (min-width: 1500px) { /* grand écran : les 3 bulles en haut, sur toute la largeur, Bonjour au centre */
   .page.today { max-width: none; grid-template-columns: minmax(0, 1fr) minmax(0, 0.9fr) minmax(0, 1fr); grid-template-areas: "next hello wait"; }
-  .page.today:has(.today-grid.solo) { grid-template-columns: minmax(0, 1fr) minmax(0, 0.9fr); grid-template-areas: "next hello"; }
   .page.today > .today-hero { padding: var(--s-4) var(--s-5); }
+  .today-grid.wait-none .today-side { display: block; }
 }
 .vote-card.flash { animation: msg-flash 1.6s ease; }
 .no-anim .vote-card.flash { animation: none; }
@@ -1965,6 +1961,9 @@ input[type="checkbox"], input[type="radio"] { accent-color: var(--teal); }
 .wait-ico { width: 38px; height: 38px; border-radius: var(--r-md); background: var(--card); border: 1px solid var(--wait-line); display: grid; place-items: center; color: var(--action); flex: none; }
 .wait-text { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
 .wait-text b { color: var(--title-info); font-weight: var(--fw-strong); overflow-wrap: anywhere; }
+/* « On vous attend » vide : la bulle reste, avec un mot du bivouac (Apo, 30/11) */
+.wait-empty { display: flex; align-items: center; gap: var(--s-3); margin: var(--s-3) 0 var(--s-1); color: var(--muted); line-height: 1.5; }
+.wait-empty .wait-ico { color: var(--title-info); }
 .todo-row { display: flex; align-items: center; gap: var(--s-3); padding: var(--s-3) 0; }
 .todo-row + .todo-row { border-top: 1px solid var(--line); }
 .todo-row.done { opacity: .5; }
@@ -2391,7 +2390,6 @@ input[type="checkbox"], input[type="radio"] { accent-color: var(--teal); }
   /* Accueils : de l'air, et tout tient sans défiler */
   .page.today { padding: var(--s-4) var(--s-5) var(--s-5); }
   .today-hero { background: none; border: 0; padding: var(--s-2) 0 0; margin-bottom: var(--s-4); }
-  .next-week { display: none; }
   .today-grid, .today-main, .today-side { gap: var(--s-6); display: flex; flex-direction: column; }
   .camp { padding: 0 0 var(--s-5); }
   .camp .landcard { border-radius: 0; border-left: 0; border-right: 0; margin: 0; }

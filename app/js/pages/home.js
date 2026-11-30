@@ -43,18 +43,17 @@ B.pages.home = async (view) => {
   B.bindRobotHead?.($('.today-hello', view)); // visage du robot qui s'anime et réagit (robot.js)
   B.mountAmbiance?.(view); // fond animé (montagnes, chamois, feu de camp, marmotte) et son d'ambiance — ambiance.js
 
-  let tasks = [], items = [], votes = [], mentions = [], wins = [], dueNotes = [];
+  let tasks = [], items = [], votes = [], mentions = [], dueNotes = [];
 
   const load = async () => {
     if (!$('#today-body', view)) return;
     const ids = B.projects.map((p) => p.id);
     if (!ids.length) return render();
     try {
-      const [t, it, nt, w, dn] = await Promise.all([
+      const [t, it, nt, dn] = await Promise.all([
         B.loadMyTasks(),
         B.sb.from('items').select('*').in('project_id', ids),
         B.sb.from('notifications').select('*').eq('user_id', B.me.id).eq('type', 'mention').is('read_at', null).order('created_at', { ascending: false }).limit(10),
-        B.loadWins(ids, { since: B.weekStart() }).catch(() => []),
         B.dueNotes?.().catch(() => []) || []
       ]);
       dueNotes = dn || [];
@@ -62,7 +61,6 @@ B.pages.home = async (view) => {
       tasks = B.orderMyTasks(t);
       items = (it.data || []).filter((i) => ids.includes(i.project_id));
       mentions = (nt.data || []).filter((n) => n.type === 'mention' && !n.read_at);
-      wins = w;
       const open = items.filter((i) => i.vote_options && i.vote_until && new Date(i.vote_until) > new Date() && !i.archived_at);
       votes = open.length ? ((await B.sb.from('item_votes').select('*').in('item_id', open.map((i) => i.id))).data || []) : [];
     } catch (err) { return B.error(err); }
@@ -75,6 +73,9 @@ B.pages.home = async (view) => {
     .filter((i) => !votes.some((v) => v.item_id === i.id && v.user_id === B.me.id))
     .sort((a, b) => String(a.vote_until).localeCompare(String(b.vote_until)));
 
+  // « On vous attend » vide à l'arrivée sur la page (Apo, 30/11) : sous 1500 px, la carte est cachée et Bonjour passe à
+  // gauche des prochains pas. Fixé pour toute la visite : la disposition ne change qu'au prochain passage sur Aujourd'hui.
+  let waitNoneAtEntry;
   const render = () => {
     const body = $('#today-body', view);
     if (!body) return;
@@ -95,18 +96,7 @@ B.pages.home = async (view) => {
       waiting ? tr(waiting > 1 ? '{n} choses vous attendent' : '{n} chose vous attend', { n: waiting }) : tr('Rien ne vous attend'),
       tasks.length ? tr(tasks.length > 1 ? '{n} tâches pour vous' : '{n} tâche pour vous', { n: tasks.length }) : tr('aucune tâche pour vous')
     ].map((t, k, all) => `<span class="nowrap">${esc(t)}${k < all.length - 1 ? '&nbsp;·' : ''}</span>`).join(' ');
-    // La semaine (tâches terminées par les équipes) : en pied de « Les prochains pas » (plus dans le bandeau, 29/11)
-    let weekHtml = '';
-    if (wins.length) {
-      // Semaine du lundi au dimanche (Apo, 29/11) : une barre par jour, les jours à venir restent vides
-      const monday = B.weekStart();
-      const dayOf = (k) => new Date(monday.getFullYear(), monday.getMonth(), monday.getDate() + k);
-      const perDay = [...Array(7)].map((_, k) => { const d = isoDay(dayOf(k)); return wins.filter((a) => isoDay(new Date(a.created_at)) === d).length; });
-      const max = Math.max(...perDay, 1);
-      // Chaque barre porte l'initiale de son jour (L M M J V S D) et le nombre est lu par les lecteurs d'écran
-      weekHtml = `<div class="next-week" id="today-week"><span class="week-bars" role="img" aria-label="${esc(perDay.map((n, k) => `${dayOf(k).toLocaleDateString(B.locale(), { weekday: 'long' })} : ${n}`).join(', '))}">${perDay.map((n, k) => `<span class="week-day" title="${n}"><i class="${n ? '' : 'none'}"${n ? ` style="height:${Math.max(30, Math.round((n / max) * 100))}%"` : ''}></i><small aria-hidden="true">${esc(dayOf(k).toLocaleDateString(B.locale(), { weekday: 'narrow' }))}</small></span>`).join('')}</span>
-        <span class="week-text"><b>${tr(wins.length > 1 ? '{n} tâches terminées' : '{n} tâche terminée', { n: wins.length })}</b><span>${tr('par vos équipes cette semaine')}</span></span></div>`;
-    }
+    // Plus de bloc « N tâches terminées par vos équipes cette semaine » (Apo, 30/11 : ça faisait fouillis)
 
     const projDot = (p) => `<i class="dot" style="background:${esc(p?.color || '')}"></i><span translate="no">${esc(p?.name || '')}</span>`;
     const until = (i) => new Date(i.vote_until).toLocaleString(B.locale(), { weekday: 'long', hour: '2-digit', minute: '2-digit' });
@@ -114,9 +104,19 @@ B.pages.home = async (view) => {
     // On vous attend : la seule carte teintée (titres neutres). Un seul bouton plein : celui de la première ligne (la plus pressée)
     let firstBtn = true;
     const btn = () => { const c = firstBtn ? 'btn primary' : 'btn'; firstBtn = false; return c; };
-    const waitHtml = waiting ? `
+    // Rien qui attend : la bulle reste, avec un petit mot du bivouac (Apo, 30/11), un par jour
+    const EMPTY_WAIT = [
+      tr("Calme plat au bivouac : même les marmottes font la sieste."),
+      tr("Personne ne frappe à la toile de tente. Vous pouvez enlever vos chaussures de rando."),
+      tr("Rien à l'horizon. Le feu crépite, c'est le moment de griller une guimauve."),
+      tr("Le sac est bouclé, la gourde est pleine, et personne ne vous attend. Le luxe.")
+    ];
+    const today0 = new Date();
+    const emptyWait = EMPTY_WAIT[Math.floor((today0 - new Date(today0.getFullYear(), 0, 0)) / 864e5) % EMPTY_WAIT.length];
+    const waitHtml = `
       <section class="card wait" id="today-wait">
-        <div class="card-label wait-label"><span class="label-ico">${icon('bell', 15)}</span>${tr('On vous attend')}<span class="n">${waiting}</span></div>
+        <div class="card-label wait-label"><span class="label-ico">${icon('bell', 15)}</span>${tr('On vous attend')}${waiting ? `<span class="n">${waiting}</span>` : ''}</div>
+        ${waiting ? '' : `<p class="wait-empty" id="today-wait-empty"><span class="wait-ico" aria-hidden="true">${icon('tent', 18)}</span><span>${esc(emptyWait)}</span></p>`}
         ${reqs.map((r) => `<div class="wait-row">
             <span class="wait-ico req-ico">${B.robotHeadHtml('wait-head')}</span>
             <div class="wait-text"><b>${tr(r.status === 'accepted' ? '{who} attend la réponse de votre {ai}' : '{who} veut utiliser votre {ai}', { who: `<span translate="no">${esc(B.person(r.requester_id).display_name)}</span>`, ai: esc(PROVIDERS[r.provider]?.label || r.provider) })}</b>
@@ -144,7 +144,7 @@ B.pages.home = async (view) => {
               <span class="meta">${tr('Rappel de Mes notes')}<span class="sep">·</span>${timeAgo(n.remind_at)}</span></div>
             <a class="${btn()}" href="#/notes/${n.id}">${tr('Voir')}</a>
           </div>`).join('')}
-      </section>` : '';
+      </section>`;
 
     // Les prochains pas (22/11, Amaury) : UNE tâche par projet (la plus pressée).
     // Une seule action par ligne (22/11, Apo) : « Mes tâches » = les tâches de ce projet filtrées sur moi (plus de « C'est fait » ni « Reporter »).
@@ -167,11 +167,11 @@ B.pages.home = async (view) => {
         }).join('')}</div>
           ${tasks.length > groups.length ? `<button class="more-link" data-all>${tr('Toutes mes tâches ({n})', { n: tasks.length })}${icon('chevron', 16)}</button>` : ''}`
           : `<p class="muted calm">${tr("Rien à faire de votre côté pour l'instant. Dans un projet, prenez une tâche pour la retrouver ici.")}</p>`}
-        ${weekHtml}
       </section>`; // plus de paysage sous la carte (22/11, Apo)
 
     // Plus de carte « Vos projets » (Apo, 30/11) : ils sont déjà dans la colonne de gauche (ordinateur) et la barre du bas (téléphone)
-    body.innerHTML = `<div class="today-grid${waitHtml ? '' : ' solo'}"><div class="today-main">${todoHtml}</div>${waitHtml ? `<div class="today-side">${waitHtml}</div>` : ''}</div>`;
+    if (waitNoneAtEntry === undefined) waitNoneAtEntry = !waiting;
+    body.innerHTML = `<div class="today-grid${waitNoneAtEntry ? ' wait-none' : ''}"><div class="today-main">${todoHtml}</div><div class="today-side">${waitHtml}</div></div>`;
     // Les petites têtes de robot des demandes d'IA : vivantes, et contentes quand on survole « Voir » (robot.js)
     $$('.wait-row', body).forEach((row) => {
       if (!row.querySelector('[data-robot]')) return;
