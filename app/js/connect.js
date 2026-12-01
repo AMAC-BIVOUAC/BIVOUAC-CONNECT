@@ -121,7 +121,7 @@ ${window.BIVOUAC_WEB ? '' : `        <button class="cw-choice" data-advanced>${a
       <h2>${tr('Ajoutez le serveur BIVOUAC-TECH')}</h2>
       <p>${tr('Dans la fenêtre « Ajouter un serveur MCP personnalisé », collez le nom dans <strong>Nom</strong> et l\'adresse dans <strong>Connexion</strong> (onglet « URL du serveur »). Laissez <strong>OAuth</strong> en authentification, cochez <strong>Je comprends et souhaite continuer</strong>, puis cliquez sur <strong>Créer en tant que plugin</strong>.')}</p>
       ${copyField(tr('Nom'), 'BIVOUAC-TECH', 'cw-name')}
-      ${copyField(tr('Adresse du serveur MCP (URL)'), CONNECTOR_URL(), 'cw-url')}
+      ${copyField(tr('Adresse à coller (URL)'), CONNECTOR_URL(), 'cw-url')}
       ${real('chatgpt-2', tr('Fenêtre « Ajouter un serveur MCP personnalisé » de ChatGPT')) || shot(tr('Ajouter un serveur MCP personnalisé'), `
         <div class="cw-shot-main"><span class="cw-field">BIVOUAC-TECH</span><span class="cw-field">${esc(CONNECTOR_URL().replace(/^https:\/\//, ''))}</span>
           <span class="cw-field">${tr('Authentification')} : OAuth</span>
@@ -281,7 +281,7 @@ B.connectorRefresh = (provider, onDone = null) => {
       ? tr('BIVOUAC-TECH a de <strong>nouveaux outils</strong> (envoyer un document, ranger dans des dossiers…). {ai} garde en mémoire l\'ancienne liste : actualisez-la une fois pour qu\'il les voie.', { ai: esc(label) })
       : tr('{ai} voit déjà les derniers outils de BIVOUAC-TECH. Actualisez seulement s\'il dit qu\'un outil n\'existe pas.', { ai: esc(label) })}</p>
     <ol class="cr-steps">${steps.map((s) => `<li>${s}</li>`).join('')}</ol>
-    <div class="cw-copy"><label>${tr('Adresse du serveur MCP (URL)')}</label>
+    <div class="cw-copy"><label>${tr('Adresse à coller (URL)')}</label>
       <div class="row"><code id="cr-url">${esc(CONNECTOR_URL())}</code>
       <button class="btn small" id="cr-copy">${icon('copy', 14)} ${tr('Copier')}</button></div></div>
     <p class="muted small">${tr('Une fois fait, cette page le voit toute seule dès que {ai} recharge les outils.', { ai: esc(label) })}</p>

@@ -1004,3 +1004,20 @@ document.addEventListener('click', (e) => {
   target?.focus();
   target?.scrollIntoView?.({ block: 'start' });
 });
+
+// Nom accessible (principes Apple, 01/12) : un bouton ou lien qui n'a qu'un title le donne aussi aux lecteurs d'écran
+(() => {
+  const SEL = 'button[title]:not([aria-label]), a[title]:not([aria-label]), .presence[title]:not([aria-label])';
+  const fix = (el) => {
+    if (el.classList.contains('presence')) el.setAttribute('role', 'img');
+    else if (el.textContent.trim()) return;
+    el.setAttribute('aria-label', el.getAttribute('title'));
+  };
+  const scan = (root) => { if (root.nodeType !== 1) return; if (root.matches(SEL)) fix(root); root.querySelectorAll?.(SEL).forEach(fix); };
+  const start = () => {
+    scan(document.body);
+    new MutationObserver((list) => list.forEach((m) => m.type === 'attributes' ? (m.target.matches?.('[title]') && !m.target.hasAttribute('aria-label') && scan(m.target)) : m.addedNodes.forEach(scan)))
+      .observe(document.body, { childList: true, subtree: true, attributes: true, attributeFilter: ['title'] });
+  };
+  if (document.body) start(); else document.addEventListener('DOMContentLoaded', start);
+})();

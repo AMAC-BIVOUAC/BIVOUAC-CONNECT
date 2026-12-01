@@ -63,6 +63,10 @@
   --danger-soft: #FCE8E7;
   --danger-line: #F2C9C7;
   --check: #748393;           /* contour des ronds à cocher */
+  --ease-spring: cubic-bezier(.2, .9, .3, 1.1); /* mouvement « ressort » amorti (principes Apple, 01/12) */
+  --dur-quick: .22s;          /* durée courte des mouvements de l'interface */
+  --amb-veil: rgba(250, 247, 242, .16); /* voile léger sur la scène d'Aujourd'hui, derrière les cartes */
+  --field-line: var(--check); /* contour des champs : 3,9:1 sur blanc (principes Apple, 01/12) */
   --link: #0B5E72;            /* liens en texte (7,3 sur blanc) */
   --focus: var(--teal);       /* anneau de focus */
 
@@ -102,17 +106,17 @@
   --shadow-pop: 0 12px 32px rgba(14, 42, 59, .2);                                 /* ce qui flotte : menus, fenêtres */
 
   /* Texte : Montserrat seule */
-  --fs-label: 12px;           /* étiquette, minimum absolu */
-  --fs-small: 13.5px;         /* secondaire */
-  --fs-text: 15px;            /* courant */
-  --fs-strong: 17px;          /* contenu fort */
-  --fs-title-sm: 22px;        /* titre de page, téléphone */
-  --fs-title: 26px;           /* titre de page, ordinateur */
-  --fs-touch: 16px;           /* champs sur téléphone (en dessous, l'iPhone zoome) */
-  --fs-logo: 23px;
-  --fs-logo-md: 34px;
-  --fs-logo-xl: 60px;
-  --fs-emoji-xl: 44px;
+  --fs-label: 0.75rem;           /* étiquette, minimum absolu */
+  --fs-small: 0.8438rem;         /* secondaire */
+  --fs-text: 0.9375rem;            /* courant */
+  --fs-strong: 1.0625rem;          /* contenu fort */
+  --fs-title-sm: 1.375rem;        /* titre de page, téléphone */
+  --fs-title: 1.625rem;           /* titre de page, ordinateur */
+  --fs-touch: 1rem;           /* champs sur téléphone (en dessous, l'iPhone zoome) */
+  --fs-logo: 1.4375rem;
+  --fs-logo-md: 2.125rem;
+  --fs-logo-xl: 3.75rem;
+  --fs-emoji-xl: 2.75rem;
   --font: 'Montserrat', 'Segoe UI', system-ui, sans-serif;
   --font-code: Consolas, monospace;   /* seulement pour ce qu'on recopie : code d'invitation, adresse, code */
   --fw-text: 500;
@@ -211,7 +215,7 @@ label { display: block; font-size: var(--fs-label); font-weight: var(--fw-strong
 input, textarea, select {
   font: inherit; color: var(--text);
   width: 100%;
-  background: var(--card); border: 1px solid var(--line); border-radius: var(--r-md);
+  background: var(--card); border: 1px solid var(--field-line); border-radius: var(--r-md);
   padding: 10px 12px;
 }
 input:focus, textarea:focus, select:focus { border-color: var(--teal); }
@@ -427,7 +431,7 @@ textarea { resize: vertical; }
 /* ---------- Mes projets ---------- */
 .proj-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 18px; }
 .proj-card { background: var(--card); border-radius: var(--r-lg); box-shadow: var(--shadow); padding: 20px; color: var(--text); display: flex; flex-direction: column; gap: 10px; border-top: 4px solid var(--c); }
-.proj-card:hover { transform: translateY(-2px); transition: transform .12s; }
+.proj-card:hover { transform: translateY(-2px); transition: transform var(--dur-quick) var(--ease-spring); }
 .proj-card-top { display: flex; align-items: center; gap: 10px; }
 .proj-sq { width: 32px; height: 32px; border-radius: var(--r-md); flex: none; display: grid; place-items: center; color: var(--card); }
 .proj-card p { margin: 0; color: var(--muted); font-size: var(--fs-small); min-height: 36px; }
@@ -560,7 +564,7 @@ textarea { resize: vertical; }
 .emoji-picker button:hover { background: var(--bg); }
 .typing { color: var(--action); font-style: italic; font-size: var(--fs-small); padding: 8px 12px; display: flex; align-items: center; gap: 6px; }
 .empty-chat { text-align: center; color: var(--muted); max-width: 520px; margin: 40px auto; display: flex; flex-direction: column; align-items: center; gap: 8px; }
-.empty-chat .ico { color: var(--orange); }
+.empty-chat .ico { color: var(--action); }
 .empty-chat code { display: block; margin: 2px 0; }
 
 .composer { position: relative; padding: 10px 22px 18px; }
@@ -638,7 +642,7 @@ textarea { resize: vertical; }
 .person-tasks li .task-title { min-width: 0; overflow-wrap: anywhere; }
 .seg { display: flex; background: var(--card); border-radius: var(--r-md); box-shadow: var(--shadow); padding: 3px; }
 .seg button { font: inherit; font-weight: var(--fw-strong); font-size: var(--fs-small); display: flex; gap: 6px; align-items: center; border: 0; background: none; padding: 7px 14px; border-radius: var(--r-sm); color: var(--muted); cursor: pointer; }
-.seg button.on { background: var(--orange-soft); color: var(--navy); box-shadow: inset 0 -2px 0 var(--orange); }
+.seg button.on { background: none; color: var(--navy); box-shadow: inset 0 -2px 0 var(--action); } /* même état « choisi » que les onglets */
 .kanban { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; align-items: start; }
 .col { border-radius: var(--r-lg); padding: 12px; background: var(--column); min-height: 200px; }
 .col.over { outline: 2px dashed var(--teal); }
@@ -748,7 +752,7 @@ details.advanced[open] summary { margin-bottom: 10px; }
 .cw-real-frame:focus-visible { outline: 3px solid var(--teal); outline-offset: 3px; }
 .cw-real.big .cw-real-frame { width: 100% !important; cursor: zoom-out; }
 .cw-mark { position: absolute; border: 2.5px solid var(--orange); border-radius: var(--r-sm); pointer-events: none;
-  background: var(--orange-ring); animation: cw-glow 1.8s ease-in-out infinite;
+  background: var(--orange-ring); animation: cw-glow 1.8s ease-in-out 3;
   animation-delay: calc(var(--i) * .3s); }
 .cw-mark b { position: absolute; left: -10px; top: -10px; width: 20px; height: 20px; border-radius: var(--r-round);
   background: var(--action); color: var(--card); border: 1.5px solid var(--card); font: var(--fw-title) var(--fs-label)/20px var(--font);
@@ -771,7 +775,7 @@ details.advanced[open] summary { margin-bottom: 10px; }
 .cw-line.short { width: 40%; }
 .cw-field { display: block; width: 100%; padding: 6px 9px; border: 1px solid var(--line); border-radius: var(--r-sm); background: var(--card); font-family: var(--font-code); font-size: var(--fs-label); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .cw-shot-btn { padding: 6px 12px; border-radius: var(--r-sm); background: var(--navy); color: var(--card); font-weight: var(--fw-strong); font-size: var(--fs-label); }
-.cw-shot-btn.pulse { box-shadow: 0 0 0 0 var(--orange-ring); animation: cw-pulse 1.8s infinite; }
+.cw-shot-btn.pulse { box-shadow: 0 0 0 0 var(--orange-ring); animation: cw-pulse 1.8s 3; }
 /* audit 27/11 : le bouton ne clignote plus si l'on a demandé moins d'animations (anneau fixe à la place) */
 .no-anim .cw-shot-btn.pulse, .no-anim .cw-mark { animation: none; box-shadow: 0 0 0 3px var(--orange-ring); }
 @media (prefers-reduced-motion: reduce) { .cw-shot-btn.pulse { animation: none; box-shadow: 0 0 0 3px var(--orange-ring); } }
@@ -924,13 +928,13 @@ details.advanced[open] summary { margin-bottom: 10px; }
 .onb-rows li { display: flex; gap: var(--s-3); align-items: flex-start; }
 .onb-rows strong { display: block; color: var(--navy); }
 .onb-rows span:not(.onb-ico) { color: var(--muted); font-size: var(--fs-small); line-height: 1.45; }
-.onb-ico { flex: none; width: 40px; height: 40px; border-radius: var(--r-md); background: var(--tint); color: var(--orange); display: grid; place-items: center; }
+.onb-ico { flex: none; width: 40px; height: 40px; border-radius: var(--r-md); background: var(--tint); color: var(--action); display: grid; place-items: center; }
 .onb-tent { flex: none; width: 40px; height: 40px; object-fit: contain; }
 .guide-text label { margin-top: var(--s-3); }
 .guide-text .levels { margin-top: var(--s-2); }
 
 #toasts { position: fixed; right: 20px; bottom: 20px; z-index: 60; display: flex; flex-direction: column; gap: 10px; width: 380px; }
-.toast { position: relative; background: var(--navy); color: var(--on-navy); border-radius: var(--r-lg); padding: 14px 40px 14px 16px; box-shadow: var(--shadow-pop); font-size: var(--fs-small); line-height: 1.45; animation: up .2s ease-out; }
+.toast { position: relative; background: var(--navy); color: var(--on-navy); border-radius: var(--r-lg); padding: 14px 40px 14px 16px; box-shadow: var(--shadow-pop); font-size: var(--fs-small); line-height: 1.45; animation: up var(--dur-quick) var(--ease-spring); }
 .toast a { color: var(--mint); font-weight: var(--fw-strong); }
 .toast.error { background: var(--danger-hover); }
 .toast.success { background: var(--done-text); }
@@ -943,7 +947,7 @@ details.advanced[open] summary { margin-bottom: 10px; }
 .top-actions .req-btn { position: relative; padding: 4px; border-radius: var(--r-round); }
 .top-actions .req-btn:hover { background: var(--navy-2); }
 .req-btn img { width: 30px; height: 30px; object-fit: contain; display: block; }
-.req-btn.fresh { box-shadow: 0 0 0 3px var(--orange); animation: req-halo 1.6s ease-in-out infinite; }
+.req-btn.fresh { box-shadow: 0 0 0 3px var(--orange); animation: req-halo 1.6s ease-in-out 3; }
 @keyframes req-halo { 0%, 100% { box-shadow: 0 0 0 2px var(--orange), 0 0 0 4px var(--orange-ring); } 50% { box-shadow: 0 0 0 2px var(--orange), 0 0 0 10px var(--orange-ring-0); } }
 .no-anim .req-btn.fresh { animation: none; }
 @media (prefers-reduced-motion: reduce) { .req-btn.fresh { animation: none; } }
@@ -1344,7 +1348,7 @@ label.check.small { font-size: var(--fs-label); color: var(--muted); }
   .messages .msg, .dm-msgs .dm-msg { touch-action: pan-y; }
 }
 .msg.swiping, .dm-msg.swiping { position: relative; }
-.msg.swipe-back, .dm-msg.swipe-back { transition: transform .2s ease; }
+.msg.swipe-back, .dm-msg.swipe-back { transition: transform var(--dur-quick) var(--ease-spring); }
 .swipe-reply-ico { position: absolute; left: -40px; top: 50%; width: 32px; height: 32px; margin-top: -16px; display: grid;
   place-items: center; border-radius: var(--r-round); background: var(--column); color: var(--muted); opacity: 0; pointer-events: none; }
 .swipe-reply-ico.ready { background: var(--action); color: var(--card); }
@@ -1572,7 +1576,7 @@ video.mirror { transform: scaleX(-1); }
   html, body { overscroll-behavior: none; }
   #app { grid-template-columns: 1fr; }
   #sidebar { position: fixed; inset: 0 auto 0 0; width: min(84vw, 300px); z-index: 45; transform: translateX(-102%);
-    transition: transform .2s ease; overflow-y: auto; padding-top: max(18px, env(safe-area-inset-top));
+    transition: transform var(--dur-quick) var(--ease-spring); overflow-y: auto; padding-top: max(18px, env(safe-area-inset-top));
     padding-bottom: max(14px, env(safe-area-inset-bottom)); box-shadow: var(--shadow-pop); }
   body.nav-open #sidebar { transform: none; }
   .nav-scrim { display: block; position: fixed; inset: 0; background: var(--overlay); z-index: 44; opacity: 0; pointer-events: none; transition: opacity .2s; }
@@ -2358,7 +2362,7 @@ input[type="checkbox"], input[type="radio"] { accent-color: var(--teal); }
   #bottom-nav a { position: relative; }
   #bottom-nav .badge-count { position: absolute; top: 2px; left: calc(50% + 8px); margin: 0; }
   /* Aujourd'hui au téléphone : seulement le cadran « Bonjour » sur la scène ; ce qui vous attend est compté par la cloche */
-  .page.today:not(.show-day) #today-body { display: none; }
+  .page.today:not(.show-day) .today-main { display: none; } /* « On vous attend » reste visible (01/12, Amaury) */
   .today-day-btn { display: inline-flex; align-items: center; min-height: var(--touch); margin-top: var(--s-1); color: var(--link); font-weight: var(--fw-strong); }
   .bottom-nav { grid-template-columns: repeat(4, minmax(0, 1fr)); }
   .bottom-nav a { gap: 3px; }
@@ -3341,3 +3345,33 @@ body.guest-project #project-nav, .project.guest-view .atelier-link, .project.gue
   input[type="date"], input[type="time"], input[type="datetime-local"] { -webkit-appearance: none; appearance: none; min-height: var(--touch); display: flex; align-items: center; }
   input::-webkit-date-and-time-value { text-align: left; }
 }
+
+/* ---------- Principes Apple (01/12) ---------- */
+/* Téléphone : les messages (dont « Être prévenu… ») en haut, jamais sur la zone d'écriture ni la barre du bas */
+@media (max-width: 760px) {
+  #toasts { top: calc(env(safe-area-inset-top) + 64px); bottom: auto; left: var(--s-3); right: var(--s-3); width: auto; }
+}
+/* Réduire les animations : règle générale, pour les transitions de l'interface aussi */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; scroll-behavior: auto !important; }
+}
+.no-anim *, .no-anim *::before, .no-anim *::after { transition-duration: .01ms !important; }
+/* Réduire la transparence : cartes pleines au lieu du verre dépoli */
+@media (prefers-reduced-transparency: reduce) {
+  .today-hero, .land.photo .land-head, #view.has-amb .sec-title { backdrop-filter: none !important; }
+  :root { --amb-chip: var(--card); }
+}
+/* Présence écrite en toutes lettres (pas seulement un point de couleur) */
+.presence-txt { display: block; font-weight: var(--fw-text); color: var(--muted); font-size: var(--fs-label); }
+
+/* Entrées « ressort » : fenêtres, menus, feuilles du téléphone */
+@keyframes spring-in { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+@keyframes sheet-in { from { transform: translateY(100%); } to { transform: none; } }
+#modal, .msg-ctx, .pop-menu, .dropdown { animation: spring-in var(--dur-quick) var(--ease-spring); }
+.msg-ctx.sheet { animation: sheet-in var(--dur-quick) var(--ease-spring); }
+.no-anim #modal, .no-anim .msg-ctx, .no-anim .pop-menu, .no-anim .dropdown { animation: none; }
+/* Voile léger sur la scène d'Aujourd'hui : les cartes ressortent mieux (absent quand on masque les cartes) */
+.amb::after { content: ""; position: absolute; inset: 0; background: var(--amb-veil); pointer-events: none; }
+#view.amb-bare .amb::after { display: none; }
+/* Documents au téléphone : moins de texte avant la liste */
+@media (max-width: 760px) { .docs-hint { display: none; } }

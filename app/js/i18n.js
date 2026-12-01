@@ -350,6 +350,8 @@ const EN = {
   // ---------- Fil de discussion, Atelier IA ----------
   'Joindre un fichier': 'Attach a file',
   'Envoyer': 'Send',
+  'Écrire… « @claude » pour votre IA': 'Write… “@claude” for your AI',
+  'Parler à mon IA depuis son application': 'Talk to my AI from its app',
   "Écrire… « @claude … » pour votre IA, « @pseudo Claude … » pour l'IA d'un membre":
     'Write… “@claude …” for your AI, “@username Claude …” for a member’s AI',
   'Écrire dans #{channel}… (@pseudo pour mentionner)': 'Write in #{channel}… (@username to mention)',
@@ -594,7 +596,7 @@ const EN = {
   'Ouvrir ChatGPT': 'Open ChatGPT',
   'Créez l\'application BIVOUAC-TECH': 'Create the BIVOUAC-TECH app',
   'Toujours dans <strong>Applications</strong>, cliquez sur <strong>Créer</strong>. Remplissez le nom et l\'adresse, choisissez l\'authentification <strong>OAuth</strong>, cochez « Je fais confiance à cette application », puis cliquez sur <strong>Créer</strong>.': 'Still in <strong>Apps</strong>, click <strong>Create</strong>. Fill in the name and the address, choose <strong>OAuth</strong> authentication, tick “I trust this application”, then click <strong>Create</strong>.',
-  'Adresse du serveur MCP (URL)': 'MCP server address (URL)',
+  'Adresse à coller (URL)': 'Address to paste (URL)',
   'Nouvelle application': 'New app',
   'Authentification': 'Authentication',
   'ChatGPT ouvre une page BIVOUAC-TECH (sinon, cliquez sur <strong>Se connecter</strong> sur l\'application BIVOUAC-TECH). Entrez <strong>le même e-mail et le même mot de passe qu\'ici</strong>, puis cliquez sur <strong>Autoriser</strong>.': 'ChatGPT opens a BIVOUAC-TECH page (if not, click <strong>Connect</strong> on the BIVOUAC-TECH app). Enter <strong>the same email and password as here</strong>, then click <strong>Allow</strong>.',
@@ -642,7 +644,7 @@ const EN = {
   'Membre': 'Member',
   'Créateur': 'Creator',
   'Via la clé API {de}': 'Via {name}’s API key',
-  "Via l'abonnement {de} (connecteur)": 'Via {name}’s subscription (connector)',
+  "Via l'abonnement {de}": 'Via {name}’s subscription',
   "depuis l'app {ai}": 'from the {ai} app',
   "Chaque IA appartient à un membre et tourne sur sa clé API ou son abonnement. Pour la solliciter dans l'Atelier IA, écrivez la commande indiquée : son propriétaire devra accepter.":
     'Each AI belongs to a member and runs on their API key or subscription. To call on it in the AI Workshop, type the command shown: its owner will have to accept.',

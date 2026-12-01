@@ -106,7 +106,7 @@ B.pages.team = async (el, p) => {
           ${members.map((m) => `
             <div class="team-row"><span class="presence ${B.presenceClass(m.id)}" data-online="${m.id}" title="${esc(B.statusText(m.id))}"></span>${m.id === B.me.id ? avatar(m, 36)
               : `<a href="#/messages/${m.id}" title="${esc(tr('Écrire à {name}', { name: m.display_name }))}">${B.dmAvatar ? B.dmAvatar(m, 36, { presence: false }) : avatar(m, 36)}</a>`}
-              <span class="team-name">${esc(m.display_name)}<small>@${esc(m.handle)}</small></span>
+              <span class="team-name">${esc(m.display_name)}<small>@${esc(m.handle)}</small><span class="presence-txt" data-online-txt="${m.id}">${esc(B.statusText(m.id))}</span></span>
               <span class="tag human">${tr('Humain')}</span>
               <span class="team-role">${m.title ? esc(m.title) : ''}${B.localTimeHtml?.(m, { mode: 'place', always: true }) || ''}</span>
               ${B.relayOf?.(m.id) ? `<div class="team-relay"><strong>${icon('route', 13)} ${tr('Relais de {name}', { name: esc(m.display_name) })}</strong><span translate="no">${esc(B.relayOf(m.id))}</span></div>` : ''}
@@ -118,7 +118,7 @@ B.pages.team = async (el, p) => {
             <div class="team-row"><span class="presence ai"></span>${aiAvatar(a.id, 36, a.owner)}
               <span class="team-name" translate="no">${esc(aiNickname(a.owner, a.id) ? `${aiNickname(a.owner, a.id)} · ${PROVIDERS[a.id].label}` : PROVIDERS[a.id].label)}<small>${tr('{de}', { de: esc(de(a.owner.display_name)), name: esc(a.owner.display_name) })}</small></span>
               <span class="tag ai">${tr('IA')}</span>
-              <span class="team-role">${a.api && a.connector ? tr("Via la clé API et l'abonnement {de}", { de: esc(de(a.owner.display_name)), name: esc(a.owner.display_name) }) : a.api ? tr('Via la clé API {de}', { de: esc(de(a.owner.display_name)), name: esc(a.owner.display_name) }) : tr("Via l'abonnement {de} (connecteur)", { de: esc(de(a.owner.display_name)), name: esc(a.owner.display_name) })}</span>
+              <span class="team-role">${a.api && a.connector ? tr("Via la clé API et l'abonnement {de}", { de: esc(de(a.owner.display_name)), name: esc(a.owner.display_name) }) : a.api ? tr('Via la clé API {de}', { de: esc(de(a.owner.display_name)), name: esc(a.owner.display_name) }) : tr("Via l'abonnement {de}", { de: esc(de(a.owner.display_name)), name: esc(a.owner.display_name) })}</span>
               <span class="team-extra"><code>${a.owner.id === B.me.id ? (a.api ? '@' + PROVIDERS[a.id].word : tr("depuis l'app {ai}", { ai: PROVIDERS[a.id].label })) : '@' + esc(a.owner.handle) + ' ' + PROVIDERS[a.id].label}</code></span>
             </div>`).join('')}
         </div>

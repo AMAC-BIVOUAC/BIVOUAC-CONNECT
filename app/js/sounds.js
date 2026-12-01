@@ -199,6 +199,9 @@ B.statusText = (uid) => {
 B.paintPresence = (root = document) => $$('[data-online]', root).forEach((d) => {
   d.className = `presence ${B.presenceClass(d.dataset.online)}`;
   d.title = B.statusText(d.dataset.online);
+  d.setAttribute('role', 'img'); d.setAttribute('aria-label', d.title);
+  const txt = root.querySelector?.(`[data-online-txt="${d.dataset.online}"]`);
+  if (txt) txt.textContent = d.title;
 });
 
 /** La personne regarde l'app en ce moment (fenêtre ou onglet visible ET actif) */

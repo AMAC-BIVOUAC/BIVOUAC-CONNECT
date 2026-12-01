@@ -45,7 +45,7 @@ B.chat = async (root, { project, channel, mode }) => {
           <textarea rows="1" placeholder="${B.isPhone?.()
             ? (isAi ? tr('Écrire…') : tr('Écrire dans #{channel}…', { channel: esc(channel.name) }))
             : isAi
-            ? tr("Écrire… « @claude … » pour votre IA, « @pseudo Claude … » pour l'IA d'un membre")
+            ? tr('Écrire… « @claude » pour votre IA')
             : tr('Écrire dans #{channel}… (@pseudo pour mentionner)', { channel: esc(channel.name) })}"></textarea>
           <button type="submit" class="send" title="${tr('Envoyer')}">${icon('send', 18)}</button>
         </div>
