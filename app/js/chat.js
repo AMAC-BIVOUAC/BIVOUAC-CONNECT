@@ -735,6 +735,46 @@ B.chat = async (root, { project, channel, mode }) => {
 
   // ---------------- Temps réel ----------------
 
+  /**
+   * Rattrapage (01/12, téléphone) : le direct ne renvoie pas ce qui est arrivé pendant une coupure (app en
+   * arrière-plan, écran éteint, réseau). On relit les messages du salon plus récents que le dernier affiché :
+   * au retour au premier plan (`wake`), à chaque reconnexion du direct, et toutes les 20 s tant que l'écran est visible.
+   */
+  let catching = false;
+  async function catchUp() {
+    if (!active || catching || document.hidden) return;
+    catching = true;
+    try {
+      const last = st.messages.at(-1)?.created_at;
+      let q = B.sb.from('messages').select('*').eq('channel_id', channel.id).order('created_at').limit(PAGE);
+      if (last) q = q.gt('created_at', new Date(new Date(last).getTime() - 2 * 60 * 1000).toISOString());
+      const { data, error } = await q;
+      if (!active || error) return;
+      const fresh = (data || []).filter((m) => !st.messages.some((x) => x.id === m.id));
+      if (!fresh.length) return;
+      if (fresh.some((m) => !B.profiles.has(m.author_id))) await B.loadProjects();
+      const inOrder = !last || fresh.every((m) => m.created_at >= last);
+      const atBottom = list.scrollHeight - list.scrollTop - list.clientHeight < 120;
+      st.messages.push(...fresh);
+      st.messages.sort((a, b) => (a.created_at < b.created_at ? -1 : a.created_at > b.created_at ? 1 : 0));
+      await loadExtras(fresh.map((m) => m.id));
+      if (!active) return;
+      if (inOrder || st.editing) {
+        $('.empty-chat', list)?.remove();
+        fresh.filter(visible).forEach((m) => list.appendChild(h(msgHtml(m, shownNeighbour(m, -1)))));
+      } else {
+        if (!atBottom) keepScroll = { fromBottom: list.scrollHeight - list.scrollTop };
+        render();
+      }
+      if (atBottom) scrollDown();
+      fresh.forEach(bumpThread);
+    } catch (e) { console.warn('Rattrapage du salon', e); }
+    finally { catching = false; }
+  }
+  B.onLeave(B.on('wake', () => catchUp()));
+  const catchUpTimer = setInterval(catchUp, 20000);
+  B.onLeave(() => clearInterval(catchUpTimer));
+
   B.live('msgs', 'messages', `channel_id=eq.${channel.id}`, async (p) => {
     if (p.eventType === 'INSERT') {
       if (st.messages.some((m) => m.id === p.new.id)) return;
@@ -757,7 +797,7 @@ B.chat = async (root, { project, channel, mode }) => {
       }
       if (Boolean(p.new.pinned_at) !== wasPinned || wasPinned) refreshPins();
     }
-  });
+  }, '*', () => catchUp());
   const refreshPins = debounce(loadPins, 300);
 
   // Suppressions : Supabase ne sait pas filtrer les DELETE par salon (seul l'identifiant du message

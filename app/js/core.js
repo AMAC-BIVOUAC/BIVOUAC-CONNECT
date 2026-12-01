@@ -513,12 +513,13 @@ B.leavePage = () => {
   pageCleanups = [];
 };
 
-/** Abonnement temps réel, retiré automatiquement quand on quitte la page */
-B.live = (name, table, filter, handler, events = '*') => {
+/** Abonnement temps réel, retiré automatiquement quand on quitte la page.
+ * `rejoin` (facultatif) = rattrapage lancé à chaque reconnexion du direct (voir B.onRejoin). */
+B.live = (name, table, filter, handler, events = '*', rejoin = null) => {
   const ch = B.sb
     .channel(`${name}-${Math.random().toString(36).slice(2)}`)
     .on('postgres_changes', { event: events, schema: 'public', table, ...(filter ? { filter } : {}) }, handler)
-    .subscribe();
+    .subscribe(rejoin ? B.onRejoin(rejoin) : undefined);
   B.onLeave(() => B.sb.removeChannel(ch));
   return ch;
 };
@@ -595,7 +596,34 @@ B.catchUpSince = () => {
   };
 };
 
+/**
+ * Réveil (téléphone surtout, 01/12) : quand l'app passe en arrière-plan, le téléphone gèle la page et coupe le
+ * direct ; au retour, rien n'est renvoyé et la reconnexion peut tarder. Au retour au premier plan, au retour du
+ * réseau ou de la page gardée en mémoire : session rafraîchie, direct relancé s'il est coupé, puis événement
+ * `wake` (au plus une fois par seconde). Toute liste affichée en direct se rattrape sur `wake`.
+ */
+let wakeBound = false;
+B.bindWake = () => {
+  if (wakeBound) return;
+  wakeBound = true;
+  let last = 0;
+  const wake = async () => {
+    if (document.hidden || !B.me) return;
+    const now = Date.now();
+    if (now - last < 1000) return;
+    last = now;
+    try { await B.sb.auth.getSession(); } catch { /* hors connexion : on réessaiera au prochain réveil */ }
+    try { if (B.sb.realtime && !B.sb.realtime.isConnected?.()) B.sb.realtime.connect(); } catch { /* ignoré */ }
+    B.emit('wake');
+  };
+  document.addEventListener('visibilitychange', wake);
+  window.addEventListener('focus', wake);
+  window.addEventListener('online', wake);
+  window.addEventListener('pageshow', (e) => { if (e.persisted) wake(); });
+};
+
 B.startGlobalLive = () => {
+  B.bindWake();
   // Nouveau message dans un de mes projets (la RLS filtre) : badge à jour, ou lu tout de suite
   // si le salon est affiché et la fenêtre active
   const refresh = debounce(() => B.loadUnread(), 400);
@@ -615,12 +643,15 @@ B.startGlobalLive = () => {
   };
   B.sb.channel('me-unread')
     .on('postgres_changes', { event: 'INSERT', schema: 'public', table: 'messages' }, (p) => onMessage(p.new))
-    .subscribe(B.onRejoin(async () => {
-      B.loadUnread();
-      const { data } = await B.sb.from('messages').select('*').gt('created_at', msgSince.get())
-        .neq('author_id', B.me.id).order('created_at').limit(50);
-      (data || []).forEach(onMessage); // au plus une notification par salon (B.notifyMessage)
-    }));
+    .subscribe(B.onRejoin(() => catchUpMsgs()));
+  // Rattrapage : badges + messages arrivés pendant la coupure (au plus une notification par salon, B.notifyMessage)
+  const catchUpMsgs = async () => {
+    B.loadUnread();
+    const { data } = await B.sb.from('messages').select('*').gt('created_at', msgSince.get())
+      .neq('author_id', B.me.id).order('created_at').limit(50);
+    (data || []).forEach(onMessage);
+  };
+  B.on('wake', () => catchUpMsgs().catch(console.error));
   window.addEventListener('focus', () => { if (B.openChannel) B.markRead(B.openChannel); });
 
   const notifSince = B.catchUpSince();
