@@ -3052,6 +3052,20 @@ input[type="checkbox"], input[type="radio"] { accent-color: var(--teal); }
 .trash-name small, .share-row small { color: var(--muted); font-size: var(--fs-small); }
 .share-new label { font-size: var(--fs-small); color: var(--muted); }
 
+/* Réunion enregistrée (v0.9.1, reunions.js) : barre en tête de son dossier dans Documents ; bandeau du modèle de transcription */
+.meeting-slot:empty { display: none; }
+.meeting-bar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--s-3); margin: var(--s-3) 0;
+  padding: var(--s-3) var(--s-4); background: var(--card); border: 1px solid var(--line); border-left: 4px solid var(--link); border-radius: var(--r-md); min-width: 0; }
+.meeting-bar .mb-text { display: flex; flex-direction: column; gap: 4px; min-width: 0; flex: 1 1 260px; }
+.meeting-bar .mb-text strong { display: inline-flex; align-items: center; gap: 6px; font-size: var(--fs-strong); }
+.meeting-bar .mb-actions { display: flex; flex-wrap: wrap; gap: var(--s-2); }
+.mb-progress { display: flex; flex-direction: column; gap: 4px; margin-top: 4px; }
+.wdl-bar { display: block; height: 6px; background: var(--line); border-radius: var(--r-round); overflow: hidden; min-width: 120px; }
+.wdl-bar i { display: block; height: 100%; background: var(--link); border-radius: var(--r-round); transition: width .3s; }
+.mb-warn { margin: var(--s-3) 0; padding-left: 20px; display: flex; flex-direction: column; gap: 8px; font-size: var(--fs-small); line-height: 1.5; }
+.whisper-dl { position: fixed; left: 16px; bottom: 16px; z-index: 40; display: flex; align-items: center; gap: 10px; max-width: min(520px, calc(100vw - 32px));
+  padding: 10px 14px; background: var(--card); color: var(--text); border: 1px solid var(--line); border-radius: var(--r-lg); box-shadow: var(--shadow-pop); font-size: var(--fs-small); }
+.whisper-dl .wdl-bar { flex: 0 0 120px; }
 .notes-strip { margin: var(--s-3) 0; min-width: 0; }
 .notes-head { display: flex; align-items: center; justify-content: space-between; gap: var(--s-2); margin-bottom: var(--s-2); }
 .notes-head h2 { font-size: var(--fs-strong); margin: 0; display: inline-flex; gap: 6px; align-items: center; }

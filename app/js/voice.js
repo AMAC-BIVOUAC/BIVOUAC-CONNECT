@@ -563,7 +563,7 @@ function voiceConnect(v, uid, offerer) {
       peer.gain = v.ctx.createGain();
       peer.gain.gain.value = B.voicePersonVolume(uid);
       peer.src.connect(peer.gain).connect(v.master);
-      if (v.rec) peer.src.connect(v.rec.dest); // enregistrement en cours : la nouvelle voix y entre aussi
+      if (v.rec) recConnect(v, v.rec, uid, peer.src); // enregistrement en cours : la nouvelle voix y entre aussi (mélange + sa piste)
     } catch (err) {
       console.warn('mélangeur indisponible : son direct', err);
       audio.muted = v.deafened;
@@ -670,13 +670,38 @@ function voiceTick(v) {
 B.voiceSpeaking = (uid) => Boolean(B.voice?.meters.get(uid)?.speaking);
 
 // ---------------------------------------------------------------------
-// Enregistrement de la réunion (v0.8.81, Amaury)
+// Enregistrement de la réunion (v0.8.81, Amaury ; une piste par personne depuis la v0.9.2, Apo)
 // Ce que J'entends (la voix des autres) + mon micro, mélangés dans l'appareil (Web Audio) puis enregistrés
 // (MediaRecorder, son seulement). Tout le monde est prévenu : « rec » dans la présence du vocal = point rouge
-// chez chacun, bandeau et son au démarrage. À la fin : fichier dans Documents → « Réunions » et message dans le salon.
-// Rien ne passe par un serveur pendant l'enregistrement. 2 h au plus (≈ 45 Mo, sous la limite de 50 Mo par fichier).
+// chez chacun, bandeau et son au démarrage. Rien ne passe par un serveur pendant l'enregistrement.
+// v0.9.2 : en plus du son mélangé (pour réécouter), UNE PISTE PAR PERSONNE (le vocal reçoit déjà chaque voix à part) :
+// la transcription (reunions.js, Whisper sur le PC) sait ainsi qui parle, sans rien deviner. À la fin, tout part dans
+// Documents → « Salon <nom> » → « Réunions » → « 2026-11-30 14h05 » (migration 055), annoncé dans le salon.
+// 2 h au plus : mélange ≈ 45 Mo, piste ≈ 30 Mo (sous la limite de 50 Mo par fichier). Sons gardés 90 jours.
 // ---------------------------------------------------------------------
 B.REC_MAX_S = 2 * 3600;
+const REC_TRACK_BPS = 32000; // une voix seule : 32 kb/s suffisent (≈ 29 Mo pour 2 h)
+
+/** La piste d'une personne : créée la première fois que sa voix arrive, gardée si elle repart et revient */
+function recTrack(v, r, uid) {
+  let t = r.tracks.get(uid);
+  if (t) return t;
+  const dest = v.ctx.createMediaStreamDestination();
+  dest.channelCount = 1;
+  const rec = new MediaRecorder(dest.stream, r.type.mime ? { mimeType: r.type.mime, audioBitsPerSecond: REC_TRACK_BPS } : {});
+  t = { uid, dest, rec, chunks: [], offset: (Date.now() - r.start) / 1000, name: uid === B.me.id ? B.me.display_name : (v.people.get(uid)?.name || B.person(uid).display_name) };
+  rec.ondataavailable = (e) => { if (e.data.size) t.chunks.push(e.data); };
+  rec.start(5000);
+  r.tracks.set(uid, t);
+  return t;
+}
+
+/** Branche la voix d'une personne sur le mélange ET sur sa piste */
+function recConnect(v, r, uid, node) {
+  if (!node) return;
+  node.connect(r.dest);
+  try { node.connect(recTrack(v, r, uid).dest); } catch (err) { console.warn('piste de', uid, err); }
+}
 
 /** (Re)branche mon micro sur l'enregistrement (au démarrage et quand je change de micro) */
 function recWireMic(v) {
@@ -684,7 +709,7 @@ function recWireMic(v) {
   try { v.rec.mic?.disconnect(); } catch { /* déjà débranché */ }
   const t = v.mix?.track || v.stream.getAudioTracks()[0];
   v.rec.mic = t ? v.ctx.createMediaStreamSource(new MediaStream([t])) : null;
-  v.rec.mic?.connect(v.rec.dest);
+  recConnect(v, v.rec, B.me.id, v.rec.mic);
 }
 
 B.voiceToggleRecord = async () => {
@@ -692,7 +717,7 @@ B.voiceToggleRecord = async () => {
   if (!v) return;
   if (v.rec) return recStop(v);
   if (!B.canRecordAudio?.()) return B.toast(tr('Cet appareil ne sait pas enregistrer le son.'), { type: 'error' });
-  const ok = await B.confirm(tr('Enregistrer la réunion ? Tout le monde dans le vocal verra un point rouge « Enregistrement » et sera prévenu. Dites-le aussi à voix haute : enregistrer quelqu’un sans le lui dire est interdit. Le fichier son arrivera dans Documents → Réunions.'), tr('Démarrer l’enregistrement'), false);
+  const ok = await B.confirm(tr('Enregistrer la réunion ? Tout le monde dans le vocal verra un point rouge « Enregistrement » et sera prévenu. Dites-le aussi à voix haute : enregistrer quelqu’un sans le lui dire est interdit. Les fichiers son (un par personne, pour la transcription) arriveront dans Documents, dans le dossier du salon → Réunions, et seront supprimés au bout de 90 jours ; la transcription et le compte rendu, eux, restent.'), tr('Démarrer l’enregistrement'), false);
   if (!ok || B.voice !== v || v.rec) return;
   try {
     v.ctx ||= new AudioContext();
@@ -700,10 +725,10 @@ B.voiceToggleRecord = async () => {
     const dest = v.ctx.createMediaStreamDestination();
     const type = B.audioRecordType();
     const rec = new MediaRecorder(dest.stream, type.mime ? { mimeType: type.mime, audioBitsPerSecond: 48000 } : {});
-    const r = { rec, dest, type, chunks: [], start: Date.now(), by: B.me.id };
+    const r = { rec, dest, type, chunks: [], start: Date.now(), by: B.me.id, tracks: new Map() };
     v.rec = r;
     recWireMic(v);
-    for (const p of v.peers.values()) p.src?.connect(dest);
+    for (const [uid, p] of v.peers) recConnect(v, r, uid, p.src);
     // Le dernier morceau arrive APRÈS l'arrêt : on le range dans r (pas v.rec, déjà vidé à ce moment-là)
     rec.ondataavailable = (e) => { if (e.data.size) r.chunks.push(e.data); };
     rec.start(5000);
@@ -721,56 +746,93 @@ B.voiceToggleRecord = async () => {
   }
 };
 
-/** Arrête l'enregistrement ; le fichier part ensuite dans Documents (même si on a quitté le vocal) */
+/** Arrête un MediaRecorder ; la promesse se résout quand son dernier morceau est arrivé */
+const recFinish = (rec) => new Promise((resolve) => {
+  if (rec.state === 'inactive') return resolve();
+  rec.addEventListener('stop', () => resolve(), { once: true });
+  rec.stop();
+});
+
+/** Arrête l'enregistrement ; les fichiers partent ensuite dans Documents (même si on a quitté le vocal) */
 function recStop(v) {
   const r = v.rec;
   if (!r) return Promise.resolve();
   v.rec = null;
   clearInterval(r.timer);
+  r.end = Date.now();
   if (B.voice === v) { v.ch?.track(voiceMyState(v)).catch(() => {}); B.emit('voice'); }
-  return new Promise((resolve) => {
-    r.rec.onstop = () => {
-      try { r.mic?.disconnect(); for (const p of v.peers.values()) p.src?.disconnect(r.dest); } catch { /* déjà débranché */ }
-      resolve();
-      recSave(v, r).catch(B.error);
-    };
-    if (r.rec.state === 'inactive') r.rec.onstop(); else r.rec.stop();
+  return Promise.all([r.rec, ...[...r.tracks.values()].map((t) => t.rec)].map(recFinish)).then(() => {
+    try {
+      r.mic?.disconnect();
+      for (const p of v.peers.values()) { p.src?.disconnect(r.dest); for (const t of r.tracks.values()) p.src?.disconnect(t.dest); }
+    } catch { /* déjà débranché */ }
+    recSave(v, r).catch(B.error);
   });
 }
 
+const recSlug = (s, fallback) => String(s || '').normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/[^a-z0-9]+/gi, '-').replace(/^-|-$/g, '').slice(0, 30) || fallback;
+
 async function recSave(v, r) {
-  const seconds = Math.round((Date.now() - r.start) / 1000);
+  const seconds = Math.round(((r.end || Date.now()) - r.start) / 1000);
   if (!r.chunks.length || seconds < 2) return;
   const d = new Date(r.start), z = (n) => String(n).padStart(2, '0');
-  const slug = String(v.channel.name || 'salon').normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/[^a-z0-9]+/gi, '-').replace(/^-|-$/g, '').slice(0, 30) || 'salon';
-  const file = new File(r.chunks, `reunion-${slug}-${d.getFullYear()}-${z(d.getMonth() + 1)}-${z(d.getDate())}-${z(d.getHours())}h${z(d.getMinutes())}.${r.type.ext}`, { type: r.type.base });
-  const keepLocal = () => { // dernier recours : le fichier est proposé au téléchargement, rien n'est perdu
-    const a = document.createElement('a'); a.href = URL.createObjectURL(file); a.download = file.name; a.click();
-    setTimeout(() => URL.revokeObjectURL(a.href), 60000);
+  const stamp = `${d.getFullYear()}-${z(d.getMonth() + 1)}-${z(d.getDate())}`, hm = `${z(d.getHours())}h${z(d.getMinutes())}`;
+  const file = new File(r.chunks, `reunion-${recSlug(v.channel.name, 'salon')}-${stamp}-${hm}.${r.type.ext}`, { type: r.type.base });
+  // Les pistes : une par personne ; deux personnes au même nom = « -2 »
+  const used = new Set();
+  const tracks = [...r.tracks.values()].filter((t) => t.chunks.length).map((t) => {
+    let base = `piste-${recSlug(t.name, 'personne')}`, name = base, n = 2;
+    while (used.has(name)) name = `${base}-${n++}`;
+    used.add(name);
+    return { ...t, file: new File(t.chunks, `${name}.${r.type.ext}`, { type: r.type.base }) };
+  });
+  const keepLocal = (files) => { // dernier recours : les fichiers sont proposés au téléchargement, rien n'est perdu
+    for (const f of files) {
+      const a = document.createElement('a'); a.href = URL.createObjectURL(f); a.download = f.name; a.click();
+      setTimeout(() => URL.revokeObjectURL(a.href), 60000);
+    }
   };
+  const tooBig = [file, ...tracks.map((t) => t.file)].filter((f) => f.size > B.MAX_FILE_MB * 1024 * 1024);
   if (file.size > B.MAX_FILE_MB * 1024 * 1024) {
-    keepLocal();
+    keepLocal([file, ...tracks.map((t) => t.file)]);
     return B.toast(tr('L’enregistrement dépasse {max} Mo : il a été téléchargé sur cet appareil au lieu d’aller dans Documents.', { max: B.MAX_FILE_MB }), { type: 'error', timeout: 10000 });
   }
   const pid = v.project.id;
   B.toast(tr('Enregistrement de la réunion en cours d’envoi dans Documents…'), { timeout: 4000 });
+  let folderId = null;
   try {
-    // Dossier « Réunions » à la racine des Documents (créé la première fois)
-    const name = tr('Réunions');
-    let { data: folder } = await B.sb.from('folders').select('id').eq('project_id', pid).is('parent_id', null).ilike('name', name).maybeSingle();
-    let folderId = folder?.id || null;
-    if (!folderId) {
-      const { data: id, error } = await B.sb.rpc('create_folder', { p_project: pid, p_parent: null, p_name: name });
-      if (!error) folderId = id;
+    // Dossier de la réunion : « Salon <nom> » → « Réunions » → « 2026-11-30 14h05 » (migration 055)
+    const { data: id, error } = await B.sb.rpc('create_meeting_folder', { p_channel: v.channel.id, p_started: new Date(r.start).toISOString(), p_meetings: tr('Réunions'), p_label: `${stamp} ${hm}` });
+    if (!error) folderId = id;
+    else { // migration 055 pas encore passée : l'ancien dossier « Réunions » à la racine
+      const name = tr('Réunions');
+      const { data: folder } = await B.sb.from('folders').select('id').eq('project_id', pid).is('parent_id', null).ilike('name', name).maybeSingle();
+      folderId = folder?.id || null;
+      if (!folderId) { const res = await B.sb.rpc('create_folder', { p_project: pid, p_parent: null, p_name: name }); if (!res.error) folderId = res.data; }
     }
     const { data: msg, error: e1 } = await B.sb.from('messages').insert({ channel_id: v.channel.id,
       content: `🎙️ ${tr('Enregistrement de la réunion du {date} ({d})', { date: d.toLocaleString(B.locale(), { day: 'numeric', month: 'long', hour: '2-digit', minute: '2-digit' }), d: B.fmtDuration(seconds) })}` }).select().single();
     if (e1) throw e1;
-    await B.uploadFile(pid, file, msg.id, folderId);
+    const mix = await B.uploadFile(pid, file, msg.id, folderId);
+    // Les pistes : dans le dossier de la réunion seulement (pas dans le message, pour ne pas l'encombrer)
+    const sent = [];
+    for (const t of tracks) {
+      if (tooBig.includes(t.file)) continue;
+      try {
+        const f = await B.uploadFile(pid, t.file, null, folderId);
+        sent.push({ file: f.id, user: t.uid, name: t.name, offset: Math.round(t.offset * 10) / 10 });
+      } catch (err) { console.warn('piste', t.name, err); }
+    }
+    if (folderId && !error) {
+      await B.sb.rpc('set_meeting_info', { p_folder: folderId, p_info: { v: 1, started_at: new Date(r.start).toISOString(), seconds, mix: mix.id, message: msg.id, tracks: sent } });
+    }
     B.sendPush('message', msg.id);
-    B.toast(tr('Enregistrement rangé dans Documents → Réunions et partagé dans #{channel}.', { channel: esc(v.channel.name) }), { type: 'success', timeout: 6000 });
+    B.toast(tr('Enregistrement rangé dans Documents (dossier du salon → Réunions) et partagé dans #{channel}.', { channel: esc(v.channel.name) }), {
+      type: 'success', timeout: 8000,
+      actions: folderId ? [[tr('Ouvrir le dossier'), '', () => B.openMeetingFolder?.(pid, folderId)]] : []
+    });
   } catch (err) {
-    keepLocal();
+    keepLocal([file, ...tracks.map((t) => t.file)]);
     B.error(err);
     B.toast(tr('L’enregistrement n’a pas pu être envoyé : il a été téléchargé sur cet appareil.'), { type: 'error', timeout: 10000 });
   }

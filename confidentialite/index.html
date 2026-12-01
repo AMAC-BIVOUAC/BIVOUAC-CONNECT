@@ -37,7 +37,7 @@
 <main>
   <div class="word">BIVOUAC <small>— tech —</small></div>
   <h1>Politique de confidentialité</h1>
-  <p class="muted">Version bêta privée · mise à jour le 25 novembre 2026</p>
+  <p class="muted">Version bêta privée · mise à jour le 30 novembre 2026</p>
   <p class="note">BIVOUAC-TECH est en <strong>bêta privée</strong> : seules des personnes invitées l'utilisent. Cette page dit
     simplement quelles données nous gardons, pourquoi, qui les voit et comment les supprimer.</p>
 
@@ -65,9 +65,14 @@
       où et quand (et si c'était par son IA)</td><td>Garder une trace en cas de désaccord ou d'erreur</td>
       <td>Le Créateur et les Administrateurs du projet ; personne ne peut le modifier. Si vous supprimez votre compte, votre
       nom y est remplacé par « Compte supprimé ».</td></tr>
-    <tr><td>Messages vocaux et enregistrements de réunion (fichiers son)</td><td>Échanger de vive voix, garder une trace
-      d'une réunion</td><td>Comme un document : les membres du projet (ou votre correspondant en privé). Une réunion n'est
-      enregistrée qu'avec un point rouge visible de tous les participants.</td></tr>
+    <tr><td>Messages vocaux et enregistrements de réunion (fichiers son : le son de toute la réunion et une piste par
+      personne)</td><td>Échanger de vive voix, garder une trace d'une réunion</td><td>Comme un document : les membres du
+      projet (ou votre correspondant en privé). Une réunion n'est enregistrée qu'avec un point rouge visible de tous les
+      participants. Les sons d'une réunion sont supprimés au bout de <strong>90 jours</strong>.</td></tr>
+    <tr><td>Transcription et compte rendu d'une réunion enregistrée (texte : qui a dit quoi, à quelle heure)</td><td>Retrouver
+      ce qui a été dit et décidé</td><td>Les membres du projet, et leurs IA quand ils le leur demandent. La transcription est
+      faite <strong>sur l'ordinateur</strong> d'un membre (app Windows, logiciel Whisper) : le son n'est envoyé à aucun
+      service. Le compte rendu est écrit par l'IA du membre qui le demande (sa clé ou son abonnement), à partir du texte.</td></tr>
     <tr><td>Mes notes : notes écrites ou vocales, leur rappel, et ce qu'elles sont devenues (tâche, idée…)</td><td>Noter une
       idée pour plus tard</td><td>Vous seul (ni les autres membres, ni l'équipe BIVOUAC-TECH, ni les IA). Si la case
       « Transcrire » est cochée, le son d'une note vocale est envoyé pendant l'enregistrement au service de reconnaissance
@@ -126,6 +131,8 @@
     <li><strong>Services de notification du navigateur ou du téléphone</strong> (Google pour Android et Chrome, Mozilla,
       Apple, Microsoft) : acheminent vos notifications quand l'app est fermée, seulement si vous les avez activées. Leur
       contenu (titre, début du message) est chiffré de bout en bout : ces services ne peuvent pas le lire.</li>
+    <li><strong>Hugging Face</strong> (société américaine) : l'app Windows y télécharge une fois le modèle de transcription
+      des réunions (fichier public). Rien ne lui est envoyé : ni son, ni texte.</li>
     <li><strong>Google</strong> (serveur STUN) : aide deux ordinateurs à se trouver pour le vocal. Le son et la vidéo
       passent directement entre les participants, jamais par nos serveurs.</li>
   </ul>
@@ -138,6 +145,8 @@
     <li>Un compte fermé par l'équipe pour un manquement grave garde ses données le temps nécessaire à la preuve ou à une
       demande des autorités, puis elles sont supprimées.</li>
     <li>Les sauvegardes de sécurité gardent une copie au plus <strong>30 jours</strong>, puis elles sont détruites.</li>
+    <li>Les fichiers son d'une réunion enregistrée partent à la corbeille du projet <strong>90 jours</strong> après la
+      réunion (récupérables encore 30 jours) ; sa transcription et son compte rendu restent.</li>
   </ul>
 
   <h2>Vos droits</h2>

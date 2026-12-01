@@ -61,6 +61,7 @@
     listModels: async () => [],
     askAi: noKeys,
     summarize: noKeys,
+    minutes: noKeys,
 
     // Appelée au moment du clic (sinon le navigateur bloque l'ouverture) : rien d'asynchrone avant open().
     openAssistant: async (provider, prompt) => {
@@ -132,6 +133,15 @@
     screenSources: async () => null,
     screenChoose: async () => true,
     screenAudio: async () => true,
+
+    // Transcription des réunions : seulement dans l'app Windows (le modèle tourne sur le PC)
+    whisperStatus: async () => ({ available: false, ready: false, phase: 'idle', web: true }),
+    whisperPrepare: async () => ({ available: false, ready: false, phase: 'idle', web: true }),
+    whisperPause: async () => ({ available: false, ready: false, phase: 'idle', web: true }),
+    whisperTranscribe: () => Promise.reject(new Error(typeof tr === 'function' ? tr('La transcription se fait dans l’app Windows.') : 'Windows')),
+    whisperCancel: async () => {},
+    onWhisperState: () => {},
+    onWhisperProgress: () => {},
 
     // Invitations
     takeInvite: async () => { const c = pendingInvite; pendingInvite = null; return c; },

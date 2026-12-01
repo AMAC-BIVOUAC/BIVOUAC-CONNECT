@@ -128,6 +128,7 @@ B.pages.docs = async (el, p, { channel = null } = {}) => {
           <button class="btn small" id="new-folder">${icon('folder', 16)} ${tr('Nouveau dossier')}</button>
         </span>
       </div>`}
+      ${inChan ? '' : '<div class="meeting-slot"></div>'}
       <div class="card doc-view"></div>
     </div>`;
 
@@ -151,6 +152,18 @@ B.pages.docs = async (el, p, { channel = null } = {}) => {
   const setCur = (id) => { cur = id; store.set('docs-folder:' + p.id, id); paint(); };
 
   if (!inChan) B.renderNotesStrip($('.notes-strip', el), p);
+  /** Dossier d'une réunion enregistrée (migration 055) : sa barre « Transcrire / Résumer » (reunions.js) */
+  const paintMeeting = () => {
+    const slot = !inChan && $('.meeting-slot', el);
+    if (!slot) return;
+    const mf = !query && kind === 'all' && cur ? folders.find((d) => d.id === cur && d.meeting) : null;
+    if (mf && B.renderMeetingBar) B.renderMeetingBar(slot, p, mf, files.filter((f) => f.folder_id === cur));
+    else slot.innerHTML = '';
+  };
+  if (!inChan) {
+    const offs = [B.on('whisper', paintMeeting), B.on('docs-changed', (pid) => { if (pid === p.id && !left) load(); })];
+    B.onLeave(() => offs.forEach((off) => off()));
+  }
   /** Documents = fichiers sans salon (migration 052) ; un salon = ses fichiers */
   const fileQuery = (withChannel = true) => {
     const q = B.sb.from('files').select('*').eq('project_id', p.id);
@@ -253,6 +266,7 @@ B.pages.docs = async (el, p, { channel = null } = {}) => {
     here = (searching || inChan ? files.filter(match) : files.filter((f) => (f.folder_id || null) === cur))
       .sort(DOC_SORTS.find(([k]) => k === sort)[2]);
     loadThumbs(here);
+    paintMeeting();
     const hid = (f) => (f.hidden_at ? ` <span class="hidden-note">${icon('eyeoff', 12)} ${tr('Masqué par l’équipe Bivouac : vous seul le voyez.')}</span>` : '');
     const where = (f) => (searching && f.folder_id ? `<span class="doc-where" translate="no">${icon('folder', 12)} ${esc(folderPath(f.folder_id))}</span>` : '');
     const empty = searching ? tr('Aucun document ne correspond.')
