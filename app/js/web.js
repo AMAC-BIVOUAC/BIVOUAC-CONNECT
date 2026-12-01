@@ -138,6 +138,8 @@
     whisperStatus: async () => ({ available: false, ready: false, phase: 'idle', web: true }),
     whisperPrepare: async () => ({ available: false, ready: false, phase: 'idle', web: true }),
     whisperPause: async () => ({ available: false, ready: false, phase: 'idle', web: true }),
+    whisperCheck: async () => ({ available: false, ready: false, phase: 'idle', web: true }),
+    whisperRemove: async () => ({ available: false, ready: false, phase: 'idle', web: true }),
     whisperTranscribe: () => Promise.reject(new Error(typeof tr === 'function' ? tr('La transcription se fait dans l’app Windows.') : 'Windows')),
     whisperCancel: async () => {},
     onWhisperState: () => {},

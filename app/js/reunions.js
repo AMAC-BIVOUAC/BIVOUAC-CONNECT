@@ -63,8 +63,62 @@
     window.bivouac.onWhisperProgress(({ id, pct }) => {
       for (const j of jobs.values()) if (j.id === id) { j.pct = pct; B.emit('whisper'); }
     });
-    window.bivouac.whisperStatus().then((s) => { whisper = s; paintBanner(); }).catch(() => {});
+    window.bivouac.whisperStatus().then((s) => { whisper = s; paintBanner(); B.emit('whisper'); }).catch(() => {});
   }
+
+  // ---------------------------------------------------------------------
+  // Paramètres → Aide et application → « Transcription des réunions » (0.9.3, Apo) : où en est le modèle,
+  // le (re)télécharger, le mettre en pause, chercher une nouvelle version, le supprimer pour libérer la place.
+  // ---------------------------------------------------------------------
+  B.renderWhisperSettings = (box) => {
+    if (!box) return;
+    if (!isWin()) {
+      box.innerHTML = `<p class="muted">${tr('La transcription des réunions se fait dans l’app Windows, sur le PC : le son ne quitte pas l’ordinateur. Sur le web et au téléphone, les réunions s’enregistrent mais ne se transcrivent pas.')}</p>`;
+      return;
+    }
+    const paint = () => {
+      if (!box.isConnected) return;
+      const w = whisper;
+      const pct = w.total ? Math.min(100, Math.floor((w.done / w.total) * 100)) : 0;
+      const busy = w.phase === 'downloading' || w.phase === 'checking';
+      let line;
+      if (!w.available) line = tr('Pas installée dans cette version de l’app : mettez l’app à jour.');
+      else if (w.phase === 'downloading') line = tr('Téléchargement du modèle : {pct} % ({size}).', { pct, size: fmtSize(w.total) });
+      else if (w.phase === 'checking') line = tr('Vérification du modèle…');
+      else if (w.ready) line = tr('Prête sur ce PC : modèle {model}, {size}.', { model: w.model, size: fmtSize(w.bytes || 0) });
+      else if (w.phase === 'nospace') line = tr('Pas assez de place sur le disque ({size} nécessaires).', { size: fmtSize(w.total) });
+      else if (w.phase === 'paused') line = tr('Téléchargement en pause ({pct} %).', { pct });
+      else if (w.phase === 'error') line = tr('Le téléchargement a échoué : {err}', { err: w.error || '' });
+      else line = tr('Modèle pas téléchargé (environ 550 Mo).');
+      box.innerHTML = `<p class="muted">${tr('Whisper transcrit les réunions enregistrées sur ce PC, sans rien envoyer sur Internet. Il lui faut un modèle d’environ 550 Mo, téléchargé une fois.')}</p>
+        <p id="wh-state" role="status">${esc(line)}</p>
+        ${w.phase === 'downloading' ? `<span class="wdl-bar" aria-hidden="true"><i style="width:${pct}%"></i></span>` : ''}
+        ${w.available ? `<div class="actions">
+          ${w.phase === 'downloading' ? `<button class="btn" id="wh-pause">${tr('Mettre en pause')}</button>`
+            : !w.ready ? `<button class="btn primary" id="wh-get" ${busy ? 'disabled' : ''}>${icon('download', 15)} ${w.phase === 'paused' ? tr('Reprendre le téléchargement') : tr('Télécharger le modèle')}</button>`
+            : `<button class="btn" id="wh-redo" ${busy ? 'disabled' : ''}>${icon('download', 15)} ${tr('Retélécharger le modèle')}</button>`}
+          ${w.ready && !busy ? `<button class="btn" id="wh-check">${tr('Chercher une nouvelle version')}</button>` : ''}
+          <span class="spacer"></span>
+          ${(w.ready || w.phase === 'paused' || w.phase === 'error') && !busy ? `<button class="btn danger-ghost" id="wh-remove">${tr('Supprimer le modèle')}</button>` : ''}
+        </div>` : ''}`;
+      const act = async (fn) => { try { whisper = await fn(); paint(); paintBanner(); } catch (err) { B.toast(errText(err), { type: 'error', timeout: 8000 }); } };
+      $('#wh-get', box)?.addEventListener('click', () => act(() => window.bivouac.whisperPrepare()));
+      $('#wh-pause', box)?.addEventListener('click', () => act(() => window.bivouac.whisperPause()));
+      $('#wh-check', box)?.addEventListener('click', () => act(() => window.bivouac.whisperCheck()));
+      $('#wh-remove', box)?.addEventListener('click', async () => {
+        if (!await B.confirm(tr('Supprimer le modèle de transcription de ce PC ? Il faudra le retélécharger (environ 550 Mo) pour transcrire une réunion.'), tr('Supprimer'))) return;
+        act(() => window.bivouac.whisperRemove());
+      });
+      $('#wh-redo', box)?.addEventListener('click', async () => {
+        if (!await B.confirm(tr('Effacer le modèle et le retélécharger (environ 550 Mo) ? Utile s’il semble abîmé.'), tr('Retélécharger'), false)) return;
+        act(async () => { await window.bivouac.whisperRemove(); return window.bivouac.whisperPrepare(); });
+      });
+    };
+    paint();
+    const off = B.on('whisper', paint);
+    B.onLeave(off);
+    window.bivouac.whisperStatus().then((s) => { whisper = s; paint(); }).catch(() => {});
+  };
 
   // ---------------------------------------------------------------------
   // La barre d'une réunion, en tête de son dossier dans Documents

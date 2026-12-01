@@ -251,6 +251,11 @@ B.pages.settings = async (view) => {
         </div>
       </section>
 
+      <section class="card" data-sec="transcription">
+        <div class="card-head"><h2>${icon('mic', 16)} ${tr('Transcription des réunions')}</h2></div>
+        <div id="whisper-settings"></div>
+      </section>
+
       <section class="card" data-sec="version">
         <div class="card-head"><h2>${tr('Mises à jour')}</h2></div>
         <div class="actions"><span class="muted small" id="up-text">${esc(B.updateText(B.update))}</span><span class="spacer"></span>
@@ -265,6 +270,7 @@ B.pages.settings = async (view) => {
     </div>`;
 
   settingsSections(view);
+  B.renderWhisperSettings?.($('#whisper-settings', view)); // reunions.js : modèle de transcription (0.9.3)
 
   // Photo de profil : recadrée au centre, réduite à 160 px, JPEG (quelques Ko)
   const photoInput = $('#s-photo-input', view);
@@ -692,7 +698,7 @@ const SECTION_GROUPS = [
   { id: 'notifications', icon: 'bell', title: 'Notifications et sons', secs: ['notifications', 'sons'] },
   { id: 'affichage', icon: 'spark', title: 'Affichage et écriture', secs: ['langue', 'animations', 'correcteur', 'accompagnement'] },
   { id: 'vocal', icon: 'mic', title: 'Vocal et vidéo', secs: ['vocal'] },
-  { id: 'aide', icon: 'book', title: 'Aide et application', secs: ['aide', 'version'] }
+  { id: 'aide', icon: 'book', title: 'Aide et application', secs: ['aide', 'transcription', 'version'] }
 ];
 const groupOf = (sec) => SECTION_GROUPS.find((g) => g.id === sec || g.secs.includes(sec));
 const DEFAULT_SECTION = 'profil';
