@@ -1,6 +1,6 @@
 # Questions fréquentes
 
-Bêta privée · version 0.9.5 · mise à jour le 02/12/2026
+Bêta privée · version 0.9.7 · mise à jour le 02/12/2026
 
 BIVOUAC-TECH réunit au même endroit une petite équipe et ses IA : discussion, vocal, tâches, documents, décisions et objectif commun. Cette page liste tout ce qu'on peut y faire.
 
@@ -409,6 +409,10 @@ Dans Documents : recherche par nom, filtre par type, tri (récents, anciens, nom
 
 Oui, sur le web et au téléphone : PDF, Word, Excel, PowerPoint, ODT/ODS, CSV et texte s'ouvrent en aperçu, en lecture seule. Les images, vidéos et sons s'ouvrent dans la visionneuse.
 
+### Puis-je lire mes notes Evernote ?
+
+Oui. Dans Evernote, exportez vos notes au format ENEX (fichier `.enex`), puis déposez ce fichier dans Documents. Un clic dessus l'affiche en lecture seule, partout (Windows, web, téléphone) : le sommaire des notes, puis chaque note avec son titre, ses dates, ses étiquettes, son texte, ses cases à cocher et ses images. Les autres pièces jointes (PDF…) se téléchargent d'un clic, les sons se lisent sur place. Les passages chiffrés dans Evernote ne peuvent pas être lus. Les notes ne sont pas recopiées dans « Mes notes ».
+
 ### Puis-je modifier un Word ou un Excel à plusieurs ?
 
 Dans l'application Windows, oui : le document s'ouvre dans le logiciel du PC (Word, Excel…) et chaque enregistrement envoie une nouvelle version dans BIVOUAC-TECH. Sur le web et au téléphone, c'est en lecture seule. Il n'y a pas d'édition à plusieurs en direct.
@@ -583,6 +587,7 @@ Paramètres → Aide et contact, ou par e-mail à [contact@bivouac-tech.com](mai
 | Application iPhone native | Non. Sur iPhone, on installe la version web sur l'écran d'accueil. |
 | Transcription sur le web ou le téléphone | Non, application Windows seulement. |
 | Modifier un Word ou un Excel sur le web ou le téléphone | Non, aperçu en lecture seule. La modification passe par l'application Windows. |
+| Importer ses notes Evernote dans « Mes notes » | Non : le fichier `.enex` se lit dans Documents, en lecture seule. |
 | Partager son écran au téléphone | Non. |
 | Une IA qui travaille seule, sans qu'on la sollicite | Non. Des agents autonomes sont à l'étude, sans date. |
 | Une IA qui en déclenche une autre | Non, c'est toujours un humain qui sollicite son IA. |

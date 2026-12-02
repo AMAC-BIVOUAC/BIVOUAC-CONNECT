@@ -2868,6 +2868,27 @@ input[type="checkbox"], input[type="radio"] { accent-color: var(--teal); }
 .dv-slide-box p.lvl-2 { padding-left: var(--s-6); }
 .dv-slide-box p:is(.lvl-3, .lvl-4) { padding-left: calc(var(--s-6) + var(--s-4)); }
 .dv-slide img { display: block; margin: var(--s-2) auto; max-height: 420px; object-fit: contain; border-radius: var(--r-sm); }
+/* Notes Evernote (.enex) : sommaire, puis une carte par note */
+.dv-enotes { max-width: 860px; margin: 0 auto; padding: var(--s-4); display: grid; gap: var(--s-4); }
+.dv-enote-count { margin: 0; font-size: var(--fs-label); font-weight: var(--fw-label); letter-spacing: var(--ls-label); text-transform: uppercase; color: var(--muted); }
+.dv-enote-toc { background: var(--card); border-radius: var(--r-md); box-shadow: var(--shadow); padding: var(--s-3) var(--s-4); }
+.dv-enote-toc ol { margin: 0; padding-left: var(--s-5); display: grid; gap: var(--s-1); }
+.dv-enote-toc button { min-height: var(--touch); text-align: left; font-size: var(--fs-text); }
+.dv-enote { background: var(--card); border-radius: var(--r-md); box-shadow: var(--shadow); padding: var(--s-5); overflow-wrap: anywhere; scroll-margin-top: var(--s-3); }
+.dv-enote h3 { margin: 0 0 var(--s-1); font-size: var(--fs-strong); font-weight: var(--fw-title); color: var(--text); }
+.dv-enote-meta { margin: 0 0 var(--s-1); font-size: var(--fs-small); color: var(--muted); }
+.dv-enote-meta a { color: var(--link); }
+.dv-enote-tags { margin: 0 0 var(--s-2); display: flex; flex-wrap: wrap; gap: var(--s-1); }
+.dv-enote-tag { padding: 0 var(--s-2); border-radius: var(--r-round); background: var(--column); color: var(--text); font-size: var(--fs-small); }
+.dv-enote-body { margin-top: var(--s-3); font-size: var(--fs-text); line-height: 1.6; }
+.dv-enote-body div { min-height: 1em; }
+.dv-enote-body hr { border: none; border-top: 1px solid var(--line-strong); margin: var(--s-3) 0; }
+.dv-enote-body img { display: block; margin: var(--s-2) 0; border-radius: var(--r-sm); }
+.dv-enote-crypt { margin: var(--s-2) 0; padding: var(--s-2) var(--s-3); background: var(--wait-bg); color: var(--late-text); font-size: var(--fs-small); border-radius: var(--r-sm); }
+.dv-enote-file { display: inline-flex; align-items: center; gap: var(--s-1); min-height: var(--touch); color: var(--link); font-weight: var(--fw-strong); }
+.dv-enote-audio { display: grid; gap: var(--s-1); margin: var(--s-2) 0; }
+.dv-enote-audio audio { width: 100%; max-width: 420px; }
+.dv-enote-files { margin-top: var(--s-4); padding-top: var(--s-3); border-top: 1px solid var(--line); }
 /* PDF : pages dessinées par pdf.js */
 .dv-pdf { display: flex; flex-direction: column; align-items: center; gap: var(--s-3); padding: var(--s-3); }
 .dv-pdf.wide { align-items: flex-start; width: max-content; min-width: 100%; }
@@ -2877,6 +2898,8 @@ input[type="checkbox"], input[type="radio"] { accent-color: var(--teal); }
   .dv-paper { margin: 0; padding: var(--s-4); border-radius: 0; box-shadow: none; min-height: 100%; }
   .dv-slides { padding: var(--s-2); gap: var(--s-2); }
   .dv-slide { padding: var(--s-4); }
+  .dv-enotes { padding: var(--s-2); gap: var(--s-2); }
+  .dv-enote { padding: var(--s-4); }
   .dv-pdf { padding: var(--s-2); gap: var(--s-2); }
   .doc-viewer .iv-top { gap: 0; padding: var(--s-1) var(--s-2); }
   .dv-zoom-level { display: none; }

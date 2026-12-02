@@ -10,6 +10,8 @@
 // Qui lit quoi :
 //   - PDF : pdf.js (vendor/pdfjs/, copié depuis node_modules par scripts/build-web.mjs, chargé au premier PDF) ;
 //   - Word .docx : mammoth (vendor/mammoth.browser.min.js, chargé au premier Word), HTML nettoyé ici (liste blanche) ;
+//   - notes Evernote .enex (02/12, Apo) : lues ici (XML), une carte par note, images et pièces jointes comprises ;
+//     aussi dans l'app Windows (aucun logiciel du PC ne lit un .enex, à part Evernote) ;
 //   - tableurs .xlsx / .ods / .csv, présentations .pptx / .odp, textes LibreOffice .odt : lus ici, sans bibliothèque
 //     (ces formats sont des .zip de XML : unzip() + DOMParser). Tout est construit en éléments DOM, jamais en HTML brut.
 // Formats anciens (.doc, .xls, .ppt, .rtf…) : pas d'aperçu, le document se télécharge comme avant.
@@ -28,10 +30,11 @@ const TEXT_MAX_CHARS = 1000000;
 
 const extOf = (f) => (String(f.name || '').match(/\.([a-z0-9]{1,6})$/i) || [])[1]?.toLowerCase() || '';
 
-/** Le genre d'aperçu possible pour un document : 'pdf' | 'sheet' | 'word' | 'slides' | 'text' | null */
+/** Le genre d'aperçu possible pour un document : 'pdf' | 'sheet' | 'word' | 'slides' | 'notes' | 'text' | null */
 B.previewKind = (f) => {
   if (!f) return null;
   const ext = extOf(f), mime = String(f.mime || '').toLowerCase();
+  if (ext === 'enex') return 'notes'; // export Evernote (avant 'text' : c'est du XML)
   if (ext === 'pdf' || mime === 'application/pdf') return 'pdf';
   if (/^(xlsx|xlsm|ods|csv|tsv)$/.test(ext) || /spreadsheetml|opendocument\.spreadsheet|text\/csv|tab-separated/.test(mime)) return 'sheet';
   if (/^(docx|docm|odt)$/.test(ext) || /wordprocessingml|opendocument\.text/.test(mime)) return 'word';
@@ -363,23 +366,31 @@ function renderSheets(sheets) {
 // Word : .docx par mammoth (HTML nettoyé ci-dessous), .odt lu ici
 // ---------------------------------------------------------------------
 const SAFE_TAGS = new Set(['p', 'h1', 'h2', 'h3', 'h4', 'h5', 'h6', 'strong', 'b', 'em', 'i', 'u', 's', 'sup', 'sub', 'ul', 'ol', 'li',
-  'table', 'thead', 'tbody', 'tr', 'td', 'th', 'br', 'a', 'img', 'blockquote', 'pre', 'code', 'span']);
+  'table', 'thead', 'tbody', 'tr', 'td', 'th', 'br', 'a', 'img', 'blockquote', 'pre', 'code', 'span', 'div', 'hr']);
 const DROP_TAGS = new Set(['script', 'style', 'iframe', 'object', 'embed', 'link', 'meta', 'form', 'input', 'button', 'svg', 'math', 'template']);
-/** Nettoie un HTML venu d'un document : balises de la liste blanche, liens http(s) / mailto, images data:image seulement */
-function cleanHtml(html) {
-  const src = new DOMParser().parseFromString(`<body>${html}</body>`, 'text/html').body;
+/** Nettoie un HTML venu d'un document : balises de la liste blanche, liens http(s) / mailto, images data:image seulement.
+ *  special(n) : balises propres à un format (en-media d'Evernote…), renvoie l'élément à mettre à la place (déjà sûr),
+ *  null pour l'ignorer, undefined pour le traitement normal. */
+function cleanHtml(html, special = null) {
+  // Attributs on…= retirés AVANT la lecture : jamais exécutés de toute façon (document inerte, CSP), mais Chrome signalait
+  // quand même une violation de la CSP dans la console pour un <img onerror> d'un document piégé.
+  const raw = String(html).replace(/<[a-z][^>]*>/gi, (t) => t.replace(/\son[a-z-]*\s*=\s*("[^"]*"|'[^']*'|[^\s>]*)/gi, ''));
+  const src = new DOMParser().parseFromString(`<body>${raw}</body>`, 'text/html').body;
   const copy = (node, into) => {
     for (const n of [...node.childNodes]) {
       if (n.nodeType === 3) { into.append(n.nodeValue); continue; }
       if (n.nodeType !== 1) continue;
       const tag = n.localName;
+      if (special) {
+        const r = special(n, copy);
+        if (r !== undefined) { if (r) into.append(r); continue; }
+      }
       if (DROP_TAGS.has(tag)) continue;
       if (!SAFE_TAGS.has(tag)) { copy(n, into); continue; } // balise inconnue : on garde son texte
+      // Lien vers autre chose que http(s) / mailto (javascript:, evernote://…) : on garde seulement son texte
+      if (tag === 'a' && !/^(https?:|mailto:)/i.test(n.getAttribute('href') || '')) { copy(n, into); continue; }
       const e = document.createElement(tag);
-      if (tag === 'a') {
-        const href = n.getAttribute('href') || '';
-        if (/^(https?:|mailto:)/i.test(href)) { e.href = href; e.target = '_blank'; e.rel = 'noopener noreferrer'; }
-      } else if (tag === 'img') {
+      if (tag === 'a') { e.href = n.getAttribute('href'); e.target = '_blank'; e.rel = 'noopener noreferrer'; } else if (tag === 'img') {
         const s = n.getAttribute('src') || '';
         if (!/^data:image\/(png|jpe?g|gif|webp|bmp);base64,/i.test(s)) continue;
         e.src = s; e.alt = n.getAttribute('alt') || ''; e.loading = 'lazy';
@@ -532,6 +543,133 @@ async function renderOdp(zip, urls) {
 }
 
 // ---------------------------------------------------------------------
+// Notes Evernote (.enex, 02/12, Apo) : un fichier XML qui contient une ou plusieurs notes. Chaque note = titre, dates,
+// étiquettes, contenu ENML (du XHTML avec des balises en-*), et ses ressources (images, PDF, sons…) en base64.
+// Une ressource est placée dans le texte par <en-media hash="…"> : l'empreinte MD5 de ses octets.
+// Affichage : sommaire (s'il y a plusieurs notes), puis une carte par note. Images et sons sur place, autres fichiers
+// à télécharger. Le contenu passe par cleanHtml (liste blanche) ; les styles d'Evernote sont ignorés.
+// ---------------------------------------------------------------------
+/** MD5 (RFC 1321) d'octets, en hexadécimal : seulement pour retrouver les ressources d'Evernote (pas de sécurité ici) */
+function md5Hex(bytes) {
+  const K = new Uint32Array(64), S = [7, 12, 17, 22, 5, 9, 14, 20, 4, 11, 16, 23, 6, 10, 15, 21];
+  for (let i = 0; i < 64; i++) K[i] = Math.floor(Math.abs(Math.sin(i + 1)) * 2 ** 32) >>> 0;
+  const n = bytes.length, total = (((n + 8) >>> 6) + 1) << 6;
+  const m = new Uint8Array(total); m.set(bytes); m[n] = 0x80;
+  const dv = new DataView(m.buffer);
+  dv.setUint32(total - 8, (n * 8) >>> 0, true); dv.setUint32(total - 4, Math.floor(n / 0x20000000), true);
+  let a0 = 0x67452301, b0 = 0xefcdab89, c0 = 0x98badcfe, d0 = 0x10325476;
+  const W = new Uint32Array(16);
+  for (let off = 0; off < total; off += 64) {
+    for (let j = 0; j < 16; j++) W[j] = dv.getUint32(off + j * 4, true);
+    let A = a0, Bv = b0, C = c0, D = d0;
+    for (let i = 0; i < 64; i++) {
+      let F, g;
+      if (i < 16) { F = (Bv & C) | (~Bv & D); g = i; }
+      else if (i < 32) { F = (D & Bv) | (~D & C); g = (5 * i + 1) % 16; }
+      else if (i < 48) { F = Bv ^ C ^ D; g = (3 * i + 5) % 16; }
+      else { F = C ^ (Bv | ~D); g = (7 * i) % 16; }
+      F = (F + A + K[i] + W[g]) >>> 0;
+      A = D; D = C; C = Bv;
+      const s = S[(i >> 4) * 4 + (i % 4)];
+      Bv = (Bv + ((F << s) | (F >>> (32 - s)))) >>> 0;
+    }
+    a0 = (a0 + A) >>> 0; b0 = (b0 + Bv) >>> 0; c0 = (c0 + C) >>> 0; d0 = (d0 + D) >>> 0;
+  }
+  let hex = '';
+  for (const x of [a0, b0, c0, d0]) for (let k = 0; k < 4; k++) hex += ((x >>> (k * 8)) & 0xff).toString(16).padStart(2, '0');
+  return hex;
+}
+/** Date d'Evernote « 20241231T235959Z » → Date (null si absente ou illisible) */
+function enexDate(s) {
+  const m = String(s || '').trim().match(/^(\d{4})(\d{2})(\d{2})T(\d{2})(\d{2})(\d{2})Z$/);
+  return m ? new Date(Date.UTC(+m[1], m[2] - 1, +m[3], +m[4], +m[5], +m[6])) : null;
+}
+const fmtEnexDate = (d) => d.toLocaleString(B.locale(), { day: 'numeric', month: 'long', year: 'numeric', hour: '2-digit', minute: '2-digit' });
+const b64Bytes = (s) => {
+  const bin = atob(String(s || '').replace(/[^A-Za-z0-9+/=]/g, ''));
+  const out = new Uint8Array(bin.length);
+  for (let i = 0; i < bin.length; i++) out[i] = bin.charCodeAt(i);
+  return out;
+};
+const SAFE_IMG = /^image\/(png|jpe?g|gif|webp|bmp)$/i, SAFE_AUDIO = /^audio\/(mpeg|mp3|mp4|m4a|x-m4a|aac|ogg|wav|x-wav|webm|amr)$/i;
+/** Une pièce jointe d'Evernote : image ou son sur place, sinon un lien qui l'enregistre sur l'appareil */
+function enexMedia(res, urls) {
+  const type = res.mime || 'application/octet-stream';
+  if (!res.url) { res.url = URL.createObjectURL(new Blob([res.bytes], { type: SAFE_IMG.test(type) || SAFE_AUDIO.test(type) ? type : 'application/octet-stream' })); urls.push(res.url); }
+  res.used = true;
+  if (SAFE_IMG.test(type)) return h('img', { src: res.url, alt: res.name || '', loading: 'lazy' });
+  const name = res.name || tr('Pièce jointe');
+  const link = h('a', { class: 'dv-enote-file', href: res.url, download: name, title: tr('Télécharger') }, h('span', { class: 'dv-enote-clip', 'aria-hidden': 'true', text: '📎' }), `${name} (${fmtSize(res.bytes.length)})`);
+  if (SAFE_AUDIO.test(type)) return h('div', { class: 'dv-enote-audio' }, h('audio', { controls: '', preload: 'metadata', src: res.url }), link);
+  return h('p', null, link);
+}
+function renderEnex(u8, urls) {
+  const xml = parseXml(decodeText(u8));
+  const root = xml.documentElement;
+  if (!root || root.localName !== 'en-export') throw new Error(tr('Ce document est abîmé ou n\'est pas dans le format annoncé.'));
+  const notes = kidsOf(root, 'note');
+  const kid = (node, name) => kidsOf(node, name)[0]?.textContent?.trim() || '';
+  const cards = notes.map((note, i) => {
+    const title = kid(note, 'title') || tr('Note sans titre');
+    const created = enexDate(kid(note, 'created')), updated = enexDate(kid(note, 'updated'));
+    const tags = kidsOf(note, 'tag').map((t) => t.textContent.trim()).filter(Boolean);
+    const attrs = kidsOf(note, 'note-attributes')[0];
+    const source = kid(attrs, 'source-url');
+    // Ressources : octets, type, nom, empreinte MD5 (celle donnée par Evernote si elle existe, sinon calculée)
+    const resources = kidsOf(note, 'resource').map((r) => {
+      let bytes = new Uint8Array(0);
+      try { bytes = b64Bytes(kidsOf(r, 'data')[0]?.textContent); } catch { /* ressource abîmée : ignorée */ }
+      const ra = kidsOf(r, 'resource-attributes')[0];
+      const hash = attr(kidsOf(r, 'data')[0], 'hash') || (bytes.length ? md5Hex(bytes) : '');
+      return { bytes, hash: hash.toLowerCase(), mime: kid(r, 'mime'), name: kid(ra, 'file-name'), used: false, url: null };
+    }).filter((r) => r.bytes.length);
+    const byHash = new Map(resources.map((r) => [r.hash, r]));
+    // ENML : du XHTML. On retire la déclaration XML et le DOCTYPE, et on ferme les balises en-* auto-fermantes
+    // (le lecteur HTML ne connaît pas « <en-media/> » et mettrait la suite du texte dedans).
+    const enml = String(kid(note, 'content')).replace(/<\?xml[^>]*\?>/gi, '').replace(/<!DOCTYPE[^>]*>/gi, '')
+      .replace(/<(en-media|en-todo)\b([^>]*?)\/\s*>/gi, '<$1$2></$1>');
+    const special = (n) => {
+      const t = n.localName;
+      if (t === 'en-media') { const r = byHash.get(String(n.getAttribute('hash') || '').toLowerCase()); return r ? enexMedia(r, urls) : null; }
+      if (t === 'en-todo') return h('span', { class: 'dv-enote-todo', 'aria-hidden': 'true', text: n.getAttribute('checked') === 'true' ? '☑ ' : '☐ ' });
+      if (t === 'en-crypt') return h('p', { class: 'dv-enote-crypt', text: tr('Passage chiffré dans Evernote : il ne peut pas être lu ici.') });
+      return undefined;
+    };
+    const body = cleanHtml(enml, special); // en-note (inconnue de la liste blanche) : son contenu est gardé
+    body.className = 'dv-enote-body dv-doc';
+    const rest = resources.filter((r) => !r.used);
+    const meta = [created ? tr('Créée le {date}', { date: fmtEnexDate(created) }) : '',
+      updated && (!created || updated - created > 60000) ? tr('modifiée le {date}', { date: fmtEnexDate(updated) }) : ''].filter(Boolean).join(' · ');
+    const src = /^https?:/i.test(source) ? h('a', { href: source, target: '_blank', rel: 'noopener noreferrer', text: source }) : null;
+    return h('article', { class: 'dv-enote', id: `dv-enote-${i}`, translate: 'no' },
+      h('h3', { text: title }),
+      meta ? h('p', { class: 'dv-enote-meta', translate: 'yes', text: meta }) : null,
+      tags.length ? h('p', { class: 'dv-enote-tags' }, tags.map((t) => h('span', { class: 'dv-enote-tag', text: t }))) : null,
+      src ? h('p', { class: 'dv-enote-meta' }, h('span', { translate: 'yes', text: tr('Source : ') }), src) : null,
+      body,
+      !body.textContent.trim() && !body.querySelector('img, audio, a') ? h('p', { class: 'dv-empty', translate: 'yes', text: tr('Cette note est vide.') }) : null,
+      rest.length ? h('div', { class: 'dv-enote-files' },
+        h('p', { class: 'dv-slide-n', translate: 'yes', text: tr('Pièces jointes') }), rest.map((r) => enexMedia(r, urls))) : null);
+  });
+  const wrap = h('div', { class: 'dv-enotes' });
+  if (!cards.length) wrap.append(h('p', { class: 'dv-empty', text: tr('Cet export Evernote ne contient aucune note.') }));
+  else {
+    wrap.append(h('p', { class: 'dv-enote-count', text: tr(cards.length > 1 ? '{n} notes Evernote' : '{n} note Evernote', { n: cards.length }) }));
+    if (cards.length > 1) {
+      const nav = h('nav', { class: 'dv-enote-toc', 'aria-label': tr('Sommaire des notes') },
+        h('ol', null, cards.map((c, i) => h('li', null, h('button', { type: 'button', class: 'link', 'data-enote': String(i), translate: 'no', text: c.querySelector('h3').textContent })))));
+      nav.addEventListener('click', (e) => {
+        const b = e.target.closest('[data-enote]');
+        if (b) wrap.querySelector(`#dv-enote-${b.dataset.enote}`)?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      });
+      wrap.append(nav);
+    }
+    wrap.append(...cards);
+  }
+  return { body: wrap };
+}
+
+// ---------------------------------------------------------------------
 // PDF : pdf.js, pages dessinées à la demande (quand elles approchent de l'écran), largeur de la fenêtre, zoom − / +
 // ---------------------------------------------------------------------
 let pdfLib = null;
@@ -674,7 +812,8 @@ B.previewFile = async (f, old = null) => {
   };
 
   const size = old?.size ?? f.size ?? 0;
-  const max = (B.isPhone?.() ? PREVIEW_MAX_MB_PHONE : PREVIEW_MAX_MB);
+  // Un export Evernote porte ses images en base64 : il pèse vite plus lourd, on l'accepte jusqu'à la limite des fichiers
+  const max = kind === 'notes' ? (B.isPhone?.() ? 25 : B.MAX_FILE_MB || 50) : (B.isPhone?.() ? PREVIEW_MAX_MB_PHONE : PREVIEW_MAX_MB);
   if (size > max * 1024 * 1024) {
     fail(tr('Ce document pèse plus de {max} Mo : il est trop lourd pour l’aperçu. Téléchargez-le pour l’ouvrir.', { max }));
     return true;
@@ -686,6 +825,7 @@ B.previewFile = async (f, old = null) => {
     if (closed) return true;
     const ext = extOf(f);
     if (kind === 'text') doc = renderText(new Uint8Array(buf));
+    else if (kind === 'notes') doc = renderEnex(new Uint8Array(buf), urls);
     else if (kind === 'pdf') doc = await renderPdf(buf, stage);
     else if (kind === 'sheet') {
       const sheets = /^(csv|tsv)$/.test(ext) || /csv|tab-separated/.test(f.mime || '') ? readCsv(new Uint8Array(buf), ext)
