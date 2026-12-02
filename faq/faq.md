@@ -1,6 +1,6 @@
 # Questions fréquentes
 
-Bêta privée · version 0.9.7 · mise à jour le 02/12/2026
+Bêta privée · version 0.9.8 · mise à jour le 02/12/2026
 
 BIVOUAC-TECH réunit au même endroit une petite équipe et ses IA : discussion, vocal, tâches, documents, décisions et objectif commun. Cette page liste tout ce qu'on peut y faire.
 
@@ -428,6 +428,12 @@ Oui, avec l'icône ⤓ : un document se télécharge dans sa dernière version, 
 ### J'ai supprimé un document par erreur, je peux le récupérer ?
 
 Oui, pendant 30 jours : Documents → Corbeille → « Restaurer ». Après 30 jours, il est effacé définitivement.
+
+### Que se passe-t-il si je supprime un dossier ?
+
+Le dossier part avec tout son contenu, sous-dossiers compris. Avant, une fenêtre annonce le nombre de documents concernés (« 12 documents seront supprimés »). Les documents vont dans la corbeille pour 30 jours : « Restaurer » les remet à la racine de Documents, puisque leur dossier n'existe plus.
+
+**Bon à savoir :** un Membre ne peut supprimer ainsi qu'un dossier qui ne contient que ses propres documents. Si d'autres personnes y ont déposé des documents, seuls le Créateur et les Administrateurs peuvent le supprimer.
 
 ### Puis-je envoyer un document à quelqu'un qui n'a pas de compte ?
 

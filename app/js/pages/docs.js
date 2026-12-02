@@ -1,6 +1,7 @@
 // =====================================================================
 // Documents — tous les fichiers du projet (joints aux messages ou déposés ici), rangés en dossiers
 // (migration 022 : create_folder / rename_folder / move_folder / delete_folder / move_file).
+// 02/12 (Apo, v0.9.8, migration 056) : supprimer un dossier supprime aussi son contenu (documents à la corbeille), voir deleteFolder.
 // Un clic ouvre le document dans le logiciel du PC ; quand on l'enregistre, la nouvelle
 // version part toute seule dans le projet (core.js). Les anciennes restent dans « Versions ».
 // 22/11 (Amaury) : affichage en liste ou en icônes (réglage de ce poste), filtre par type et recherche par nom
@@ -460,11 +461,7 @@ B.pages.docs = async (el, p, { channel = null } = {}) => {
         if (to !== undefined && (to || null) !== (d.parent_id || null)) moveFolder(d, to);
         return;
       }
-      if (e.target.closest('[data-del-folder]')) {
-        if (!(await B.confirm(tr('Supprimer le dossier « {name} » ? Les documents qu\'il contient ne sont pas supprimés : ils remontent d\'un niveau.', { name: d.name }), tr('Supprimer')))) return;
-        const { error } = await B.sb.rpc('delete_folder', { p_folder: d.id });
-        return error ? B.error(error) : load();
-      }
+      if (e.target.closest('[data-del-folder]')) return deleteFolder(d).catch(B.error);
       return setCur(d.id);
     }
     const row = e.target.closest('[data-id]');
@@ -597,6 +594,37 @@ B.pages.docs = async (el, p, { channel = null } = {}) => {
   /** Télécharge un dossier entier en .zip (sous-dossiers compris, dernière version de chaque document).
    *  Les documents sont lus un par un depuis le stockage (adresses signées 5 min), puis assemblés par B.makeZip. */
   let zipping = false;
+  /**
+   * Supprimer un dossier AVEC son contenu (02/12, Apo, migration 056) : ses documents, sous-dossiers compris, vont à la
+   * corbeille (récupérables 30 jours, ils reviennent alors à la racine) ; le dossier et ses sous-dossiers disparaissent.
+   * La fenêtre annonce le nombre exact de documents (compté par la base : folder_contents). Un membre ne supprime ainsi
+   * que ses propres documents : s'il y a ceux des autres, seuls le Créateur et les Administrateurs peuvent.
+   */
+  async function deleteFolder(d) {
+    const { data, error } = await B.sb.rpc('folder_contents', { p_folder: d.id });
+    if (error) throw error;
+    const c = (Array.isArray(data) ? data[0] : data) || {};
+    const n = c.n_files || 0, sub = c.n_folders || 0;
+    if (c.n_others > 0 && !B.isManager(p.id)) {
+      return B.error(new Error(tr(c.n_others > 1
+        ? 'Ce dossier contient {n} documents envoyés par d\'autres personnes : seuls le Créateur et les Administrateurs peuvent le supprimer avec son contenu.'
+        : 'Ce dossier contient un document envoyé par une autre personne : seuls le Créateur et les Administrateurs peuvent le supprimer avec son contenu.', { n: c.n_others })));
+    }
+    const what = n === 0 ? tr(sub ? 'Il ne contient aucun document.' : 'Il est vide.')
+      : tr(n > 1 ? '{n} documents seront supprimés' : '1 document sera supprimé', { n })
+        + (sub ? ' ' + tr(sub > 1 ? '(dossier et {k} sous-dossiers compris).' : '(dossier et son sous-dossier compris).', { k: sub }) : '.')
+        + ' ' + tr('Ils restent 30 jours dans la corbeille : vous pourrez encore les récupérer.');
+    const ask = tr('Supprimer le dossier « {name} » et tout son contenu ?', { name: d.name }) + ' ' + what;
+    if (!(await B.confirm(ask, n ? tr('Supprimer le dossier et son contenu') : tr('Supprimer le dossier')))) return;
+    const del = await B.sb.rpc('delete_folder', { p_folder: d.id });
+    if (del.error) throw del.error;
+    if (cur && chain(cur).some((x) => x.id === d.id)) { cur = d.parent_id || null; store.set('docs-folder:' + p.id, cur); }
+    await load();
+    B.toast(n ? tr(n > 1 ? 'Dossier « {name} » supprimé : {n} documents sont dans la corbeille.' : 'Dossier « {name} » supprimé : 1 document est dans la corbeille.', { name: esc(d.name), n })
+      : tr('Dossier « {name} » supprimé.', { name: esc(d.name) }), { type: 'success', timeout: 8000,
+      actions: n ? [[tr('Ouvrir la corbeille'), '', () => B.openTrash(p, load).catch(B.error)]] : null });
+  }
+
   async function downloadFolder(d) {
     if (zipping) return B.toast(tr('Un dossier est déjà en cours de préparation.'), { timeout: 3000 });
     const list = [];

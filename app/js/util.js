@@ -203,6 +203,7 @@ function errText(err) {
     'equipe:interdit': "Vous n'avez pas le droit de faire ça dans cette équipe.",
     'reponse:salon': 'On ne peut répondre qu’à un message du même salon.',
     'equipe:introuvable': 'Cette personne ne fait plus partie du projet.',
+    'dossier:droit': "Ce dossier contient des documents envoyés par d'autres personnes : seuls le Créateur et les Administrateurs peuvent le supprimer avec son contenu.",
     'mineur:referent': "Ce projet n'a pas encore de référent adulte : un membre de moins de 18 ans ne peut le rejoindre que si le Créateur ou un Administrateur est majeur. Demandez au Créateur de nommer un adulte Administrateur.",
     'inscription:conditions': "Acceptez les conditions d'utilisation et la politique de confidentialité.",
     'inscription:age': 'Cochez « Je certifie avoir 15 ans ou plus ».',
