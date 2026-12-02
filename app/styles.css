@@ -65,6 +65,10 @@
   --check: #748393;           /* contour des ronds à cocher */
   --ease-spring: cubic-bezier(.2, .9, .3, 1.1); /* mouvement « ressort » amorti (principes Apple, 01/12) */
   --dur-quick: .22s;          /* durée courte des mouvements de l'interface */
+  --ease-draw: cubic-bezier(.65, 0, .35, 1); /* tracé du logo au chargement : démarre et finit en douceur (v0.9.6) */
+  --logo-ink: #14283C;        /* logo officiel : encre (fond clair), logo.svg */
+  --logo-ink-night: #FFFFFF;  /* logo officiel : encre sur fond nuit, logo-blanc.svg */
+  --logo-orange: #FF6A13;     /* logo officiel : arc et « TECH » */
   --amb-veil: rgba(250, 247, 242, .16); /* voile léger sur la scène d'Aujourd'hui, derrière les cartes */
   --field-line: var(--check); /* contour des champs : 3,9:1 sur blanc (principes Apple, 01/12) */
   --link: #0B5E72;            /* liens en texte (7,3 sur blanc) */
@@ -3375,3 +3379,46 @@ body.guest-project #project-nav, .project.guest-view .atelier-link, .project.gue
 #view.amb-bare .amb::after { display: none; }
 /* Documents au téléphone : moins de texte avant la liste */
 @media (max-width: 760px) { .docs-hint { display: none; } }
+
+/* ---------- Chargement : le logo se dessine (v0.9.6, Apo) ----------
+   index.html (#boot) + js/chargement.js. Trait de la montagne, puis l'arc, puis les lettres qui se remplissent.
+   pathLength="1" sur chaque tracé : stroke-dasharray / -offset en fraction de la longueur. Jour = fond de page, nuit = --navy. */
+#boot { position: fixed; inset: 0; z-index: 9999; display: flex; align-items: center; justify-content: center;
+  background: var(--bg); color: var(--logo-ink); transition: opacity .45s var(--ease-draw); }
+#boot.night { background: var(--navy); color: var(--logo-ink-night); }
+#boot.ready { pointer-events: none; }
+#boot.out { opacity: 0; }
+.boot-logo { display: flex; align-items: center; gap: clamp(28px, 3vw, 48px); }
+.boot-logo svg { display: block; height: auto; overflow: visible; }
+.boot-mark { width: clamp(120px, 11vw, 180px); }  /* ordinateur : en ligne, à l'échelle de l'écran (Apo, 02/12) */
+.boot-word { width: clamp(330px, 30vw, 490px); }
+/* Téléphone (Apo, 02/12) : le dessin au-dessus, bien plus grand, le nom dessous */
+@media (max-width: 760px) {
+  .boot-logo { flex-direction: column; gap: 22px; }
+  .boot-mark { width: min(210px, 52vw); }
+  .boot-word { width: min(300px, 76vw); }
+}
+.boot-arc, .boot-mountain, .boot-stick { fill: none; stroke-width: 9; stroke-linecap: round; stroke-linejoin: round;
+  stroke-dasharray: 1 1; stroke-dashoffset: 1; }
+.boot-arc { stroke: var(--logo-orange); stroke-linecap: butt; animation: boot-draw .7s var(--ease-draw) .45s forwards; }
+.boot-mountain { stroke: currentColor; animation: boot-draw .75s var(--ease-draw) .05s forwards; }
+.boot-stick { stroke: currentColor; animation: boot-draw .25s var(--ease-draw) .7s forwards; }
+.boot-letters { fill: none; stroke-width: 2.8; stroke-linejoin: round; stroke-dasharray: 1 1; stroke-dashoffset: 1;
+  animation: boot-draw .85s var(--ease-draw) .5s forwards, boot-unstroke .4s var(--ease-draw) 1.3s forwards; }
+/* contour 2,8 dont la moitié intérieure est masquée (masque bt-boot-l) : 1,4 visible, à l'extérieur des lettres seulement */
+.boot-fill { stroke: none; fill-opacity: 0; animation: boot-fill .4s var(--ease-draw) 1.3s forwards; }
+.boot-letters.boot-ink { stroke: currentColor; }
+.boot-letters.boot-tech { stroke: var(--logo-orange); }
+.boot-fill.boot-ink { fill: currentColor; }
+.boot-fill.boot-tech { fill: var(--logo-orange); }
+.boot-dash { fill: var(--logo-orange); transform-box: fill-box; transform-origin: left center; transform: scaleX(0);
+  animation: boot-dash .3s var(--ease-draw) 1.45s forwards; }
+@keyframes boot-draw { to { stroke-dashoffset: 0; } }
+@keyframes boot-fill { to { fill-opacity: 1; } }
+@keyframes boot-unstroke { to { stroke-opacity: 0; } }
+@keyframes boot-dash { to { transform: none; } }
+/* Animations coupées (Paramètres ou système) : le logo complet tout de suite */
+#boot.still .boot-arc, #boot.still .boot-mountain, #boot.still .boot-stick, #boot.still .boot-fill, #boot.still .boot-dash {
+  animation: none; stroke-dasharray: none; stroke-dashoffset: 0; fill-opacity: 1; transform: none; }
+#boot.still .boot-letters { display: none; }
+@media (prefers-reduced-motion: reduce) { #boot { transition: none; } }

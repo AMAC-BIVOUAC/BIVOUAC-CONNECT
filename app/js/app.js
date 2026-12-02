@@ -7,6 +7,7 @@ paintIcons();
 function showScreen(which) {
   $('#login').classList.toggle('hidden', which !== 'login');
   $('#app').classList.toggle('hidden', which !== 'app');
+  window.bivouacBootDone?.(); // le logo qui se dessine (chargement.js) finit son tracé puis s'efface
 }
 
 function loginMsg(text, isError = false) {
