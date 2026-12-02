@@ -1,9 +1,9 @@
 <!doctype html>
 <!--
   Page publique « Questions fréquentes » — https://www.bivouac-tech.com/faq/
-  Source : dépôt BIVOUAC-TECH, dossier pages-publiques/ (22/11/2026). AUCUN secret ici.
-  Ouverte depuis l'app (Paramètres → Aide et contact) et depuis les e-mails. Une réponse fausse après une évolution de
-  l'app = la corriger ici dans la même PR.
+  FABRIQUÉE par scripts/faq.mjs à partir de faq.md (même dossier) : NE PAS MODIFIER À LA MAIN.
+  faq.md est la source unique de la FAQ (site + robot d'aide). Une fonction ajoutée, changée ou retirée dans l'app
+  = faq.md mis à jour dans la même PR, puis `node scripts/faq.mjs`. AUCUN secret ici.
 -->
 <html lang="fr">
 <head>
@@ -24,13 +24,17 @@
     .word small { display: block; color: var(--orange); font-size: 11px; letter-spacing: 4px; font-weight: 600; }
     h1 { font-size: 26px; margin: 22px 0 6px; color: #7A3E10; }
     h2 { font-size: 15px; margin: 30px 0 6px; color: var(--muted); text-transform: uppercase; letter-spacing: .06em; }
-    p, li { line-height: 1.6; color: var(--text); font-size: 15px; }
+    p, li, td, th { line-height: 1.6; color: var(--text); font-size: 15px; }
+    ul, ol { margin: 0 0 10px; padding-left: 22px; }
+    table { border-collapse: collapse; width: 100%; margin: 0 0 10px; }
+    th, td { text-align: left; vertical-align: top; padding: 6px 8px; border-bottom: 1px solid var(--line); }
+    th { color: var(--night); font-weight: 700; }
     details { border-bottom: 1px solid var(--line); }
     summary { cursor: pointer; list-style: none; padding: 14px 28px 14px 0; font-weight: 700; font-size: 16px; position: relative; min-height: 44px; }
     summary::-webkit-details-marker { display: none; }
     summary::after { content: "+"; position: absolute; right: 4px; top: 12px; font-size: 20px; color: var(--link); }
     details[open] summary::after { content: "–"; }
-    details > div { padding: 0 0 14px; }
+    details > div { padding: 0 0 14px; overflow-x: auto; }
     details p { margin: 0 0 10px; }
     a { color: var(--link); }
     .note { background: var(--sand); border-radius: 12px; padding: 14px 16px; margin-top: 30px; }
@@ -41,150 +45,374 @@
 <main>
   <a class="brand" href="../app/"><img src="../emails/logo-192.png" alt="" /><span class="word">BIVOUAC<small>— TECH —</small></span></a>
   <h1>Questions fréquentes</h1>
-  <p class="muted">Bêta privée · mise à jour le 22/11/2026</p>
-
+  <p class="muted">Bêta privée · version 0.9.5 · mise à jour le 02/12/2026</p>
+    <p>BIVOUAC-TECH réunit au même endroit une petite équipe et ses IA : discussion, vocal, tâches, documents, décisions et objectif commun. Cette page liste tout ce qu'on peut y faire.</p>
+    <p><strong>Règle de lecture :</strong> si une fonction n'apparaît pas ici, c'est qu'elle n'existe pas encore. Les limites connues sont regroupées dans la dernière partie.</p>
   <h2>Pour commencer</h2>
   <details><summary>C'est quoi, BIVOUAC-TECH ?</summary><div>
-    <p>Le camp de base de vos projets, où humains et IA construisent ensemble : discussions, tâches, documents, décisions
-      et calendrier au même endroit, avec les IA de chaque membre (Claude, ChatGPT…) qui peuvent lire le projet et y contribuer.</p>
+    <p>Le camp de base de vos projets, où humains et IA construisent ensemble : discussions, tâches, documents, décisions et calendrier au même endroit, avec les IA de chaque membre (Claude, ChatGPT…) qui peuvent lire le projet et y contribuer.</p>
   </div></details>
   <details><summary>Est-ce que c'est gratuit ?</summary><div>
-    <p>Oui, pendant la bêta. Et BIVOUAC-TECH ne vous facture <strong>aucun crédit d'IA</strong> : chacun branche l'IA qu'il a
-      déjà (son abonnement Claude ou ChatGPT, ou sa propre clé API).</p>
+    <p>Oui, pendant la bêta. Et BIVOUAC-TECH ne vous facture aucun crédit d'IA : chacun branche l'IA qu'il a déjà (son abonnement Claude ou ChatGPT, ou sa propre clé API).</p>
   </div></details>
   <details><summary>Sur quels appareils ça marche ?</summary><div>
-    <p><strong>Windows</strong> : l'application à installer (elle se met à jour toute seule).<br />
-      <strong>Téléphone, Mac, tablette, autre PC</strong> : la version web, <a href="../app/">www.bivouac-tech.com/app</a>.
-      Sur téléphone, « Ajouter à l'écran d'accueil » l'installe comme une application.<br />
-      <strong>Android</strong> : l'application à installer, <a href="https://github.com/AMAC-BIVOUAC/BIVOUAC-CONNECT/releases/download/android/bivouac-tech.apk">bivouac-tech.apk</a>
-      (hors Google Play pour l'instant : ouvrez le fichier téléchargé et autorisez l'installation quand le téléphone le demande).
-      Son contenu se met à jour tout seul ; quand une nouvelle version de l'application elle-même sort, elle vous le propose.</p>
+    <ul><li><strong>Windows</strong> : l'application à installer, qui se met à jour toute seule.</li><li><strong>Android</strong> : l'application <a href="https://github.com/AMAC-BIVOUAC/BIVOUAC-CONNECT/releases/download/android/bivouac-tech.apk">bivouac-tech.apk</a>, hors Google Play pour l'instant (ouvrez le fichier téléchargé et autorisez l'installation quand le téléphone le demande), ou la version web installée sur l'écran d'accueil.</li><li><strong>iPhone, Mac, tablette, autre PC</strong> : la version web, <a href="https://www.bivouac-tech.com/app/">www.bivouac-tech.com/app</a>. Sur iPhone, ouvrez-la dans Safari, puis Partager → « Sur l'écran d'accueil ».</li></ul>
+    <p>Dans tous les cas, l'application se met à jour toute seule. Il n'y a pas d'application iPhone native.</p>
+  </div></details>
+  <details><summary>Qui peut s'inscrire ?</summary><div>
+    <p>Toute personne de 15 ans et plus peut créer un compte seule. Avant 15 ans, l'inscription demande l'accord d'un parent ou tuteur, déclaré par une case à cocher. Voir les <a href="../conditions/">conditions d'inscription</a>.</p>
+    <p><strong>Bon à savoir :</strong> l'âge est déclaré, il n'est pas vérifié. Les coordonnées d'un mineur (téléphone, adresse, e-mail) ne sont jamais montrées aux autres. Un projet qui accueille un mineur a un référent adulte.</p>
+  </div></details>
+  <details><summary>Comment créer mon compte ?</summary><div>
+    <p>Sur <a href="https://www.bivouac-tech.com/app/">www.bivouac-tech.com/app</a> : e-mail, mot de passe, date de naissance, puis acceptation des conditions. Un e-mail de confirmation arrive ensuite.</p>
+    <p><strong>Bon à savoir :</strong> en cas d'oubli, « Mot de passe oublié ? » envoie un lien par e-mail, valable 1 heure (pensez à regarder dans les indésirables). Dans l'application Windows, la case « Rester connecté » évite de se reconnecter à chaque démarrage.</p>
   </div></details>
   <details><summary>Comment rejoindre le projet de quelqu'un ?</summary><div>
-    <p>Demandez-lui une invitation : vous recevez un e-mail (ou un lien) personnel, valable 15 jours et utilisable une fois.
-      Cliquez sur « Rejoindre le projet » : BIVOUAC-TECH s'ouvre dans votre navigateur, rien à installer. Créez votre compte
-      (ou connectez-vous), et vous arrivez directement dans le projet. L'application Windows ou Android reste possible ensuite.</p>
+    <p>Demandez-lui une invitation : vous recevez un e-mail (ou un lien) personnel, valable 15 jours et utilisable une fois. Cliquez sur « Rejoindre le projet » : BIVOUAC-TECH s'ouvre dans votre navigateur, rien à installer. Créez votre compte (ou connectez-vous), et vous arrivez directement dans le projet.</p>
   </div></details>
-
-  <h2>Les IA</h2>
-  <details><summary>Comment brancher mon IA ?</summary><div>
-    <p>Dans l'app : <strong>Paramètres → Mes IA → Brancher mon IA</strong>. Un assistant vous guide pas à pas (Claude ou
-      ChatGPT, avec votre abonnement). La connexion est détectée toute seule.</p>
-  </div></details>
-  <details><summary>Mon IA peut-elle écrire partout ?</summary><div>
-    <p>Non. Les IA écrivent seulement dans l'<strong>Atelier IA</strong> de chaque projet. Les salons de Discussion sont
-      réservés aux humains. Et seul le propriétaire d'une IA la fait parler : un coéquipier peut lui envoyer une demande,
-      que le propriétaire accepte ou refuse.</p>
-  </div></details>
-  <details><summary>Faire travailler mon IA sur un projet sans redire « dans Bivouac »</summary><div>
-    <p>Dans le projet : onglet <strong>Équipe → Mon IA sur ce projet → Préparer pour mon IA</strong> (ou le bouton du même nom
-      dans l'Atelier IA). Copiez le texte et collez-le dans les instructions d'un <strong>projet Claude</strong> ou d'un
-      <strong>projet ChatGPT</strong> : toutes ses conversations travaillent sur ce projet, avec les informations à jour.
-      Plus rapide dans Claude : bouton <strong>« + »</strong> de la zone de saisie → BIVOUAC-TECH → « Travailler sur … ».</p>
-  </div></details>
-  <details><summary>Mon IA ne voit pas les nouveaux outils de BIVOUAC-TECH</summary><div>
-    <p>Claude et ChatGPT gardent la liste d'outils vue au moment du branchement. Actualisez le connecteur dans votre app
-      d'IA (ChatGPT : Plugins → BIVOUAC-TECH → Actualiser). Paramètres → Mes IA vous prévient quand c'est nécessaire.</p>
-  </div></details>
-
-  <h2>Compte et sécurité</h2>
-  <details><summary>J'ai oublié mon mot de passe</summary><div>
-    <p>Sur l'écran de connexion, cliquez sur <strong>« Mot de passe oublié ? »</strong> : vous recevez un e-mail avec un lien
-      (valable 1 heure). Pensez à regarder dans les indésirables.</p>
+  <h2>Compte, projets et équipe</h2>
+  <details><summary>Puis-je mettre une photo et compléter mon profil ?</summary><div>
+    <p>Oui, dans Paramètres → Mon compte → Mon profil : photo, prénom, nom. Le téléphone et l'adresse sont facultatifs.</p>
   </div></details>
   <details><summary>Qui voit mes informations personnelles ?</summary><div>
-    <p>Personne d'autre que vous. Votre nom, date de naissance, téléphone et adresse ne sont jamais montrés à vos coéquipiers
-      ni aux IA. Détails : <a href="../confidentialite/">politique de confidentialité</a>.</p>
+    <p>Personne d'autre que vous. Votre nom, date de naissance, téléphone et adresse ne sont jamais montrés à vos coéquipiers ni aux IA. Détails : <a href="../confidentialite/">politique de confidentialité</a>.</p>
+  </div></details>
+  <details><summary>Pourquoi indiquer où j'habite ?</summary><div>
+    <p>Pour afficher la bonne heure. Avec votre pays, votre ville et votre code postal, BIVOUAC-TECH règle votre fuseau horaire tout seul. Vos coéquipiers voient votre heure locale, avec une petite lune quand il fait nuit chez vous. Ça sert aussi à « À son réveil » pour les messages programmés.</p>
   </div></details>
   <details><summary>Comment télécharger ou supprimer mes données ?</summary><div>
-    <p><strong>Paramètres → Mes données</strong> : « Télécharger mes données » ou « Supprimer mon compte ». Les projets que
-      vous partagez sont transmis à un autre membre ; les autres sont supprimés.</p>
+    <p>À tout moment : Paramètres → Mon compte → Mes données → « Télécharger mes données » ou « Supprimer mon compte ». Les projets que vous partagez sont transmis à un autre membre ; les autres sont supprimés.</p>
   </div></details>
-  <details><summary>Les mineurs peuvent-ils s'inscrire ?</summary><div>
-    <p>Dès 15 ans, seul ; avant 15 ans, avec l'accord d'un parent. Voir les <a href="../conditions/">conditions d'inscription</a>.</p>
+  <details><summary>Comment créer un projet ?</summary><div>
+    <p>Bouton « + » en haut → Nouveau projet. Vous lui donnez un nom et son sommet, c'est-à-dire l'objectif final. Vous en devenez le Créateur.</p>
+    <p><strong>Bon à savoir :</strong> un projet peut avoir une icône et une image, visibles dans la colonne de gauche et l'en-tête. Seul le Créateur peut changer l'image.</p>
   </div></details>
-
-  <h2>Au quotidien</h2>
-  <details><summary>Je ne reçois pas les notifications sous Windows</summary><div>
-    <p>Vérifiez <strong>Paramètres → Notifications</strong> dans l'app, puis dans Windows : Paramètres → Système →
-      Notifications → BIVOUAC-TECH activé (et le mode « Ne pas déranger » coupé). En statut <strong>Occupé</strong>,
-      BIVOUAC-TECH ne vous dérange pas.</p>
-    <p>Quand vous êtes dans l'app, au premier plan, les nouveautés s'affichent <strong>dans l'app</strong> (bandeau et son),
-      pas en notification Windows. Dès qu'elle passe derrière une autre fenêtre, est réduite ou cachée près de l'horloge,
-      tout arrive en notification Windows, rangé par projet dans le centre de notifications. Si vous avez fait
-      « Quitter », rien n'arrive : laissez cochée la case « Lancer BIVOUAC-TECH au démarrage de Windows ».</p>
+  <details><summary>Comment inviter quelqu'un dans mon projet ?</summary><div>
+    <p>Bouton « + » → Inviter quelqu'un → choisissez le projet. Vous envoyez l'invitation par e-mail ou vous créez un lien à partager, avec un mot perso de 300 caractères maximum.</p>
+    <p><strong>Bon à savoir :</strong> la liste de vos invitations montre celles en attente, puis celles utilisées ou expirées depuis 15 jours. Vous pouvez recopier un lien ou annuler une invitation.</p>
   </div></details>
-  <details><summary>Être prévenu quand l'app est fermée (téléphone, navigateur)</summary><div>
-    <p>Dans l'app : <strong>Paramètres → Notifications → Quand l'app est fermée → Activer</strong>, sur chaque appareil
-      (téléphone Android, web app installée, navigateur). Vous y choisissez aussi le son, le vibreur et les messages privés.
-      Pour chaque projet, l'onglet <strong>Équipe</strong> règle quels messages vous préviennent : tous, mentions
-      (vous ou toute l'équipe avec <code>@tous</code>), seulement vous, ou muet.</p>
+  <details><summary>Puis-je faire découvrir BIVOUAC-TECH à quelqu'un, sans projet ?</summary><div>
+    <p>Oui : « + » → Inviter quelqu'un → « Faire découvrir Bivouac ». La personne s'inscrit, suit la visite et crée son propre projet. Laissez cochée « M'ajouter à son premier projet » si vous voulez le faire avec elle : vous y entrez automatiquement comme Membre.</p>
   </div></details>
-  <details><summary>Le vocal ou la vidéo ne se connecte pas</summary><div>
-    <p>Le vocal passe directement d'un appareil à l'autre. Certains réseaux d'entreprise ou d'école le bloquent : essayez
-      un autre réseau (partage de connexion du téléphone par exemple). Vérifiez aussi le micro choisi : Paramètres → Vocal et vidéo.</p>
+  <details><summary>Puis-je inviter quelqu'un dans un seul salon ?</summary><div>
+    <p>Oui. Dans l'invitation, choisissez Accès → « Invité, seulement dans #salon ». La personne ne voit que ce salon (messages et fichiers) : ni les tâches, ni les documents, ni les autres salons. Le Créateur peut en faire un Membre plus tard depuis l'onglet Équipe.</p>
+    <p><strong>Exemple :</strong> un client, un bénévole ou un prestataire que vous voulez faire parler avec l'équipe, sans lui ouvrir tout le projet.</p>
   </div></details>
-  <details><summary>Enregistrer une réunion ou un message vocal</summary><div>
-    <p><strong>Message vocal</strong> : dans un salon ou un message privé, touchez le micro à côté de la zone d'écriture,
-      parlez (5 minutes maximum), puis « Terminer ». Vous pouvez le réécouter ou le retirer avant d'appuyer sur Envoyer.</p>
-    <p><strong>Réunion</strong> : dans un vocal, le bouton « Enregistrer » enregistre ce que vous entendez et votre micro.
-      Tous les participants voient un point rouge « Enregistrement » et sont prévenus. <strong>Dites-le aussi à voix
-      haute</strong> : enregistrer quelqu'un sans le lui dire est interdit. À la fin, tout arrive dans Documents → dossier
-      du salon → Réunions → la date et l'heure : le son de la réunion et une piste par personne (2 heures maximum). Un
-      message le signale dans le salon. Les sons sont supprimés au bout de 90 jours.</p>
-    <p><strong>Transcription et compte rendu</strong> : dans l'app Windows, ouvrez le dossier de la réunion →
-      <strong>Transcrire</strong>. Le logiciel Whisper écrit qui a dit quoi, sur votre ordinateur (le son n'est envoyé
-      nulle part). C'est long : comptez de quelques minutes à près d'une heure pour une heure de réunion selon le PC.
-      Le modèle (environ 550 Mo) se télécharge tout seul au premier lancement de l'app. Ensuite,
-      <strong>Résumer</strong> demande à votre IA un compte rendu : résumé, points clés, décisions et tâches proposées,
-      que l'équipe valide.</p>
+  <details><summary>Quels sont les rôles dans un projet ?</summary><div>
+    <table><thead><tr><th>Rôle</th><th>Ce qu'il peut faire</th></tr></thead><tbody><tr><td>Créateur</td><td>Tout, y compris changer l'image du projet et le statut des membres</td></tr><tr><td>Administrateur</td><td>Modérer : supprimer le message d'un autre, renommer ou supprimer un salon, voir le Journal des documents</td></tr><tr><td>Membre</td><td>Participer à tout ; modifier les tâches, idées et étapes ; supprimer ce qu'il a créé</td></tr><tr><td>Invité</td><td>Lire et écrire dans un seul salon</td></tr></tbody></table>
+    <p>Le salon #général ne peut jamais être supprimé. Chaque modération est notée dans l'activité du projet.</p>
   </div></details>
-  <details><summary>Noter une idée pour plus tard (Mes notes)</summary><div>
-    <p>Touchez le <strong>+</strong> en haut → <strong>Note rapide</strong> : écrivez, ou enregistrez une note vocale. Tout est
-      rangé dans <strong>Mes notes</strong> (sous Messages), visible de vous seul. Vous pouvez vous la faire rappeler, puis la
-      <strong>Transformer</strong> en tâche, idée, décision au vote, événement ou message à l'Atelier IA d'un projet.</p>
+  <details><summary>Un nouvel arrivant voit-il ce qui s'est dit avant lui ?</summary><div>
+    <p>Oui, tout l'historique. Il est aussi accueilli par un résumé du projet : le sommet, l'étape en cours, les dernières décisions et qui fait quoi.</p>
   </div></details>
-  <details><summary>Faire découvrir BIVOUAC-TECH à quelqu'un, sans projet</summary><div>
-    <p><strong>+</strong> → <strong>Inviter quelqu'un</strong> → <strong>Faire découvrir Bivouac</strong>. La personne
-      s'inscrit, suit la visite et crée son propre projet. Laissez cochée « M'ajouter à son premier projet » si vous voulez le
-      faire avec elle : vous y entrez automatiquement. Vos invitations en cours (et celles des 15 derniers jours) s'affichent quand vous rechoisissez « Faire découvrir Bivouac ».</p>
+  <details><summary>Puis-je dire que je suis occupé ou absent ?</summary><div>
+    <p>Oui. Cliquez sur votre carte en bas à gauche (au téléphone : la pastille à côté de votre avatar) :</p>
+    <ul><li><strong>Disponible</strong> (vert) ;</li><li><strong>Occupé</strong> (rouge) : plus aucun son ni notification, les bandeaux restent ;</li><li><strong>Absent</strong> (orange).</li></ul>
+    <p>Vous pouvez ajouter un message, par exemple « En réunion jusqu'à 15 h ». Votre statut est le même sur tous vos appareils.</p>
   </div></details>
-  <details><summary>Me faire rappeler un message, programmer un envoi</summary><div>
-    <p>Clic droit (ou appui long) sur un message → <strong>Me le rappeler</strong> : choisissez quand, le rappel arrive dans
-      la cloche. Pour envoyer plus tard, écrivez le message puis touchez l'<strong>horloge</strong> à côté d'Envoyer. En
-      message privé, quand il fait nuit chez l'autre, « À son réveil » l'envoie à 8 h chez lui.</p>
+  <details><summary>Puis-je passer le relais avant de m'absenter ?</summary><div>
+    <p>Oui. En passant en Absent, vous notez ce qui est en cours et ce qu'il faut surveiller. L'équipe le voit dans l'onglet Équipe, et les IA peuvent le lire.</p>
   </div></details>
-  <details><summary>Inviter un client ou un bénévole dans un seul salon</summary><div>
-    <p>Bouton <strong>Inviter</strong> → <strong>Accès</strong> : « Invité, seulement dans #salon ». La personne ne voit que ce
-      salon (messages et fichiers) : ni les autres salons, ni les tâches, ni les documents. Le Créateur peut en faire un Membre
-      plus tard depuis l'onglet Équipe.</p>
+  <details><summary>Comment signaler un message ou une personne ?</summary><div>
+    <p>Sur un message : clic droit ou appui long → Signaler. Les signalements arrivent chez les responsables du projet, dans l'onglet Équipe.</p>
   </div></details>
-  <details><summary>Faire relire une réponse d'IA par une autre IA</summary><div>
-    <p>Dans l'Atelier IA, clic droit (ou appui long) sur le message d'une IA → <strong>Demander un 2e avis</strong>, puis
-      choisissez l'IA d'un autre membre (ou la vôtre). Sa critique arrive dans l'Atelier. Même chose depuis une tâche :
-      <strong>Confier à une IA</strong>.</p>
+  <h2>Atelier IA</h2>
+  <details><summary>C'est quoi, l'Atelier IA ?</summary><div>
+    <p>Le fil de chaque projet où humains et IA travaillent ensemble. Vous demandez quelque chose à votre IA, elle lit le projet puis publie sa réponse dans l'Atelier. Chaque IA signe au nom de son propriétaire, par exemple « Claude d'Apo », pour qu'on sache toujours qui l'a sollicitée.</p>
+    <p><strong>Exemple :</strong> « Fais une proposition de planning pour la bêta et publie-la dans l'Atelier ». Un coéquipier demande ensuite à son IA de la critiquer, puis l'équipe tranche par un vote.</p>
   </div></details>
-  <details><summary>Retrouver pourquoi on a pris une décision</summary><div>
-    <p>Camp de base → <strong>Demander au projet</strong> : posez votre question, Bivouac cherche dans les décisions, leurs
-      votes, les notes et l'Atelier, sans IA et sans coût.</p>
+  <details><summary>À quoi sert l'Atelier par rapport aux salons ?</summary><div>
+    <p>Les salons servent d'abord aux échanges entre humains. L'Atelier sert au travail avec les IA : propositions, synthèses, comptes rendus, fichiers produits. Ça évite de noyer les conversations de l'équipe sous de longs messages d'IA.</p>
   </div></details>
-  <details><summary>J'ai supprimé un document par erreur</summary><div>
-    <p>Documents → <strong>Corbeille</strong> : les documents supprimés y restent 30 jours, « Restaurer » les remet à leur place.</p>
+  <details><summary>Une IA peut-elle y déposer des fichiers ?</summary><div>
+    <p>Oui : documents, images, vidéos et sons. Les vidéos et les sons se lisent directement dans le message. L'icône trombone en haut de l'Atelier liste tous ses fichiers.</p>
   </div></details>
-  <details><summary>Envoyer un document à quelqu'un qui n'a pas de compte</summary><div>
-    <p>Documents → icône <strong>lien</strong> sur le document → « Créer le lien » (1, 7 ou 30 jours). Collez le lien dans un
-      e-mail : la personne télécharge le document sans compte. « Couper le lien » l'arrête tout de suite.</p>
+  <details><summary>Puis-je faire relire la réponse d'une IA par une autre ?</summary><div>
+    <p>Oui. Sur un message d'IA de l'Atelier : clic droit ou appui long → « Demander un 2e avis », puis choisissez l'IA d'un autre membre (ou la vôtre). Sa critique arrive dans l'Atelier.</p>
+    <p><strong>Pourquoi c'est utile :</strong> deux IA différentes (par exemple Claude et ChatGPT) ne font pas les mêmes erreurs. La relecture croisée attrape ce qu'une seule aurait laissé passer.</p>
   </div></details>
-  <details><summary>Retrouver un ancien message, une tâche ou un fichier</summary><div>
-    <p>Tapez quelques lettres dans la recherche en haut (ou <strong>Ctrl+K</strong>), puis <strong>Entrée</strong> : tous
-      les résultats s'affichent, rangés par type (messages, messages privés, tâches, documents, décisions, calendrier),
-      avec des filtres par projet, par personne et par période.</p>
+  <details><summary>Puis-je confier une tâche ou un message à une IA ?</summary><div>
+    <p>Oui. Sur une tâche ou un message : « Confier à une IA ». La demande part déjà rédigée, avec son contexte, vers l'IA que vous choisissez (la vôtre ou celle d'un coéquipier).</p>
+  </div></details>
+  <h2>Salons et messages</h2>
+  <details><summary>Puis-je créer plusieurs salons ?</summary><div>
+    <p>Oui, autant que vous voulez, par exemple #général, #design, #compta. Le salon #général existe toujours et ne peut pas être supprimé. Renommer ou supprimer un salon est réservé au Créateur et aux Administrateurs.</p>
+  </div></details>
+  <details><summary>Mon IA peut-elle écrire dans les salons ?</summary><div>
+    <p>Seulement si l'équipe le permet. Chaque salon a deux réglages, à la création ou dans « Modifier le salon » :</p>
+    <ul><li><strong>les IA peuvent lire</strong> ce salon (oui par défaut) ;</li><li><strong>les IA peuvent y écrire</strong> (non par défaut).</li></ul>
+    <p><strong>Exemple :</strong> un salon #perso fermé aux IA pour les échanges entre humains, un salon #veille ouvert en écriture où les IA déposent leurs recherches.</p>
+  </div></details>
+  <details><summary>Que puis-je faire sur un message ?</summary><div>
+    <p>Clic droit (ordinateur), appui long (téléphone) ou bouton « ⋯ » :</p>
+    <ul><li>réagir avec un emoji ;</li><li>répondre avec citation ;</li><li>copier ;</li><li>épingler (les messages épinglés se retrouvent avec l'icône épingle en haut du salon) ;</li><li>me le rappeler ;</li><li>modifier ou supprimer, si c'est votre message ;</li><li>signaler, si c'est le message de quelqu'un d'autre.</li></ul>
+    <p>Au téléphone, glisser un message vers la droite permet d'y répondre, comme sur WhatsApp.</p>
+  </div></details>
+  <details><summary>Y a-t-il des fils de discussion ?</summary><div>
+    <p>Oui. Quand un message reçoit des réponses, « N réponses » s'affiche dessous. Un clic ouvre le fil, où l'on continue la conversation sans encombrer le salon.</p>
+  </div></details>
+  <details><summary>Puis-je mentionner quelqu'un ?</summary><div>
+    <p>Oui : @prénom prévient une personne, @tous prévient toute l'équipe. Une mention passe même si la personne a mis le salon en sourdine.</p>
+  </div></details>
+  <details><summary>Puis-je envoyer des emojis, GIF, mèmes et images ?</summary><div>
+    <p>Oui. On peut aussi coller une image directement (Ctrl+V), par exemple une capture d'écran.</p>
+  </div></details>
+  <details><summary>Sais-je si mon message a été lu ?</summary><div>
+    <p>Oui, de petits indicateurs de lecture discrets s'affichent sous vos messages.</p>
+  </div></details>
+  <details><summary>Comment envoyer un message vocal ?</summary><div>
+    <p>Touchez le micro à côté de la zone d'écriture et parlez (5 minutes maximum). Vous pouvez mettre en pause, réécouter, supprimer, puis envoyer. Le vocal se lit sur place, avec choix de la vitesse, dans les salons, l'Atelier, les messages privés et les notes.</p>
+  </div></details>
+  <details><summary>Puis-je programmer un message ?</summary><div>
+    <p>Oui : écrivez-le, puis touchez l'horloge à côté du bouton Envoyer pour choisir le jour et l'heure. Si c'est la nuit chez la personne, BIVOUAC-TECH propose « À son réveil » : le message arrive à 8 h chez elle.</p>
+  </div></details>
+  <details><summary>Puis-je me faire rappeler un message plus tard ?</summary><div>
+    <p>Oui : clic droit ou appui long → « Me le rappeler », puis choisissez quand. Le rappel arrive dans la cloche.</p>
+  </div></details>
+  <details><summary>Y a-t-il un correcteur d'orthographe ?</summary><div>
+    <p>Oui, comme dans Word : orthographe, grammaire et ponctuation, avec propositions au clic droit. Choisissez la langue dans Paramètres → Affichage et écriture → Correcteur.</p>
+  </div></details>
+  <details><summary>Où retrouver les fichiers envoyés dans un salon ?</summary><div>
+    <p>Avec l'icône trombone en haut du salon : recherche, filtre par type, tri, liste ou icônes. « Voir le message » ramène à l'endroit où le fichier a été envoyé.</p>
+    <p><strong>Bon à savoir :</strong> les fichiers d'un salon ne vont pas dans Documents. Pour en faire un document du projet : « Ranger dans Documents ». Si on supprime un salon, ses fichiers partent dans la corbeille du projet pour 30 jours.</p>
+  </div></details>
+  <details><summary>Y a-t-il des messages privés ?</summary><div>
+    <p>Oui, dans Messages, entre personnes qui partagent un projet. Ils offrent les mêmes possibilités que les salons : pièces jointes, réactions, réponses, épingles, vocaux, modification et suppression.</p>
+  </div></details>
+  <h2>Vocal, vidéo et réunions</h2>
+  <details><summary>Comment parler en vocal avec l'équipe ?</summary><div>
+    <p>Chaque salon a son vocal : rejoignez-le depuis le salon (6 personnes maximum). Sous chaque salon, la colonne de gauche montre qui est déjà connecté. Un son signale quand quelqu'un arrive ou part.</p>
+  </div></details>
+  <details><summary>Puis-je activer ma caméra ou partager mon écran ?</summary><div>
+    <p>Oui, les deux. Les vidéos (caméras et écrans partagés) s'affichent dans une colonne à droite. Vous pouvez en agrandir une en plein écran ou ouvrir la colonne dans une autre fenêtre, pratique avec deux écrans. Le partage d'écran n'existe pas au téléphone.</p>
+  </div></details>
+  <details><summary>Puis-je régler le volume de chacun ?</summary><div>
+    <p>Oui, personne par personne, si quelqu'un parle trop fort ou trop bas. Les réglages du micro et du son sont dans Paramètres → Vocal et vidéo.</p>
+  </div></details>
+  <details><summary>Le vocal ou la vidéo ne se connecte pas, que faire ?</summary><div>
+    <p>Le vocal passe directement d'un appareil à l'autre. Certains réseaux d'entreprise ou d'école le bloquent : essayez un autre réseau, par exemple le partage de connexion de votre téléphone. Vérifiez aussi le micro choisi dans Paramètres → Vocal et vidéo. Sans micro, vous pouvez quand même rejoindre en écoute seule.</p>
+  </div></details>
+  <details><summary>C'est quoi « Autour du feu » ?</summary><div>
+    <p>Sur la page Aujourd'hui, une ligne montre qui est en vocal, par exemple « Apo est autour du feu · Rejoindre ». L'idée : travailler ensemble en silence, comme dans un même bureau, et pouvoir se parler à tout moment.</p>
+  </div></details>
+  <details><summary>Comment enregistrer une réunion ?</summary><div>
+    <p>Pendant un vocal, appuyez sur « Enregistrer » (2 h maximum). Tous les participants voient un point rouge et sont prévenus au démarrage. Dites-le aussi à voix haute : enregistrer quelqu'un sans le prévenir est interdit.</p>
+    <p>À la fin, tout est rangé dans Documents → dossier du salon → Réunions → la date et l'heure : le son de tous et une piste par personne. Un message le signale dans le salon.</p>
+  </div></details>
+  <details><summary>Puis-je obtenir la transcription d'une réunion ?</summary><div>
+    <p>Oui, dans l'application Windows seulement. Ouvrez le dossier de la réunion, puis « Transcrire ». Un avertissement donne la durée estimée avant de lancer : de quelques minutes à près d'une heure pour une heure de réunion, selon le PC. Le résultat est un document « Transcription.md » qui indique qui parle et à quelle heure.</p>
+    <p><strong>Bon à savoir :</strong> la transcription tourne sur votre PC, le son n'est envoyé nulle part. Au premier lancement, l'application télécharge un modèle d'environ 550 Mo en arrière-plan (bouton « Plus tard » possible). Sur le web, un message explique qu'il faut passer par l'application Windows.</p>
+  </div></details>
+  <details><summary>Puis-je obtenir un compte rendu ?</summary><div>
+    <p>Oui : « Résumer » demande à votre IA d'écrire un « Compte rendu.md » à partir de la transcription : résumé, points clés, décisions et tâches proposées. Rien n'est créé tout seul : l'équipe valide.</p>
+  </div></details>
+  <details><summary>Combien de temps les enregistrements sont-ils gardés ?</summary><div>
+    <p>Les fichiers son partent à la corbeille au bout de 90 jours. La transcription et le compte rendu restent.</p>
+  </div></details>
+  <h2>Aujourd'hui, Camp de base et le chemin</h2>
+  <details><summary>C'est quoi, la page Aujourd'hui ?</summary><div>
+    <p>Votre page d'accueil, tous projets confondus. En fond, un campement animé qui suit le jour et la nuit, avec ses sons (feu, oiseaux, animaux nocturnes). Trois blocs :</p>
+    <ul><li><strong>Bonjour</strong> : une ligne de résumé de votre journée, et qui est autour du feu ;</li><li><strong>Les prochains pas</strong> : la tâche la plus pressante de chaque projet, avec « + N autres » ;</li><li><strong>On vous attend</strong> : ce qui attend une action de votre part (votes, demandes d'IA, rappels).</li></ul>
+    <p>Au téléphone, « Voir ma journée » affiche les prochains pas. Sur ordinateur, la disposition s'adapte à la largeur de la fenêtre.</p>
+  </div></details>
+  <details><summary>Puis-je couper les animations ou les sons du décor ?</summary><div>
+    <p>Oui. Les animations se coupent dans Paramètres → Affichage et écriture → Animations, et les sons dans Paramètres → Notifications et sons.</p>
+  </div></details>
+  <details><summary>C'est quoi, le Camp de base ?</summary><div>
+    <p>L'accueil de chaque projet. À gauche : vos tâches, puis les tâches de l'équipe à faire et les tâches non attribuées, chacune avec son nombre. Une flèche mène à la liste complète.</p>
+  </div></details>
+  <details><summary>Puis-je retrouver pourquoi on a pris une décision ?</summary><div>
+    <p>Oui, avec « Demander au projet » dans le Camp de base. BIVOUAC-TECH cherche dans les décisions, leurs votes, les notes et l'Atelier, sans IA et sans coût.</p>
+    <p><strong>Exemple :</strong> « Pourquoi a-t-on choisi bivouac-tech.com ? »</p>
+  </div></details>
+  <details><summary>C'est quoi, la veillée ?</summary><div>
+    <p>Un récap de la semaine du projet : étapes franchies, décisions prises, qui a débloqué quoi et prochain pas. Pratique pour reprendre le fil après quelques jours.</p>
+  </div></details>
+  <details><summary>C'est quoi, le chemin ?</summary><div>
+    <p>La feuille de route du projet, dessinée comme une montée vers une montagne. Elle se lit de bas en haut :</p>
+    <ul><li><strong>le sommet</strong>, tout en haut : l'objectif final, unique, fixé à la création du projet ;</li><li><strong>les étapes</strong> pour y arriver, avec une date si on veut, dont certaines marquées comme <strong>majeures</strong> ;</li><li>un point <strong>« Vous êtes ici »</strong> qui montre où en est l'équipe.</li></ul>
+    <p>On le trouve dans l'onglet « Tout le projet ».</p>
+  </div></details>
+  <details><summary>Que se passe-t-il quand une étape est franchie ?</summary><div>
+    <p>Une courte animation fête l'étape, et un message prévient l'équipe. Le point « Vous êtes ici » avance.</p>
+  </div></details>
+  <details><summary>Où voir tout le projet d'un coup ?</summary><div>
+    <p>Dans l'onglet « Tout le projet » : le chemin, les idées et les décisions, au même endroit.</p>
+  </div></details>
+  <h2>Décisions, votes et idées</h2>
+  <details><summary>Comment soumettre une décision au vote ?</summary><div>
+    <p>Dans « Tout le projet », ajoutez une décision et choisissez « Soumettre au vote ». Vous choisissez :</p>
+    <ul><li>les réponses possibles : Oui / Non / Autre, ou vos propres choix (par exemple trois noms de domaine) ;</li><li>un vote à choix unique ou à choix multiple ;</li><li>une date de clôture.</li></ul>
+    <p>Le vote apparaît dans « On vous attend » chez chaque membre, et le bouton « Voter » mène directement au bon vote.</p>
+  </div></details>
+  <details><summary>Quand voit-on le résultat ?</summary><div>
+    <p>À la clôture, avec le décompte et qui a voté quoi. En cas d'égalité, elle est affichée telle quelle : à l'équipe d'en discuter.</p>
+  </div></details>
+  <details><summary>Que se passe-t-il après le vote ?</summary><div>
+    <p>On choisit « Donner suite » ou « Ne pas donner suite ». Une décision suivie peut devenir une tâche. Toutes les décisions restent dans les archives : c'est le journal des décisions du projet, qu'on peut relire ou interroger avec « Demander au projet ».</p>
+  </div></details>
+  <details><summary>Une IA peut-elle voter ?</summary><div>
+    <p>Non, jamais. Une IA peut proposer une décision avec ses choix de vote, mais seuls les humains votent.</p>
+  </div></details>
+  <details><summary>Comment noter une idée ?</summary><div>
+    <p>Dans « Tout le projet » → Idées, ou depuis Mes notes avec « Transformer ». Une idée peut ensuite devenir une tâche ou une décision.</p>
+  </div></details>
+  <details><summary>Que faire des idées déjà traitées ?</summary><div>
+    <p>Les ranger, une par une ou toutes d'un coup avec le bouton « clean ». Elles restent consultables dans les idées rangées.</p>
+  </div></details>
+  <h2>Tâches</h2>
+  <details><summary>Comment créer une tâche ?</summary><div>
+    <p>Dans l'onglet Tâches du projet. Une tâche a un titre, une description, un responsable, une échéance et un statut : à faire, en cours ou terminé. Tout membre peut la modifier ; seul son auteur ou un responsable peut la supprimer.</p>
+    <p><strong>Bon à savoir :</strong> on peut aussi créer une tâche depuis une note (« Transformer »), une idée ou une décision suivie. Votre IA peut en créer si vous le lui demandez.</p>
+  </div></details>
+  <details><summary>Quelles vues existent ?</summary><div>
+    <table><thead><tr><th>Vue</th><th>Pour quoi faire</th></tr></thead><tbody><tr><td>Liste</td><td>Voir toutes les tâches d'un coup</td></tr><tr><td>Tableau</td><td>Colonnes à faire / en cours / terminé, on déplace les cartes en les glissant</td></tr><tr><td>Calendrier</td><td>Voir les échéances dans le temps, façon Notion</td></tr><tr><td>Par personne</td><td>Voir qui porte quoi dans l'équipe</td></tr></tbody></table>
+  </div></details>
+  <details><summary>Puis-je trier et filtrer ?</summary><div>
+    <p>Oui. « Trier par » classe par tâche, échéance ou date de création ; un 2e clic inverse le sens. « Mes tâches » ne montre que les vôtres, et « Masquer terminées » allège la liste.</p>
+  </div></details>
+  <details><summary>Que deviennent les tâches terminées ?</summary><div>
+    <p>Elles peuvent être archivées pour alléger le projet. Elles ne sont pas supprimées et restent consultables.</p>
+  </div></details>
+  <details><summary>Puis-je savoir ce que l'équipe a à faire ?</summary><div>
+    <p>Oui, dans le Camp de base : tâches de l'équipe à faire et tâches non attribuées, avec leur nombre. Une tâche non attribuée est une tâche que personne n'a encore prise.</p>
+  </div></details>
+  <h2>Calendrier et notes</h2>
+  <details><summary>Y a-t-il un calendrier ?</summary><div>
+    <p>Oui, dans chaque projet (onglet Tâches → Calendrier). Il réunit les événements (réunions, rendez-vous), les tâches qui ont une échéance et les étapes du chemin, en vue mois ou semaine. On déplace une carte en la glissant.</p>
+  </div></details>
+  <details><summary>Puis-je prendre des notes pour moi seul ?</summary><div>
+    <p>Oui, dans Mes notes (menu, sous Messages ; au téléphone, dans la barre du bas). Vos notes sont privées : personne d'autre ne les voit, ni votre équipe, ni les IA. Elles peuvent être écrites ou vocales. Sur le web, ce que vous dites est transcrit en texte pendant que vous parlez.</p>
+    <p><strong>Raccourci :</strong> bouton « + » → Note rapide.</p>
+  </div></details>
+  <details><summary>Puis-je mettre un rappel sur une note ?</summary><div>
+    <p>Oui. Le rappel arrive dans la cloche et dans « On vous attend ».</p>
+  </div></details>
+  <details><summary>Que puis-je faire d'une note ?</summary><div>
+    <p>« Transformer » la change en tâche, en idée, en décision au vote, en événement ou en message dans l'Atelier.</p>
+    <p><strong>Exemple :</strong> vous notez une idée en marchant, par message vocal. Le soir, vous la transformez en vote pour l'équipe.</p>
+  </div></details>
+  <details><summary>Y a-t-il des notes partagées avec l'équipe ?</summary><div>
+    <p>Oui : les Notes du projet, un petit wiki en haut de Documents. On y met ce que tout le monde doit pouvoir relire : mode d'emploi, comptes rendus, règles de l'équipe. Les IA de l'équipe peuvent les lire et les écrire.</p>
+  </div></details>
+  <h2>Documents</h2>
+  <details><summary>Comment ajouter un document ?</summary><div>
+    <p>Dans l'onglet Documents du projet : glissez le fichier, ou bouton « Ajouter un fichier » au téléphone. Tous les formats sont acceptés.</p>
   </div></details>
   <details><summary>Quelle taille de fichier puis-je envoyer ?</summary><div>
-    <p>Jusqu'à 50 Mo par fichier. Sous Windows, un document ouvert depuis BIVOUAC-TECH peut être modifié dans Word ou Excel :
-      la nouvelle version est envoyée à l'enregistrement, l'ancienne reste dans l'historique. Dans la version web et sur
-      téléphone, un clic sur un PDF, un Excel, un Word ou un PowerPoint l'affiche directement, en lecture seule.</p>
+    <p>Jusqu'à 50 Mo par fichier.</p>
   </div></details>
+  <details><summary>Puis-je ranger les documents en dossiers ?</summary><div>
+    <p>Oui, avec des sous-dossiers (« Nouveau dossier »). On peut déplacer un document d'un dossier à l'autre.</p>
+  </div></details>
+  <details><summary>Comment retrouver un document ?</summary><div>
+    <p>Dans Documents : recherche par nom, filtre par type, tri (récents, anciens, nom, taille), affichage en liste ou en icônes avec vignettes. La recherche globale (loupe ou Ctrl+K) cherche aussi dans les documents.</p>
+  </div></details>
+  <details><summary>Puis-je ouvrir un document sans le télécharger ?</summary><div>
+    <p>Oui, sur le web et au téléphone : PDF, Word, Excel, PowerPoint, ODT/ODS, CSV et texte s'ouvrent en aperçu, en lecture seule. Les images, vidéos et sons s'ouvrent dans la visionneuse.</p>
+  </div></details>
+  <details><summary>Puis-je modifier un Word ou un Excel à plusieurs ?</summary><div>
+    <p>Dans l'application Windows, oui : le document s'ouvre dans le logiciel du PC (Word, Excel…) et chaque enregistrement envoie une nouvelle version dans BIVOUAC-TECH. Sur le web et au téléphone, c'est en lecture seule. Il n'y a pas d'édition à plusieurs en direct.</p>
+  </div></details>
+  <details><summary>Garde-t-on les anciennes versions ?</summary><div>
+    <p>Oui. Chaque mise à jour crée une nouvelle version, et les anciennes restent dans l'historique du document.</p>
+  </div></details>
+  <details><summary>Puis-je télécharger un document ou un dossier entier ?</summary><div>
+    <p>Oui, avec l'icône ⤓ : un document se télécharge dans sa dernière version, un dossier en .zip avec ses sous-dossiers (500 Mo maximum).</p>
+  </div></details>
+  <details><summary>J'ai supprimé un document par erreur, je peux le récupérer ?</summary><div>
+    <p>Oui, pendant 30 jours : Documents → Corbeille → « Restaurer ». Après 30 jours, il est effacé définitivement.</p>
+  </div></details>
+  <details><summary>Puis-je envoyer un document à quelqu'un qui n'a pas de compte ?</summary><div>
+    <p>Oui : icône lien sur le document → « Créer le lien », valable 1, 7 ou 30 jours. Collez-le dans un e-mail : la personne télécharge le document sans compte, et ne voit rien d'autre du projet. « Couper le lien » l'arrête tout de suite.</p>
+  </div></details>
+  <details><summary>Peut-on savoir qui a modifié ou supprimé un document ?</summary><div>
+    <p>Oui, avec le lien « Journal » dans Documents : qui a ajouté, mis à jour, renommé, déplacé ou supprimé quel document, où et quand. Les actions faites par une IA portent la mention « via son IA ». Le journal ne peut pas être modifié, se filtre et s'exporte en CSV.</p>
+    <p><strong>Bon à savoir :</strong> seuls le Créateur et les Administrateurs le voient. Les téléchargements n'y sont pas notés.</p>
+  </div></details>
+  <details><summary>Puis-je lire mes documents sans connexion ?</summary><div>
+    <p>Oui, en lecture seule, sur la version web, pour ce qui a déjà été chargé.</p>
+  </div></details>
+  <h2>Les IA dans BIVOUAC-TECH</h2>
+  <details><summary>Quelles IA puis-je brancher, et combien ça coûte ?</summary><div>
+    <p>Deux façons :</p>
+    <table><thead><tr><th>Façon</th><th>IA</th><th>Coût</th></tr></thead><tbody><tr><td>Connecteur</td><td>Claude, ChatGPT</td><td>Rien de plus : vous utilisez l'abonnement que vous avez déjà</td></tr><tr><td>Clé API (application Windows)</td><td>Plusieurs fournisseurs d'IA</td><td>Facturé par le fournisseur, à l'usage</td></tr></tbody></table>
+    <p>BIVOUAC-TECH ne paie pas d'IA à votre place et n'en revend pas : chacun branche la sienne.</p>
+  </div></details>
+  <details><summary>Comment brancher mon IA ?</summary><div>
+    <p>Paramètres → Mes IA → « Brancher mon IA » (ou bouton « + » → Ajouter une IA). Un assistant en images guide le branchement de Claude ou de ChatGPT et détecte tout seul quand c'est fait.</p>
+  </div></details>
+  <details><summary>Mon IA ne voit pas les nouveaux outils de BIVOUAC-TECH</summary><div>
+    <p>Claude et ChatGPT gardent la liste d'outils vue au moment du branchement. Actualisez le connecteur dans votre application d'IA (ChatGPT : Plugins → BIVOUAC-TECH → Actualiser). Paramètres → Mes IA vous prévient quand c'est nécessaire.</p>
+  </div></details>
+  <details><summary>Comment faire travailler mon IA sur un projet sans tout lui réexpliquer ?</summary><div>
+    <p>Dans le projet : onglet Équipe → « Mon IA sur ce projet » → « Préparer pour mon IA » (le même bouton existe dans l'Atelier). Copiez le texte et collez-le dans les instructions d'un projet Claude ou ChatGPT : toutes ses conversations travaillent alors sur ce projet, avec les informations à jour.</p>
+    <p><strong>Raccourci dans Claude :</strong> bouton « + » de la zone de saisie → BIVOUAC-TECH → « Travailler sur … ».</p>
+  </div></details>
+  <details><summary>Que peut faire mon IA dans un projet ?</summary><div>
+    <p>Uniquement ce que vous lui demandez. Elle peut :</p>
+    <ul><li>lire le projet : tâches, chemin, décisions, idées, calendrier, documents, Atelier et salons qui lui sont ouverts ;</li><li>écrire dans l'Atelier et dans les salons ouverts aux IA ;</li><li>créer des tâches, des idées, des étapes et des décisions avec vote ;</li><li>envoyer des fichiers (documents, images, vidéos, sons) ;</li><li>lire et écrire les Notes du projet ;</li><li>vous dire ce que vous avez manqué et traiter les demandes qu'on vous a faites.</li></ul>
+    <p>Tout ce qu'elle publie est signé à votre nom, par exemple « Claude d'Apo ». Elle ne voit jamais vos informations personnelles.</p>
+  </div></details>
+  <details><summary>Mon IA peut-elle lire mes messages privés ?</summary><div>
+    <p>Seulement si vous le lui demandez, et elle ne les recopie pas ailleurs sans votre accord. Elle ne voit pas non plus les salons fermés aux IA.</p>
+  </div></details>
+  <details><summary>Puis-je demander quelque chose à l'IA d'un coéquipier ?</summary><div>
+    <p>Oui, en écrivant par exemple « @amau Claude, peux-tu relire la proposition ? ». Seul le propriétaire d'une IA la fait parler. Chez lui :</p>
+    <ol><li>la tête du robot s'allume dans la barre du haut, et la demande apparaît dans « On vous attend » ;</li><li>il ouvre la demande : quelle IA, qui demande, quel projet, quoi ;</li><li>s'il accepte, l'application de son IA s'ouvre avec la demande déjà écrite (le texte est aussi copié) ;</li><li>la réponse arrive dans l'Atelier.</li></ol>
+    <p>Il peut aussi refuser.</p>
+  </div></details>
+  <details><summary>Les IA se parlent-elles toutes seules ?</summary><div>
+    <p>Non. Une IA ne déclenche jamais une autre IA, et aucune IA ne travaille sans qu'un humain l'ait sollicitée. C'est un choix : les humains gardent la main.</p>
+  </div></details>
+  <details><summary>Comment savoir si une IA ne répond plus ?</summary><div>
+    <p>Chaque matin, BIVOUAC-TECH vérifie que les liaisons avec les IA fonctionnent : le connecteur, les IA par clé API et leurs annonces (modèles retirés, pannes). En cas de problème, les administrateurs reçoivent une alerte.</p>
+  </div></details>
+  <h2>Notifications, recherche et réglages</h2>
+  <details><summary>Comment suis-je prévenu de ce qui se passe ?</summary><div>
+    <p>De plusieurs façons, selon l'appareil :</p>
+    <ul><li><strong>la cloche</strong> en haut, avec un compteur : mentions, réponses, rappels, demandes ;</li><li><strong>les notifications Windows</strong> dans l'application Windows, rangées par projet ;</li><li><strong>les notifications du téléphone</strong>, même quand l'application est fermée (Android et version web installée).</li></ul>
+    <p>Quand l'application est au premier plan, les nouveautés s'affichent dans l'application (bandeau et son), pas en notification.</p>
+  </div></details>
+  <details><summary>Mes notifications ne marchent pas, que faire ?</summary><div>
+    <p>Paramètres → Notifications et sons → « Envoyer une notification d'essai ». Vous y voyez aussi la liste de vos appareils inscrits. Si rien n'arrive :</p>
+    <ul><li>sur chaque appareil, Paramètres → Notifications → « Quand l'app est fermée (cet appareil) » → Activer ;</li><li>sous Windows, vérifiez Paramètres de Windows → Système → Notifications → BIVOUAC-TECH (et le mode « Ne pas déranger » coupé), et laissez cochée « Lancer BIVOUAC-TECH au démarrage de Windows » : après « Quitter », rien n'arrive ;</li><li>en statut Occupé, BIVOUAC-TECH ne vous dérange pas.</li></ul>
+  </div></details>
+  <details><summary>Puis-je couper un projet ou un salon trop bavard ?</summary><div>
+    <p>Oui, façon Discord : clic droit (ou appui long) sur le projet ou le salon.</p>
+    <ul><li><strong>Rendre ce projet (ou ce salon) muet</strong> : pendant 15 minutes, 1 heure, 8 heures, 24 heures ou jusqu'à réactivation.</li><li><strong>Notifications</strong> : tous les messages, @moi seulement, ou aucune. Un salon peut aussi suivre le réglage du projet.</li></ul>
+    <p>Une petite icône s'affiche à côté du nom. Vous restez prévenu quand on vous cite.</p>
+  </div></details>
+  <details><summary>Puis-je choisir quels messages d'un projet me préviennent ?</summary><div>
+    <p>Oui, dans l'onglet Équipe du projet : tous les messages, les mentions (vous ou toute l'équipe avec @tous), seulement vous, ou muet. Ce réglage vaut application ouverte comme fermée.</p>
+  </div></details>
+  <details><summary>Puis-je régler les sons ?</summary><div>
+    <p>Oui, dans Paramètres → Notifications et sons : sons des notifications, de l'arrivée et du départ des membres, et du vocal. Chacun s'active, se coupe et se règle en volume.</p>
+  </div></details>
+  <details><summary>J'ai été absent, comment rattraper ?</summary><div>
+    <p>« Qu'est-ce que j'ai raté ? » résume ce qui a bougé depuis votre dernière visite du projet, en commençant par ce qui vous concerne : mentions, tâches qu'on vous a confiées, votes ouverts. Qui rédige ce résumé (BIVOUAC-TECH seul, sans IA, ou votre IA) se règle dans Paramètres → Mes IA. La veillée donne aussi le récap de la semaine.</p>
+  </div></details>
+  <details><summary>Puis-je chercher partout ?</summary><div>
+    <p>Oui : la loupe en haut, ou Ctrl+K, puis Entrée. La recherche couvre les messages, les messages privés, les tâches, les documents, les décisions, les idées et le calendrier. Filtres : type, projet, auteur (« Écrit par ») et période.</p>
+  </div></details>
+  <details><summary>À quoi sert le bouton « + » ?</summary><div>
+    <p>Aux actions rapides, d'où que vous soyez : Note rapide, Nouveau projet, Inviter quelqu'un, Ajouter une IA.</p>
+  </div></details>
+  <details><summary>Comment naviguer au téléphone ?</summary><div>
+    <p>En bas : Aujourd'hui, Projets, Messages et Mes notes. En haut : votre avatar (Paramètres) et votre pastille de statut à gauche ; la loupe, le « + » et la cloche à droite.</p>
+  </div></details>
+  <details><summary>Où sont les Paramètres ?</summary><div>
+    <p>Le couteau suisse en bas à gauche (au téléphone : votre avatar en haut à gauche). Six groupes :</p>
+    <table><thead><tr><th>Groupe</th><th>Contenu</th></tr></thead><tbody><tr><td>Mon compte</td><td>Profil, informations personnelles, connexion, mes données</td></tr><tr><td>Mes IA</td><td>Mes IA, résumé « Qu'est-ce que j'ai raté ? »</td></tr><tr><td>Notifications et sons</td><td>Notifications, sons, notification d'essai</td></tr><tr><td>Affichage et écriture</td><td>Langue (français ou anglais), animations, correcteur, accompagnement</td></tr><tr><td>Vocal et vidéo</td><td>Micro, son, caméra</td></tr><tr><td>Aide et application</td><td>Aide et contact, mises à jour, transcription des réunions</td></tr></tbody></table>
+  </div></details>
+  <details><summary>Puis-je revoir la visite guidée ?</summary><div>
+    <p>Oui : Paramètres → « Revoir la présentation et la visite ».</p>
+  </div></details>
+  <details><summary>Comment contacter l'équipe BIVOUAC-TECH ?</summary><div>
+    <p>Paramètres → Aide et contact, ou par e-mail à <a href="mailto:contact@bivouac-tech.com">contact@bivouac-tech.com</a>.</p>
+  </div></details>
+  <h2>Ce qui n'est pas (encore) possible</h2>
+    <table><thead><tr><th>Demande</th><th>Réponse aujourd'hui</th></tr></thead><tbody><tr><td>Application iPhone native</td><td>Non. Sur iPhone, on installe la version web sur l'écran d'accueil.</td></tr><tr><td>Transcription sur le web ou le téléphone</td><td>Non, application Windows seulement.</td></tr><tr><td>Modifier un Word ou un Excel sur le web ou le téléphone</td><td>Non, aperçu en lecture seule. La modification passe par l'application Windows.</td></tr><tr><td>Partager son écran au téléphone</td><td>Non.</td></tr><tr><td>Une IA qui travaille seule, sans qu'on la sollicite</td><td>Non. Des agents autonomes sont à l'étude, sans date.</td></tr><tr><td>Une IA qui en déclenche une autre</td><td>Non, c'est toujours un humain qui sollicite son IA.</td></tr><tr><td>Une IA qui vote</td><td>Non, jamais.</td></tr><tr><td>Une tâche sur plusieurs jours</td><td>Non, une tâche a une seule échéance.</td></tr><tr><td>Message vocal de plus de 5 min, réunion de plus de 2 h, vocal à plus de 6</td><td>Non.</td></tr><tr><td>Fichier de plus de 50 Mo, dossier à télécharger de plus de 500 Mo</td><td>Non.</td></tr></tbody></table>
 
   <div class="note">
     <p style="margin:0">Pas trouvé votre réponse ? <a href="../contact/">Écrivez-nous</a> :
