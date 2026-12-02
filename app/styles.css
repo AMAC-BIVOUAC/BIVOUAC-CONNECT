@@ -457,7 +457,7 @@ textarea { resize: vertical; }
 .pj-icon-opt { width: 44px; height: 44px; border: 1px solid var(--line); border-radius: var(--r-md); background: var(--card); color: var(--navy); display: grid; place-items: center; cursor: pointer; padding: 0; }
 .pj-icon-opt:hover { border-color: var(--link); }
 .pj-icon-opt[aria-checked="true"] { background: var(--c); border-color: var(--c); color: var(--card); }
-@media (max-width: 760px) { .pj-icons { grid-template-columns: repeat(4, 44px); gap: 12px; } }
+@media (max-width: 760px), (pointer: coarse) and (max-width: 1100px), (pointer: coarse) and (max-height: 500px) { .pj-icons { grid-template-columns: repeat(4, 44px); gap: 12px; } }
 .project-title { flex: 1; }
 .project-title h1 { font-size: var(--fs-title-sm); }
 .project-title p { margin: 2px 0 0; color: var(--muted); font-size: var(--fs-label); }
@@ -896,7 +896,7 @@ details.advanced[open] summary { margin-bottom: 10px; }
 .mi-state { color: var(--muted); }
 .mi-state.mi-s-pending { color: var(--title-mine); font-weight: var(--fw-strong); }
 .my-invite.mi-used, .my-invite.mi-expired, .my-invite.mi-revoked { opacity: .75; }
-@media (max-width: 760px) { .my-invite { grid-template-columns: minmax(0, 1fr); } .my-invite .mi-actions { grid-column: 1; grid-row: auto; } }
+@media (max-width: 760px), (pointer: coarse) and (max-width: 1100px), (pointer: coarse) and (max-height: 500px) { .my-invite { grid-template-columns: minmax(0, 1fr); } .my-invite .mi-actions { grid-column: 1; grid-row: auto; } }
 /* Mes notes (v0.8.86) : page #/notes, fenêtre « Note rapide », « Transformer la note » */
 .notes-page { max-width: 820px; }
 .notes-page .page-head { display: block; }
@@ -971,7 +971,7 @@ details.advanced[open] summary { margin-bottom: 10px; }
 .req-prompt { margin: 0 0 var(--s-3); padding: var(--s-3) var(--s-4); border-left: 4px solid var(--orange); background: var(--bg); border-radius: var(--r-sm);
   white-space: pre-wrap; overflow-wrap: anywhere; max-height: 40vh; overflow-y: auto; font-size: var(--fs-text); line-height: 1.5; }
 .req-actions { justify-content: flex-end; }
-@media (max-width: 760px) {
+@media (max-width: 760px), (pointer: coarse) and (max-width: 1100px), (pointer: coarse) and (max-height: 500px) {
   .req-facts > div { grid-template-columns: minmax(0, 1fr); gap: var(--s-1); }
   .req-robot { width: 56px; height: 56px; }
   .req-actions .btn { flex: 1; }
@@ -1356,10 +1356,10 @@ label.check.small { font-size: var(--fs-label); color: var(--muted); }
 .swipe-reply-ico { position: absolute; left: -40px; top: 50%; width: 32px; height: 32px; margin-top: -16px; display: grid;
   place-items: center; border-radius: var(--r-round); background: var(--column); color: var(--muted); opacity: 0; pointer-events: none; }
 .swipe-reply-ico.ready { background: var(--action); color: var(--card); }
-@media (max-width: 760px), (hover: none) {
+@media (max-width: 760px), (pointer: coarse) and (max-width: 1100px), (pointer: coarse) and (max-height: 500px), (hover: none) {
   .msg-tools [data-quick], .msg:hover .msg-tools [data-quick] { display: none; }
 }
-@media (max-width: 760px) {
+@media (max-width: 760px), (pointer: coarse) and (max-width: 1100px), (pointer: coarse) and (max-height: 500px) {
   .pins-pop { left: 8px !important; right: 8px; width: auto; }
 }
 .pin-tag { display: inline-flex; align-items: center; gap: 3px; font-size: var(--fs-label); font-weight: var(--fw-strong); color: var(--tag-wait); background: var(--orange-soft); border-radius: var(--r-sm); padding: 1px 7px; margin-left: 6px; }
@@ -1576,7 +1576,7 @@ video.mirror { transform: scaleX(-1); }
 .menu-btn { display: none; color: var(--on-navy); }
 .menu-btn:hover { background: var(--navy-2); color: var(--card); }
 .nav-scrim { display: none; }
-@media (max-width: 760px) {
+@media (max-width: 760px), (pointer: coarse) and (max-width: 1100px), (pointer: coarse) and (max-height: 500px) {
   html, body { overscroll-behavior: none; }
   #app { grid-template-columns: 1fr; }
   #sidebar { position: fixed; inset: 0 auto 0 0; width: min(84vw, 300px); z-index: 45; transform: translateX(-102%);
@@ -1669,7 +1669,7 @@ video.mirror { transform: scaleX(-1); }
 }
 
 /* Téléphone : boutons rapides de l'accueil en 2 × 2, ligne de projet sans débordement (09/11) */
-@media (max-width: 760px) {
+@media (max-width: 760px), (pointer: coarse) and (max-width: 1100px), (pointer: coarse) and (max-height: 500px) {
   .proj-name { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 }
 
@@ -1711,7 +1711,7 @@ video.mirror { transform: scaleX(-1); }
 .dm-compose textarea { flex: 1; resize: none; min-width: 0; }
 .dm-pad { padding: 12px; }
 .dm-note { display: flex; align-items: center; gap: 6px; margin-top: 10px; }
-@media (max-width: 760px) {
+@media (max-width: 760px), (pointer: coarse) and (max-width: 1100px), (pointer: coarse) and (max-height: 500px) {
   .dm { grid-template-columns: minmax(0, 1fr); height: calc(100vh - 190px); }
   .dm-page.has-conv .dm-list { display: none; }
   .dm-page:not(.has-conv) .dm-conv { display: none; }
@@ -1822,7 +1822,7 @@ input[type="checkbox"], input[type="radio"] { accent-color: var(--teal); }
 
 /* Téléphone : zones à toucher de 44 px. Les grands éléments grandissent ;
    les petits (icônes, coches, liens) gardent leur taille et reçoivent une zone invisible autour. */
-@media (max-width: 760px) {
+@media (max-width: 760px), (pointer: coarse) and (max-width: 1100px), (pointer: coarse) and (max-height: 500px) {
   .btn:not(.tiny):not(.link), .tabs a, .nav a, .space, .nav-add, .seg button, .pop-item, .channels a, .add-channel,
   .col-add, .composer .send,
   select, textarea, input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="color"]):not([type="file"]) { min-height: var(--touch); }
@@ -1926,7 +1926,7 @@ input[type="checkbox"], input[type="radio"] { accent-color: var(--teal); }
 .pop-dot { width: 9px; height: 9px; border-radius: var(--r-sm); flex: none; }
 /* Séparateur « · » des lignes d'infos : caché quand la ligne passe à la ligne (téléphone), jamais seul en début de ligne */
 .meta > .sep { margin: 0 -2px; }
-@media (max-width: 760px) { .wait-text .meta > .sep { display: none; } .wait-text .meta { column-gap: var(--s-3); } }
+@media (max-width: 760px), (pointer: coarse) and (max-width: 1100px), (pointer: coarse) and (max-height: 500px) { .wait-text .meta > .sep { display: none; } .wait-text .meta { column-gap: var(--s-3); } }
 /* Toute la ligne d'une tâche s'ouvre */
 .next-row.todo-row { cursor: pointer; }
 .next-row.todo-row:hover .next-title { color: var(--link); }
@@ -1937,7 +1937,7 @@ input[type="checkbox"], input[type="radio"] { accent-color: var(--teal); }
    (#today-body et .today-grid s'effacent avec display: contents). Règle d'Apo : dès que 3 bulles côte à côte deviennent
    serrées ou moins lisibles, on passe à « Bonjour en haut, puis 2 colonnes » ; plus étroit encore, tout l'un sous l'autre.
    Chaque bulle garde sa hauteur ; le bandeau garde son aspect (texte à gauche). Téléphone inchangé. */
-@media (min-width: 761px) {
+@media (min-width: 761px) and (pointer: fine), (min-width: 761px) and (pointer: none), (min-width: 1101px) and (min-height: 501px) {
   .page.today { display: grid; grid-template-columns: minmax(0, 1fr); grid-template-areas: "hello" "next" "wait"; gap: 18px; align-items: start; }
   .page.today #today-body, .page.today .today-grid { display: contents; }
   /* Bonjour toujours centré dans la page, à sa taille, texte à gauche (Apo, 30/11) */
@@ -2117,7 +2117,7 @@ input[type="checkbox"], input[type="radio"] { accent-color: var(--teal); }
   .today-grid, .camp-grid, .where { grid-template-columns: minmax(0, 1fr); }
   .wrow + .wrow { border-left: 0; border-top: 1px solid var(--line); }
 }
-@media (max-width: 760px) {
+@media (max-width: 760px), (pointer: coarse) and (max-width: 1100px), (pointer: coarse) and (max-height: 500px) {
   .today-hero { flex-direction: column; align-items: stretch; padding: var(--s-4); gap: var(--s-3); }
   .todo-n, .ideas-hint { display: none; }
   .wait-row { gap: var(--s-3); }
@@ -2173,7 +2173,7 @@ input[type="checkbox"], input[type="radio"] { accent-color: var(--teal); }
 
 /* Téléphone : barre du bas (cachée sur ordinateur) */
 .bottom-nav { display: none; }
-@media (max-width: 760px) {
+@media (max-width: 760px), (pointer: coarse) and (max-width: 1100px), (pointer: coarse) and (max-height: 500px) {
   .bottom-nav { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); align-items: center; flex: none; background: var(--card); border-top: 1px solid var(--line);
     padding: 4px 4px max(4px, env(safe-area-inset-bottom)); }
   .bottom-nav a { position: relative; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; min-height: 52px; color: var(--muted); font-size: var(--fs-label); font-weight: var(--fw-strong); }
@@ -2340,7 +2340,7 @@ input[type="checkbox"], input[type="radio"] { accent-color: var(--teal); }
 @media (min-width: 1101px) { .camp-grid .doors:not(.door-rows) { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 
 /* ---------- Téléphone ---------- */
-@media (max-width: 760px) {
+@media (max-width: 760px), (pointer: coarse) and (max-width: 1100px), (pointer: coarse) and (max-height: 500px) {
   /* Niveau 1 : plus de menu ☰ ; la recherche s'ouvre avec la loupe ; une barre du bas à 4 entrées */
   .menu-btn, #sidebar, .nav-scrim { display: none; }
   .search-btn { display: inline-flex; color: var(--on-navy); }
@@ -2518,7 +2518,7 @@ input[type="checkbox"], input[type="radio"] { accent-color: var(--teal); }
 .path-tools .btn[aria-pressed="true"] { border-color: var(--link); color: var(--link); }
 .path-tools .btn[hidden] { display: none; }
 .path-tools .lbl-short { display: none; }
-@media (max-width: 760px) {
+@media (max-width: 760px), (pointer: coarse) and (max-width: 1100px), (pointer: coarse) and (max-height: 500px) {
   .path-tools { flex: 1 1 100%; flex-wrap: nowrap; }
   .path-tools .lbl-long { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
   .path-tools .lbl-short { display: inline; }
@@ -2554,7 +2554,7 @@ input[type="checkbox"], input[type="radio"] { accent-color: var(--teal); }
 .video-tile:fullscreen video { object-fit: contain; }
 .video-tile:fullscreen .video-full .ico { transform: rotate(180deg); }
 .dock-more { color: var(--link); align-self: flex-start; }
-@media (max-width: 760px) {
+@media (max-width: 760px), (pointer: coarse) and (max-width: 1100px), (pointer: coarse) and (max-height: 500px) {
   .video-dock.mini { bottom: calc(76px + env(safe-area-inset-bottom)); right: var(--s-3); width: min(260px, 70vw); }
 }
 
@@ -2663,7 +2663,7 @@ input[type="checkbox"], input[type="radio"] { accent-color: var(--teal); }
 .staff-av { display: inline-flex; align-items: center; justify-content: center; border-radius: var(--r-round); background: var(--navy); color: var(--card); flex: none; }
 .staff-notice .dm-bubble { background: var(--teal-soft); color: var(--text); }
 .report-urgent { background: var(--danger-soft); color: var(--danger); border-radius: var(--r-sm); padding: var(--s-2) var(--s-3); margin: var(--s-2) 0 0; }
-@media (max-width: 760px) {
+@media (max-width: 760px), (pointer: coarse) and (max-width: 1100px), (pointer: coarse) and (max-height: 500px) {
   .admin-row { flex-wrap: wrap; }
   .admin-btns { width: 100%; justify-content: flex-start; }
   .log-row > .muted { width: 100%; }
@@ -2710,7 +2710,7 @@ input[type="checkbox"], input[type="radio"] { accent-color: var(--teal); }
 .chemin-wrap { min-height: 100%; display: flex; flex-direction: column; }
 .chemin-scene { position: relative; margin: auto -28px -40px; height: 190px; flex: none; opacity: .75; pointer-events: none;
   -webkit-mask-image: linear-gradient(to bottom, transparent, var(--black) 55%); mask-image: linear-gradient(to bottom, transparent, var(--black) 55%); }
-@media (max-width: 760px) { .chemin-scene { margin: auto 0 0; height: 140px; } }
+@media (max-width: 760px), (pointer: coarse) and (max-width: 1100px), (pointer: coarse) and (max-height: 500px) { .chemin-scene { margin: auto 0 0; height: 140px; } }
 
 /* « Les prochains pas » (Aujourd'hui) : une ligne par projet (plus de paysage dessous depuis le 22/11) */
 .next-list { display: flex; flex-direction: column; }
@@ -2744,11 +2744,11 @@ input[type="checkbox"], input[type="radio"] { accent-color: var(--teal); }
 .no-anim #view.has-amb > .page { transition: none; }
 @media (prefers-reduced-motion: reduce) { #view.has-amb > .page { transition: none; } }
 
-@media (max-width: 760px) {
+@media (max-width: 760px), (pointer: coarse) and (max-width: 1100px), (pointer: coarse) and (max-height: 500px) {
   #view.has-amb .today-hero { background: var(--amb-chip); border: 1px solid var(--amb-chip-line); padding: var(--s-4);
     border-radius: var(--r-lg); backdrop-filter: blur(6px); }
 }
-@media (max-width: 760px) { .amb-sound { display: none; } }
+@media (max-width: 760px), (pointer: coarse) and (max-width: 1100px), (pointer: coarse) and (max-height: 500px) { .amb-sound { display: none; } }
 
 /* Accueil : illustration fixe pendant le chargement et en cas d'échec. */
 .scn { position: absolute; inset: 0; overflow: hidden; pointer-events: none;
@@ -2780,7 +2780,7 @@ input[type="checkbox"], input[type="radio"] { accent-color: var(--teal); }
 .th-sort .th-arrow { display: inline-flex; opacity: 0; transition: opacity .15s; }
 .th-sort:hover .th-arrow, .th-sort:focus-visible .th-arrow, .th-sort.on .th-arrow { opacity: 1; }
 .task-table .t-created { color: var(--muted); font-size: var(--fs-small); white-space: nowrap; }
-@media (max-width: 760px) {
+@media (max-width: 760px), (pointer: coarse) and (max-width: 1100px), (pointer: coarse) and (max-height: 500px) {
   .kanban.no-done { grid-template-columns: minmax(0, 1fr); }
   /* sous la vue et le filtre : « Masquer finies » */
   .tasks-phone-bar { order: 1; }
@@ -2810,7 +2810,7 @@ input[type="checkbox"], input[type="radio"] { accent-color: var(--teal); }
 .iv-img.iv-blur { filter: blur(6px); }
 .iv-msg { margin: 0; color: var(--on-navy); font-size: var(--fs-text); text-align: center; }
 .iv-meta { margin: 0; padding: var(--s-2) var(--s-3) var(--s-3); font-size: var(--fs-small); color: var(--on-navy-muted); text-align: center; }
-@media (max-width: 760px) {
+@media (max-width: 760px), (pointer: coarse) and (max-width: 1100px), (pointer: coarse) and (max-height: 500px) {
   .doc-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--s-2); }
   .doc-card-ico.has-thumb { height: 96px; }
   .iv-stage { padding: 0; gap: 0; }
@@ -2894,7 +2894,7 @@ input[type="checkbox"], input[type="radio"] { accent-color: var(--teal); }
 .dv-pdf.wide { align-items: flex-start; width: max-content; min-width: 100%; }
 .dv-pdf-page { background: var(--card); box-shadow: var(--shadow); flex: none; display: grid; place-items: center; }
 .dv-pdf-page canvas { display: block; width: 100%; height: 100%; }
-@media (max-width: 760px) {
+@media (max-width: 760px), (pointer: coarse) and (max-width: 1100px), (pointer: coarse) and (max-height: 500px) {
   .dv-paper { margin: 0; padding: var(--s-4); border-radius: 0; box-shadow: none; min-height: 100%; }
   .dv-slides { padding: var(--s-2); gap: var(--s-2); }
   .dv-slide { padding: var(--s-4); }
@@ -2909,7 +2909,7 @@ input[type="checkbox"], input[type="radio"] { accent-color: var(--teal); }
    Téléphone aéré (24/11, Amaury) : plus d'air, rien de tronqué, une navigation plus claire.
    Placé en fin de fichier : ces règles l'emportent sur les précédentes pour les petits écrans.
    ===================================================================== */
-@media (max-width: 760px) {
+@media (max-width: 760px), (pointer: coarse) and (max-width: 1100px), (pointer: coarse) and (max-height: 500px) {
   /* De l'air partout */
   .page { padding: var(--s-5) var(--s-4) var(--s-6); }
   .card { padding: var(--s-5) var(--s-4); margin-bottom: var(--s-4); }
@@ -2981,7 +2981,7 @@ input[type="checkbox"], input[type="radio"] { accent-color: var(--teal); }
 .dm-msg.mine { align-self: flex-end; }
 .dm-tools { position: absolute; top: 0; right: 0; transform: translateY(-50%); background: var(--card); border-radius: var(--r-md); box-shadow: var(--shadow); }
 .dm-msg:not(:hover):not(:focus-within):not(.ctx-on) .dm-tools { opacity: 0; }
-@media (max-width: 760px), (hover: none) {
+@media (max-width: 760px), (pointer: coarse) and (max-width: 1100px), (pointer: coarse) and (max-height: 500px), (hover: none) {
   .dm-msg:not(:hover):not(:focus-within):not(.ctx-on) .dm-tools { opacity: 1; }
   .dm-tools { transform: none; top: 2px; right: auto; left: 100%; background: none; box-shadow: none; }
   .dm-msg.mine .dm-tools { left: auto; right: 100%; }
@@ -2992,7 +2992,7 @@ input[type="checkbox"], input[type="radio"] { accent-color: var(--teal); }
   .dm-msg { -webkit-touch-callout: none; -webkit-user-select: none; user-select: none; }
   .dm-msg .msg-edit textarea { -webkit-user-select: text; user-select: text; }
 }
-@media (max-width: 760px), (hover: none) {
+@media (max-width: 760px), (pointer: coarse) and (max-width: 1100px), (pointer: coarse) and (max-height: 500px), (hover: none) {
   .dm-tools [data-dm-quick], .dm-msg:hover .dm-tools [data-dm-quick] { display: none; }
 }
 
@@ -3047,7 +3047,7 @@ input[type="checkbox"], input[type="radio"] { accent-color: var(--teal); }
 :where(.space-ico, .proj-sq, .proj-icon, .door-ico, .pj-icon-btn):has(> .proj-img) { overflow: hidden; padding: 0; }
 .pj-image-row { display: flex; align-items: center; gap: var(--s-2); flex-wrap: wrap; }
 
-@media (max-width: 760px) {
+@media (max-width: 760px), (pointer: coarse) and (max-width: 1100px), (pointer: coarse) and (max-height: 500px) {
   .search-filters { grid-template-columns: minmax(0, 1fr); }
   .thread-compose { flex-direction: column; align-items: stretch; }
 }
@@ -3115,7 +3115,7 @@ input[type="checkbox"], input[type="radio"] { accent-color: var(--teal); }
 .offline-banner { position: fixed; left: 50%; bottom: 16px; transform: translateX(-50%); z-index: 50; max-width: calc(100vw - 32px);
   display: flex; gap: var(--s-2); align-items: center; padding: var(--s-2) var(--s-3); border-radius: var(--r-md);
   background: var(--navy); color: var(--on-navy); font-size: var(--fs-small); box-shadow: var(--shadow-pop); }
-@media (max-width: 760px) {
+@media (max-width: 760px), (pointer: coarse) and (max-width: 1100px), (pointer: coarse) and (max-height: 500px) {
   .team-relay { margin-left: 0; }
   .offline-banner { bottom: 72px; }
 }
@@ -3190,7 +3190,7 @@ input[type="checkbox"], input[type="radio"] { accent-color: var(--teal); }
 .weather-slot { display: flex; justify-content: flex-end; }
 .weather-chip { display: inline-flex; gap: 6px; align-items: center; min-height: 36px; padding: 4px 12px; border: 1px solid var(--line);
   border-radius: var(--r-round); background: var(--card); color: var(--text); font: inherit; font-size: var(--fs-small); font-weight: var(--fw-strong); cursor: pointer; }
-@media (max-width: 760px) {
+@media (max-width: 760px), (pointer: coarse) and (max-width: 1100px), (pointer: coarse) and (max-height: 500px) {
   .welcome-list > div { grid-template-columns: minmax(0, 1fr); gap: 4px; }
   .weather-slot { justify-content: flex-start; }
 }
@@ -3258,7 +3258,7 @@ body.guest-project #project-nav, .project.guest-view .atelier-link, .project.gue
 .vrec-send:hover { background: var(--teal-dark); }
 .no-anim .vrec-wave i { transition: none; }
 @media (prefers-reduced-motion: reduce) { .vrec-wave i { transition: none; } }
-@media (max-width: 760px) {
+@media (max-width: 760px), (pointer: coarse) and (max-width: 1100px), (pointer: coarse) and (max-height: 500px) {
   .vnote { width: min(300px, 100%); }
   .vrec-wave { width: min(140px, 32vw); }
   .vnote-play { width: 44px; height: 44px; }
@@ -3271,7 +3271,7 @@ body.guest-project #project-nav, .project.guest-view .atelier-link, .project.gue
 .chan-files-head h2 { flex: 1; min-width: 0; margin: 0; display: flex; align-items: center; gap: var(--s-2); }
 .chan-files-head h2 small { color: var(--muted); font-weight: var(--fw-text); font-size: var(--fs-small); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .chan-files .doc-view { box-shadow: none; }
-@media (max-width: 760px) {
+@media (max-width: 760px), (pointer: coarse) and (max-width: 1100px), (pointer: coarse) and (max-height: 500px) {
   #modal.chan-files-modal { max-height: 92vh; }
   /* téléphone : recherche + liste / icônes sur une ligne, type et tri dessous, côte à côte */
   .docs-tools .docs-search { flex: 1 1 calc(100% - 110px); order: 0; }
@@ -3293,7 +3293,7 @@ body.guest-project #project-nav, .project.guest-view .atelier-link, .project.gue
 
 /* Paramètres sur ordinateur (29/11, Amaury : « comme sur mobile, c'est très clair ») : le sommaire des rubriques à gauche,
    une seule rubrique à droite (settings.js, settingsSections). Au téléphone : le bloc « Téléphone aéré » plus haut. */
-@media (min-width: 761px) {
+@media (min-width: 761px) and (pointer: fine), (min-width: 761px) and (pointer: none), (min-width: 1101px) and (min-height: 501px) {
   .page.set-desk { max-width: 1120px; }
   .set-split { display: grid; grid-template-columns: minmax(220px, 280px) minmax(0, 1fr); gap: var(--s-5); align-items: start; }
   .set-split > * { min-width: 0; }
@@ -3317,14 +3317,14 @@ body.guest-project #project-nav, .project.guest-view .atelier-link, .project.gue
 
 /* 2e audit « impeccable » (29/11) : zones de toucher de 44 px au téléphone, là où charte.mjs ne passait pas
    (cases « Messages privés / Son / Vibreur » de Paramètres → Notifications, Mes notes, choix d'un vote dans Tout le projet) */
-@media (max-width: 760px) {
+@media (max-width: 760px), (pointer: coarse) and (max-width: 1100px), (pointer: coarse) and (max-height: 500px) {
   label.check { min-height: var(--touch); }
   .vote-opt { min-height: var(--touch); }
   .sound-vol input[type="range"] { min-height: var(--touch); }
 }
 
 /* Alignements au téléphone (v0.8.100, 30/11, Amaury : « des menus et des cases ne sont pas alignés, l'heure chevauche le message ») */
-@media (max-width: 760px) {
+@media (max-width: 760px), (pointer: coarse) and (max-width: 1100px), (pointer: coarse) and (max-height: 500px) {
   /* Zone d'écriture (salons, Atelier, messages privés) : le texte sur toute la largeur, les boutons dessous, Envoyer à droite.
      Avant : cinq boutons sur la même ligne, il restait 50 à 110 px pour écrire et le texte d'aide passait sur deux lignes. */
   .composer-row, .dm-compose-row { flex-wrap: wrap; align-items: center; row-gap: 2px; }
@@ -3375,7 +3375,7 @@ body.guest-project #project-nav, .project.guest-view .atelier-link, .project.gue
 
 /* ---------- Principes Apple (01/12) ---------- */
 /* Téléphone : les messages (dont « Être prévenu… ») en haut, jamais sur la zone d'écriture ni la barre du bas */
-@media (max-width: 760px) {
+@media (max-width: 760px), (pointer: coarse) and (max-width: 1100px), (pointer: coarse) and (max-height: 500px) {
   #toasts { top: calc(env(safe-area-inset-top) + 64px); bottom: auto; left: var(--s-3); right: var(--s-3); width: auto; }
 }
 /* Réduire les animations : règle générale, pour les transitions de l'interface aussi */
@@ -3401,7 +3401,23 @@ body.guest-project #project-nav, .project.guest-view .atelier-link, .project.gue
 .amb::after { content: ""; position: absolute; inset: 0; background: var(--amb-veil); pointer-events: none; }
 #view.amb-bare .amb::after { display: none; }
 /* Documents au téléphone : moins de texte avant la liste */
-@media (max-width: 760px) { .docs-hint { display: none; } }
+@media (max-width: 760px), (pointer: coarse) and (max-width: 1100px), (pointer: coarse) and (max-height: 500px) { .docs-hint { display: none; } }
+
+/* ---------- iPhone et iPad (02/12, test sur iPhone / iPad) ---------- */
+/* Fenêtre d'ordinateur moyenne (761-1100 px, souris) : la zone d'écriture ne gardait que 60 à 280 px à côté de cinq boutons.
+   Même disposition qu'au téléphone : le texte sur toute la largeur, les boutons dessous, Envoyer à droite. */
+@media (min-width: 761px) and (max-width: 1100px) {
+  .composer-row, .dm-compose-row { flex-wrap: wrap; align-items: center; row-gap: 2px; }
+  .composer-row > textarea, .dm-compose-row > textarea { order: -1; flex: 1 1 100%; width: 100%; min-height: var(--touch); }
+  .composer-row > .send, .dm-compose-row > [type="submit"] { margin-left: auto; }
+}
+/* Téléphone couché : l'encoche et les bords arrondis sont sur les côtés (viewport-fit=cover) : rien ne passe dessous */
+#app { padding-left: env(safe-area-inset-left); padding-right: env(safe-area-inset-right); }
+/* Écran tactile : un champ sous 16 px fait zoomer Safari quand on le touche (et la page reste agrandie).
+   !important : certains champs (recherche des Documents, de Mes notes) ont une taille plus petite, plus précise. */
+@media (pointer: coarse) {
+  input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="color"]):not([type="file"]), select, textarea { font-size: var(--fs-touch) !important; }
+}
 
 /* ---------- Chargement : le logo se dessine (v0.9.6, Apo) ----------
    index.html (#boot) + js/chargement.js. Trait de la montagne, puis l'arc, puis les lettres qui se remplissent.
@@ -3416,7 +3432,7 @@ body.guest-project #project-nav, .project.guest-view .atelier-link, .project.gue
 .boot-mark { width: clamp(120px, 11vw, 180px); }  /* ordinateur : en ligne, à l'échelle de l'écran (Apo, 02/12) */
 .boot-word { width: clamp(330px, 30vw, 490px); }
 /* Téléphone (Apo, 02/12) : le dessin au-dessus, bien plus grand, le nom dessous */
-@media (max-width: 760px) {
+@media (max-width: 760px), (pointer: coarse) and (max-width: 1100px), (pointer: coarse) and (max-height: 500px) {
   .boot-logo { flex-direction: column; gap: 22px; }
   .boot-mark { width: min(210px, 52vw); }
   .boot-word { width: min(300px, 76vw); }

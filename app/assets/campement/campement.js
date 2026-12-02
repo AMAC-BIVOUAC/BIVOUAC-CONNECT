@@ -271,7 +271,7 @@
     const canvas = document.createElement('canvas');
     root.append(canvas);
     const ctx = canvas.getContext('2d');
-    const small = matchMedia('(max-width: 760px)').matches || (navigator.hardwareConcurrency || 8) <= 4;
+    const small = matchMedia(window.B?.PHONE_QUERY || '(max-width: 760px)').matches || (navigator.hardwareConcurrency || 8) <= 4;
     const fps = small ? 24 : FPS;
     const reduce = matchMedia('(prefers-reduced-motion: reduce)');
     const state = { mode: opts.mode === 'nuit' ? 'nuit' : 'jour', animated: opts.animated !== false, debug: !!opts.debug };

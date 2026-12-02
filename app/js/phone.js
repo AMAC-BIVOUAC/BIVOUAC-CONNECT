@@ -9,7 +9,11 @@
 // Sur ordinateur, ces barres sont cachées : rien ne change.
 // =====================================================================
 
-B.isPhone = () => window.matchMedia('(max-width: 760px)').matches;
+// Mise en page téléphone (02/12, Apo : « dès que l'affichage n'est pas confortable, on bascule ») : petit écran, OU écran
+// tactile de moins de 1100 px de large (iPad en portrait), OU écran tactile de moins de 500 px de haut (téléphone couché).
+// Même requête dans styles.css (toutes les règles « téléphone ») et dans campement.js : les garder identiques.
+B.PHONE_QUERY = '(max-width: 760px), (pointer: coarse) and (max-width: 1100px), (pointer: coarse) and (max-height: 500px)';
+B.isPhone = () => window.matchMedia(B.PHONE_QUERY).matches;
 
 const PROJECT_TABS = [
   ['projet', 'compass', 'Camp'],

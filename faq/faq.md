@@ -1,6 +1,6 @@
 # Questions fréquentes
 
-Bêta privée · version 0.9.8 · mise à jour le 02/12/2026
+Bêta privée · version 0.9.9 · mise à jour le 02/12/2026
 
 BIVOUAC-TECH réunit au même endroit une petite équipe et ses IA : discussion, vocal, tâches, documents, décisions et objectif commun. Cette page liste tout ce qu'on peut y faire.
 
@@ -23,6 +23,8 @@ Oui, pendant la bêta. Et BIVOUAC-TECH ne vous facture aucun crédit d'IA : chac
 - **iPhone, Mac, tablette, autre PC** : la version web, [www.bivouac-tech.com/app](https://www.bivouac-tech.com/app/). Sur iPhone, ouvrez-la dans Safari, puis Partager → « Sur l'écran d'accueil ».
 
 Dans tous les cas, l'application se met à jour toute seule. Il n'y a pas d'application iPhone native.
+
+Sur iPhone et iPad, les notifications quand l'application est fermée marchent seulement depuis l'icône ajoutée à l'écran d'accueil (iOS 16.4 ou plus récent), pas dans Safari. Safari et l'icône de l'écran d'accueil ne partagent pas leurs données : reconnectez-vous une fois dans l'application installée.
 
 ### Qui peut s'inscrire ?
 
@@ -563,7 +565,7 @@ Aux actions rapides, d'où que vous soyez : Note rapide, Nouveau projet, Inviter
 
 ### Comment naviguer au téléphone ?
 
-En bas : Aujourd'hui, Projets, Messages et Mes notes. En haut : votre avatar (Paramètres) et votre pastille de statut à gauche ; la loupe, le « + » et la cloche à droite.
+La même présentation s'affiche sur une tablette tenue en hauteur (iPad en portrait) et sur un téléphone couché. En bas : Aujourd'hui, Projets, Messages et Mes notes. En haut : votre avatar (Paramètres) et votre pastille de statut à gauche ; la loupe, le « + » et la cloche à droite.
 
 ### Où sont les Paramètres ?
 

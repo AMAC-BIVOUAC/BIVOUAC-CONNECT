@@ -122,8 +122,9 @@
         }
         st.peaks = levels;
       } catch { /* format que l'appareil ne sait pas décoder : on lira quand même, onde plate */ }
-      const a = new Audio();
-      a.preload = 'auto'; a.src = st.blobUrl;
+      // Lecteur « réveillé » pendant l'appui (iPhone), sinon un nouveau
+      const a = primed?.key === key ? primed.a : new Audio(); if (primed?.key === key) primed = null;
+      a.pause(); a.preload = 'auto'; a.src = st.blobUrl;
       a.playbackRate = store.get('voice-note:rate', 1);
       a.ontimeupdate = () => paint(key);
       a.onplay = a.onpause = () => paint(key);
@@ -140,16 +141,34 @@
     return st.ready;
   };
 
-  const toggle = async (el) => {
-    const key = el.dataset.vnKey;
-    await load(el);
+  // iPhone / iPad : Safari ne lance un son que pendant l'appui lui-même. Avant, on attendait le téléchargement du vocal
+  // puis play() était refusé au premier appui (« Lecture impossible »). Maintenant : vocal déjà prêt = lecture tout de suite,
+  // sinon on « réveille » un lecteur pendant l'appui (un silence de 10 ms) ; il servira à ce vocal dès qu'il est prêt.
+  let primed = null, silentUrl = null;
+  const silence = () => {
+    if (silentUrl) return silentUrl;
+    const n = 80, b = new DataView(new ArrayBuffer(44 + n)); // WAV 8 kHz, mono, 8 bits, 80 échantillons silencieux
+    const str = (o, t) => [...t].forEach((c, i) => b.setUint8(o + i, c.charCodeAt(0)));
+    str(0, 'RIFF'); b.setUint32(4, 36 + n, true); str(8, 'WAVEfmt '); b.setUint32(16, 16, true); b.setUint16(20, 1, true);
+    b.setUint16(22, 1, true); b.setUint32(24, 8000, true); b.setUint32(28, 8000, true); b.setUint16(32, 1, true);
+    b.setUint16(34, 8, true); str(36, 'data'); b.setUint32(40, n, true);
+    for (let i = 0; i < n; i++) b.setUint8(44 + i, 128);
+    return (silentUrl = URL.createObjectURL(new Blob([b.buffer], { type: 'audio/wav' })));
+  };
+  const playNow = (key) => {
     const st = states.get(key);
     if (!st?.audio) return;
     if (!st.audio.paused) { st.audio.pause(); return; }
     if (current && current !== key) states.get(current)?.audio?.pause(); // un seul vocal à la fois
     current = key;
     st.audio.playbackRate = store.get('voice-note:rate', 1);
-    try { await st.audio.play(); } catch { B.toast(tr('Lecture impossible sur cet appareil.'), { type: 'error' }); }
+    st.audio.play().catch(() => B.toast(tr('Lecture impossible sur cet appareil.'), { type: 'error' }));
+  };
+  const toggle = (el) => {
+    const key = el.dataset.vnKey;
+    if (states.get(key)?.audio) return playNow(key); // sans attendre : on reste dans l'appui
+    if (primed?.key !== key) { const a = new Audio(); a.src = silence(); a.play().catch(() => {}); primed = { key, a }; }
+    return load(el).then(() => playNow(key));
   };
 
   const seek = async (el, ratio) => {
