@@ -117,11 +117,16 @@ B.openEvent = (ev, after) => {
     <p class="msg" id="ev-msg"></p>
     <div class="actions">
       ${isNew || !B.canDelete(ev.project_id, ev.author_id) ? '' : `<button class="btn danger-ghost" id="ev-del">${icon('trash', 15)} ${tr('Supprimer')}</button>`}
+      ${isNew ? '' : `<button class="btn" id="ev-agenda" title="${tr('Une copie dans votre agenda (Google, Outlook, iPhone…) : elle ne suit pas les changements faits ici')}">${icon('calendar', 15)} ${tr('Ajouter à mon agenda')}</button>`}
       <span class="spacer"></span>
       <button class="btn" data-close>${tr('Annuler')}</button>
       <button class="btn primary" id="ev-save">${isNew ? tr('Créer') : tr('Enregistrer')}</button>
     </div>`);
   $('[data-close]', m).onclick = B.closeModal;
+  // « Ajouter à mon agenda » (v0.9.16) : avec ce qui est affiché dans la fenêtre
+  $('#ev-agenda', m)?.addEventListener('click', () => B.addToAgenda({ uid: `evenement-${ev.id}`, title: $('#ev-title', m).value.trim() || ev.title,
+    description: $('#ev-desc', m).value.trim(), day: $('#ev-day', m).value, start: $('#ev-start', m).value, end: $('#ev-end', m).value,
+    link: `#/p/${ev.project_id}/taches/calendrier` }));
   $('#ev-save', m).onclick = async () => {
     const title = $('#ev-title', m).value.trim();
     const day = $('#ev-day', m).value;

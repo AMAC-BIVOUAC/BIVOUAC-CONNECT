@@ -189,7 +189,13 @@ function landscape(path, W, H) {
     return `<span class="land-lab ${next ? 'next' : ''} ${st.major ? 'major' : ''} ${c.cls}" style="left:${c.l.toFixed(0)}px;top:${c.t.toFixed(0)}px">${phone ? `<i>${date}</i>` : `<span translate="no">${esc(st.title)}</span>${date ? `<i>· ${date}</i>` : ''}`}</span>`;
   }).join('');
   const bubble = `<span class="land-here ${bub.down ? 'down' : ''}" style="left:${bx.toFixed(0)}px;top:${(bub.down ? hy + 22 : hy - 22).toFixed(0)}px">${tr('Vous êtes ici')}<i style="left:calc(50% + ${(hx - bx).toFixed(0)}px)"></i></span>`;
-  return `${svg}<div class="land-over" aria-hidden="true">${labels}${bubble}</div>`;
+  // Points et tentes cliquables (v0.9.16, Amaury) : zone invisible de 44 px posée sur chaque étape → sa fenêtre (openStep)
+  const hits = steps.map(({ s: st, pt: [x, y], done }) => {
+    const state = done ? tr('Franchie') : st.due_date ? tr('Prévue le {date}', { date: B.longDate(st.due_date) }) : tr('Pas encore de date');
+    return `<button type="button" class="land-hit ${done ? 'done' : ''}" data-step="${st.id}" style="left:${x.toFixed(0)}px;top:${(done ? y - tentW * 0.25 : y).toFixed(0)}px"
+      title="${esc(st.title)}" aria-label="${esc(`${st.title} · ${state}`)}"></button>`;
+  }).join('');
+  return `${svg}<div class="land-over" aria-hidden="true">${labels}${bubble}</div><div class="land-hits">${hits}</div>`;
 }
 
 // ---------------------------------------------------------------------
@@ -342,7 +348,8 @@ async function renderCampHome(el, p) {
         </div>`;
     const next = path.next;
     box.innerHTML = `
-      <div class="land photo ${stacked ? 'stacked' : ''} ${drawn ? '' : 'draw'}" style="${stacked ? '' : `height:${H}px`}" role="img" aria-label="${esc(say)}">
+      <p class="sr-only">${esc(say)}</p>
+      <div class="land photo ${stacked ? 'stacked' : ''} ${drawn ? '' : 'draw'}" style="${stacked ? '' : `height:${H}px`}">
         ${stacked ? head : ''}
         <div class="land-art" style="height:${H}px">${landscape(path, W, H)}</div>
         ${stacked ? '' : head}
@@ -431,6 +438,8 @@ async function renderCampHome(el, p) {
   el.addEventListener('click', (e) => {
     const add = e.target.closest('[data-add]');
     if (add) return itemForm(p, add.dataset.add, null, load);
+    const hit = e.target.closest('.land-hit[data-step]');
+    if (hit) { const st = items.find((x) => x.id === hit.dataset.step); if (st) openStep(p, st, load); return; }
     const tl = e.target.closest('[data-tasks]');
     if (tl) { // le lien mène déjà à Tâches : on pose seulement le bon filtre avant
       const k = tl.dataset.tasks;
@@ -455,7 +464,6 @@ async function renderChemin(el, p, { askSummit = false } = {}) {
   el.innerHTML = `<div class="chemin-wrap"><div class="subpage">${subHead(p, tr('Le chemin'))}<div id="chemin"></div></div>
     <div class="chemin-scene" aria-hidden="true">${B.sceneSvg(false)}</div></div>`;
   let items = [];
-  const manager = B.isManager(p.id);
 
   const load = async () => {
     const { data, error } = await B.sb.from('items').select('*').eq('project_id', p.id).order('created_at');
@@ -506,53 +514,56 @@ async function renderChemin(el, p, { askSummit = false } = {}) {
     paintIcons(box);
   };
 
-  /** Une étape : ce qu'on peut en faire (revenir en arrière = responsables, comme la base l'impose, migration 032) */
-  const openStep = (s) => {
-    const state = s.archived_at ? 'gone' : s.done ? 'done' : 'todo';
-    const status = state === 'done' ? tr('Franchie') : state === 'gone' ? tr('Abandonnée')
-      : s.due_date ? tr('Prévue le {date}', { date: B.longDate(s.due_date) }) : tr('Pas encore de date');
-    const back = manager ? (state === 'done'
-      ? `<button class="btn" data-act="undo">${tr('Remettre à faire')}</button>`
-      : state === 'gone' ? `<button class="btn" data-act="restore">${tr('Reprendre cette étape')}</button>`
-        : `<button class="btn link danger-ghost" data-act="drop">${tr('Abandonner cette étape')}</button>`) : '';
-    const m = B.modal(`
-      <h2 translate="no">${esc(s.title)}</h2>
-      <p class="muted">${s.major ? `<span class="major-tag">${tr('Étape majeure')}</span> ` : ''}${status}</p>
-      ${s.body ? `<p translate="no">${esc(s.body)}</p>` : ''}
-      <div class="sheet-actions">
-        ${state === 'todo' ? `<button class="btn teal" data-act="reach">${icon('flag', 15)} ${tr('Étape franchie')}</button>` : ''}
-        ${state !== 'gone' ? `<button class="btn" data-act="edit">${icon('edit', 15)} ${tr('Modifier')}</button>` : ''}
-        ${back}
-      </div>
-      ${!manager && state !== 'todo' ? `<p class="muted small">${tr('Seuls le Créateur et les Administrateurs peuvent revenir en arrière sur une étape.')}</p>` : ''}
-      ${manager && state === 'todo' ? `<p class="muted small">${tr('Une étape abandonnée reste visible dans l’historique du chemin.')}</p>` : ''}
-      <div class="actions"><span class="spacer"></span><button class="btn" data-close>${tr('Fermer')}</button></div>`);
-    $('[data-close]', m).onclick = B.closeModal;
-    $$('[data-act]', m).forEach((b) => (b.onclick = async () => {
-      const act = b.dataset.act;
-      if (act === 'edit') { B.closeModal(); return itemForm(p, 'milestone', s, load); }
-      const patch = { reach: { done: true }, undo: { done: false }, drop: { archived_at: new Date().toISOString() }, restore: { archived_at: null } }[act];
-      const { error } = await B.sb.from('items').update(patch).eq('id', s.id);
-      if (error) return B.error(error);
-      B.closeModal();
-      if (act === 'reach') B.celebrateStep?.(p, s); // fêter l'étape franchie (v0.8.83)
-      const said = { reach: tr('Étape franchie : « {title} »'), undo: tr('Étape remise à faire : « {title} »'), drop: tr('Étape abandonnée : « {title} »'), restore: tr('Étape reprise : « {title} »') }[act];
-      B.toast(esc(said.replace('{title}', s.title)), { type: 'success' });
-      load();
-    }));
-  };
 
   el.addEventListener('click', (e) => {
     const add = e.target.closest('[data-add]');
     if (add) return itemForm(p, add.dataset.add, null, load);
     const row = e.target.closest('[data-step]');
-    if (row) { const s = items.find((x) => x.id === row.dataset.step); if (s) openStep(s); }
+    if (row) { const s = items.find((x) => x.id === row.dataset.step); if (s) openStep(p, s, load); }
   });
   await load();
   // Arrivée d'un nouveau venu : pas encore de sommet → on le fixe tout de suite (sauf fenêtre ou visite déjà ouverte)
   if (askSummit && !B.summitOf(items) && $('#modal-backdrop').classList.contains('hidden') && !document.querySelector('.guide-card'))
     itemForm(p, 'objective', null, load);
   B.live('chemin-items', 'items', `project_id=eq.${p.id}`, debounce(load, 300));
+}
+
+/** Une étape : ce qu'on peut en faire (revenir en arrière = responsables, comme la base l'impose, migration 032).
+ *  Ouverte depuis la frise du chemin ET depuis les points du paysage du Camp de base (v0.9.16, Amaury). */
+function openStep(p, s, load) {
+  const manager = B.isManager(p.id);
+  const state = s.archived_at ? 'gone' : s.done ? 'done' : 'todo';
+  const status = state === 'done' ? tr('Franchie') : state === 'gone' ? tr('Abandonnée')
+    : s.due_date ? tr('Prévue le {date}', { date: B.longDate(s.due_date) }) : tr('Pas encore de date');
+  const back = manager ? (state === 'done'
+    ? `<button class="btn" data-act="undo">${tr('Remettre à faire')}</button>`
+    : state === 'gone' ? `<button class="btn" data-act="restore">${tr('Reprendre cette étape')}</button>`
+      : `<button class="btn link danger-ghost" data-act="drop">${tr('Abandonner cette étape')}</button>`) : '';
+  const m = B.modal(`
+    <h2 translate="no">${esc(s.title)}</h2>
+    <p class="muted">${s.major ? `<span class="major-tag">${tr('Étape majeure')}</span> ` : ''}${status}</p>
+    ${s.body ? `<p translate="no">${esc(s.body)}</p>` : ''}
+    <div class="sheet-actions">
+      ${state === 'todo' ? `<button class="btn teal" data-act="reach">${icon('flag', 15)} ${tr('Étape franchie')}</button>` : ''}
+      ${state !== 'gone' ? `<button class="btn" data-act="edit">${icon('edit', 15)} ${tr('Modifier')}</button>` : ''}
+      ${back}
+    </div>
+    ${!manager && state !== 'todo' ? `<p class="muted small">${tr('Seuls le Créateur et les Administrateurs peuvent revenir en arrière sur une étape.')}</p>` : ''}
+    ${manager && state === 'todo' ? `<p class="muted small">${tr('Une étape abandonnée reste visible dans l’historique du chemin.')}</p>` : ''}
+    <div class="actions"><span class="spacer"></span><button class="btn" data-close>${tr('Fermer')}</button></div>`);
+  $('[data-close]', m).onclick = B.closeModal;
+  $$('[data-act]', m).forEach((b) => (b.onclick = async () => {
+    const act = b.dataset.act;
+    if (act === 'edit') { B.closeModal(); return itemForm(p, 'milestone', s, load); }
+    const patch = { reach: { done: true }, undo: { done: false }, drop: { archived_at: new Date().toISOString() }, restore: { archived_at: null } }[act];
+    const { error } = await B.sb.from('items').update(patch).eq('id', s.id);
+    if (error) return B.error(error);
+    B.closeModal();
+    if (act === 'reach') B.celebrateStep?.(p, s); // fêter l'étape franchie (v0.8.83)
+    const said = { reach: tr('Étape franchie : « {title} »'), undo: tr('Étape remise à faire : « {title} »'), drop: tr('Étape abandonnée : « {title} »'), restore: tr('Étape reprise : « {title} »') }[act];
+    B.toast(esc(said.replace('{title}', s.title)), { type: 'success' });
+    load();
+  }));
 }
 
 // ---------- À décider : les votes ouverts, puis les décisions ----------

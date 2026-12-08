@@ -45,7 +45,7 @@
 <main>
   <a class="brand" href="../app/"><img src="../emails/logo-192.png" alt="" /><span class="word">BIVOUAC<small>— TECH —</small></span></a>
   <h1>Questions fréquentes</h1>
-  <p class="muted">Bêta privée · version 0.9.15 · mise à jour le 08/12/2026</p>
+  <p class="muted">Bêta privée · version 0.9.16 · mise à jour le 08/12/2026</p>
     <p>BIVOUAC-TECH réunit au même endroit une petite équipe et ses IA : discussion, vocal, tâches, documents, décisions et objectif commun. Cette page liste tout ce qu'on peut y faire.</p>
     <p><strong>Règle de lecture :</strong> si une fonction n'apparaît pas ici, c'est qu'elle n'existe pas encore. Les limites connues sont regroupées dans la dernière partie.</p>
   <h2>Pour commencer</h2>
@@ -233,7 +233,7 @@
   <details><summary>C'est quoi, le chemin ?</summary><div>
     <p>La feuille de route du projet, dessinée comme une montée vers une montagne. Elle se lit de bas en haut :</p>
     <ul><li><strong>le sommet</strong>, tout en haut : l'objectif final, unique, fixé à la création du projet ;</li><li><strong>les étapes</strong> pour y arriver, avec une date si on veut, dont certaines marquées comme <strong>majeures</strong> ;</li><li>un point <strong>« Vous êtes ici »</strong> qui montre où en est l'équipe.</li></ul>
-    <p>On le trouve dans l'onglet « Carnet de route ».</p>
+    <p>On le trouve dans l'onglet « Carnet de route ». Sur le dessin du Camp de base, chaque étape (point orange à venir, tente déjà franchie) s'ouvre d'un clic : sa date, son état, et « Étape franchie » ou « Modifier ».</p>
   </div></details>
   <details><summary>Que se passe-t-il quand une étape est franchie ?</summary><div>
     <p>Une courte animation fête l'étape, et un message prévient l'équipe. Le point « Vous êtes ici » avance.</p>
@@ -277,6 +277,14 @@
   <details><summary>Comment terminer, déplacer ou supprimer plusieurs tâches ?</summary><div>
     <ul><li><strong>Terminer une tâche</strong> : bouton « Terminer » sur la tâche (« Annuler » dans le message qui s'affiche, en cas d'erreur).</li><li><strong>Sélectionner</strong> : cochez la case carrée devant une ou plusieurs tâches. Cocher ne termine rien.</li><li>Une barre apparaît : « Déplacer vers… » (À faire, En cours, Terminé) ou « Supprimer ». La croix annule la sélection.</li><li>Dans la Liste, la case en haut du tableau sélectionne tout ce qui est affiché.</li></ul>
     <p>Supprimer : seulement vos tâches, sauf si vous êtes Créateur ou Administrateur du projet ; une confirmation est demandée.</p>
+  </div></details>
+  <details><summary>Puis-je me faire rappeler une tâche dans quelques jours ?</summary><div>
+    <p>Oui. Ouvrez la tâche → « Me rappeler », puis choisissez : « La veille de l'échéance » (si la tâche a une échéance), « Demain à 9 h », « Dans 2 jours », « Dans 3 jours », « Dans 1 semaine », « Dans 2 semaines », ou une date et une heure.</p>
+    <ul><li>Le rappel est <strong>pour vous seul</strong> : personne d'autre ne le voit, même pas le responsable de la tâche.</li><li>Il arrive <strong>dans la cloche</strong> au moment choisi ; un clic dessus rouvre la tâche.</li><li>Le rappel prévu s'affiche dans la fenêtre de la tâche, avec « Annuler ».</li><li>Il ne crée pas de notification sur le téléphone quand l'application est fermée.</li></ul>
+  </div></details>
+  <details><summary>Puis-je ajouter une tâche ou un événement à mon agenda (Google, Outlook, iPhone) ?</summary><div>
+    <p>Oui. Ouvrez la tâche (elle doit avoir une échéance) ou l'événement du calendrier → « Ajouter à mon agenda ». Un fichier se télécharge : ouvrez-le, votre agenda propose de l'ajouter.</p>
+    <ul><li>C'est une <strong>copie</strong> : si la date change dans Bivouac, votre agenda garde l'ancienne. Ajoutez-la à nouveau, elle remplace la précédente.</li><li>Une tâche s'ajoute sur toute la journée de son échéance ; un événement garde ses heures.</li><li>Aucune alerte n'est ajoutée ; vous pouvez en mettre une vous-même dans votre agenda.</li><li>Rien n'est relié à votre compte Google ou Microsoft.</li></ul>
   </div></details>
   <details><summary>Que deviennent les tâches terminées ?</summary><div>
     <p>Elles peuvent être archivées pour alléger le projet. Elles ne sont pas supprimées et restent consultables.</p>
@@ -426,7 +434,7 @@
     <p>Paramètres → Aide et contact, ou par e-mail à <a href="mailto:contact@bivouac-tech.com">contact@bivouac-tech.com</a>.</p>
   </div></details>
   <h2>Ce qui n'est pas (encore) possible</h2>
-    <table><thead><tr><th>Demande</th><th>Réponse aujourd'hui</th></tr></thead><tbody><tr><td>Application iPhone native</td><td>Non. Sur iPhone, on installe la version web sur l'écran d'accueil.</td></tr><tr><td>Transcription sur le web ou le téléphone</td><td>Non, application Windows seulement.</td></tr><tr><td>Modifier un Word ou un Excel sur le web ou le téléphone</td><td>Non, aperçu en lecture seule. La modification passe par l'application Windows.</td></tr><tr><td>Importer ses notes Evernote dans « Mes notes »</td><td>Non : le fichier `.enex` se lit dans Documents, en lecture seule.</td></tr><tr><td>Partager son écran au téléphone</td><td>Non.</td></tr><tr><td>Une IA qui travaille seule, sans qu'on la sollicite</td><td>Non. Des agents autonomes sont à l'étude, sans date.</td></tr><tr><td>Une IA qui en déclenche une autre</td><td>Non, c'est toujours un humain qui sollicite son IA.</td></tr><tr><td>Une IA qui vote</td><td>Non, jamais.</td></tr><tr><td>Une tâche sur plusieurs jours</td><td>Non, une tâche a une seule échéance.</td></tr><tr><td>Message vocal de plus de 5 min, réunion de plus de 2 h, vocal à plus de 6</td><td>Non.</td></tr><tr><td>Fichier de plus de 50 Mo, dossier à télécharger de plus de 500 Mo</td><td>Non.</td></tr></tbody></table>
+    <table><thead><tr><th>Demande</th><th>Réponse aujourd'hui</th></tr></thead><tbody><tr><td>Application iPhone native</td><td>Non. Sur iPhone, on installe la version web sur l'écran d'accueil.</td></tr><tr><td>Transcription sur le web ou le téléphone</td><td>Non, application Windows seulement.</td></tr><tr><td>Modifier un Word ou un Excel sur le web ou le téléphone</td><td>Non, aperçu en lecture seule. La modification passe par l'application Windows.</td></tr><tr><td>Importer ses notes Evernote dans « Mes notes »</td><td>Non : le fichier `.enex` se lit dans Documents, en lecture seule.</td></tr><tr><td>Partager son écran au téléphone</td><td>Non.</td></tr><tr><td>Une IA qui travaille seule, sans qu'on la sollicite</td><td>Non. Des agents autonomes sont à l'étude, sans date.</td></tr><tr><td>Une IA qui en déclenche une autre</td><td>Non, c'est toujours un humain qui sollicite son IA.</td></tr><tr><td>Une IA qui vote</td><td>Non, jamais.</td></tr><tr><td>Une tâche sur plusieurs jours</td><td>Non, une tâche a une seule échéance.</td></tr><tr><td>Un rappel de tâche sur le téléphone, application fermée</td><td>Non : le rappel arrive dans la cloche seulement.</td></tr><tr><td>Rappeler une tâche à quelqu'un d'autre</td><td>Non : un rappel est pour vous seul.</td></tr><tr><td>Agenda Google ou Outlook mis à jour tout seul</td><td>Non : « Ajouter à mon agenda » fait une copie.</td></tr><tr><td>Message vocal de plus de 5 min, réunion de plus de 2 h, vocal à plus de 6</td><td>Non.</td></tr><tr><td>Fichier de plus de 50 Mo, dossier à télécharger de plus de 500 Mo</td><td>Non.</td></tr></tbody></table>
 
   <div class="note">
     <p style="margin:0">Pas trouvé votre réponse ? <a href="../contact/">Écrivez-nous</a> :

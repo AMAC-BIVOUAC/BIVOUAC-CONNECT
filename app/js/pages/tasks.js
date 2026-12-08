@@ -57,6 +57,15 @@ B.openTask = (task, after) => {
       <div><label for="tk-due">${tr('Échéance')}</label><input id="tk-due" type="date" value="${task.due_date || ''}" /></div>
       <div><label for="tk-status">${tr('Statut')}</label><select id="tk-status">${STATUSES.map(([v, l]) => `<option value="${v}" ${v === (task.status || 'todo') ? 'selected' : ''}>${tr(l)}</option>`).join('')}</select></div>
     </div>
+    ${isNew ? '' : `<div class="tk-remind-row"><button type="button" class="btn small" id="tk-remind" aria-expanded="false" aria-controls="tk-remind-box">${icon('bell', 15)} ${tr('Me rappeler')}</button>
+      <button type="button" class="btn small" id="tk-agenda" title="${tr('Une copie dans votre agenda (Google, Outlook, iPhone…) : elle ne suit pas les changements faits ici')}">${icon('calendar', 15)} ${tr('Ajouter à mon agenda')}</button></div>
+    <div class="tk-remind-box" id="tk-remind-box" hidden>
+      <p class="muted small">${tr('Un rappel pour vous seul, dans la cloche, au moment choisi.')}</p>
+      <div class="tk-remind-opts" role="group" aria-label="${tr('Me rappeler')}"></div>
+      <div class="when-row"><label class="sr-only" for="tk-remind-at">${tr('Ou choisir une date et une heure')}</label>
+        <input id="tk-remind-at" type="datetime-local" /><button type="button" class="btn small" id="tk-remind-custom">${tr('Valider')}</button></div>
+    </div>
+    <div class="tk-reminders" id="tk-reminders" hidden></div>`}
     ${taskAi(task) ? `<div class="tk-ai-line"><span class="lbl">${tr('Confiée à')}</span>${aiAvatar(task.ai_provider, 22, taskAi(task).owner)}<span translate="no">${esc(aiName(task.ai_provider, taskAi(task).owner))}</span><button type="button" class="link" id="tk-ai-off">${tr('Retirer')}</button></div>` : ''}
     <div class="actions">
       ${isNew || !B.canDelete(task.project_id, task.created_by) ? '' : `<button class="btn danger-ghost" id="tk-del">${icon('trash', 15)} ${tr('Supprimer')}</button>`}
@@ -68,6 +77,57 @@ B.openTask = (task, after) => {
   $('[data-close]', m).onclick = B.closeModal;
   let dropAi = false;
   $('#tk-ai-off', m)?.addEventListener('click', (e) => { dropAi = true; e.currentTarget.closest('.tk-ai-line').remove(); });
+  // Mes rappels de cette tâche (pour moi seulement, v0.9.16) : « Rappel prévu … · Annuler »
+  const paintReminders = async () => {
+    const box = $('#tk-reminders', m);
+    if (!box) return;
+    const list = await B.taskReminders(task);
+    if (!box.isConnected) return;
+    box.hidden = !list.length;
+    box.innerHTML = list.map((r) => `<div class="tk-remind">${icon('bell', 15)}<span>${esc(tr('Rappel prévu {when}', { when: B.whenText(r.remind_at) }))}</span>
+      <button type="button" class="link" data-unremind="${r.id}">${tr('Annuler')}</button></div>`).join('');
+    paintIcons(box);
+  };
+  if (!isNew) paintReminders();
+  // « Me rappeler » : les choix s'ouvrent DANS la fenêtre (une seule fenêtre à la fois : on ne perd pas ce qui est en cours d'écriture)
+  const remindAt = async (when) => {
+    if (!(when > new Date())) return B.toast(tr('Choisissez un moment dans le futur.'), { type: 'error' });
+    if (!(await B.remindTask(task, when))) return;
+    $('#tk-remind-box', m).hidden = true;
+    $('#tk-remind', m).setAttribute('aria-expanded', 'false');
+    paintReminders();
+  };
+  $('#tk-remind', m)?.addEventListener('click', (e) => {
+    const box = $('#tk-remind-box', m);
+    const open = box.hidden;
+    box.hidden = !open;
+    e.currentTarget.setAttribute('aria-expanded', String(open));
+    if (!open) return;
+    const due = $('#tk-due', m).value || null; // l'échéance affichée, même pas encore enregistrée
+    const choices = B.dayChoices(due);
+    const opts = $('.tk-remind-opts', box);
+    opts.innerHTML = choices.map(([label, d, star], i) => `<button type="button" class="btn small ${star ? 'teal' : ''}" data-when="${i}" title="${esc(B.whenText(d))}">${esc(label)}</button>`).join('');
+    opts.onclick = (ev) => { const b = ev.target.closest('[data-when]'); if (b) remindAt(choices[Number(b.dataset.when)][1]); };
+    const local = (d) => new Date(d.getTime() - d.getTimezoneOffset() * 60000).toISOString().slice(0, 16);
+    const inp = $('#tk-remind-at', box);
+    inp.min = local(new Date(Date.now() + 120000));
+    if (!inp.value) inp.value = local(choices.find(([, , s2]) => !s2)[1]);
+  });
+  // « Ajouter à mon agenda » : avec le titre et l'échéance affichés (même pas encore enregistrés), journée entière
+  $('#tk-agenda', m)?.addEventListener('click', () => {
+    const day = $('#tk-due', m).value;
+    if (!day) return B.toast(tr('Donnez d’abord une échéance à la tâche.'), { type: 'error' });
+    B.addToAgenda({ uid: `tache-${task.id}`, title: $('#tk-title', m).value.trim() || task.title, description: $('#tk-desc', m).value.trim(), day, link: B.taskLink(task) });
+  });
+  $('#tk-remind-custom', m)?.addEventListener('click', () => { const v = $('#tk-remind-at', m).value; remindAt(v ? new Date(v) : null); });
+  $('#tk-reminders', m)?.addEventListener('click', async (e) => {
+    const b = e.target.closest('[data-unremind]');
+    if (!b) return;
+    const { error } = await B.sb.from('reminders').delete().eq('id', b.dataset.unremind);
+    if (error) return B.error(error);
+    B.toast(tr('Rappel annulé.'));
+    paintReminders();
+  });
   $('#tk-ai', m)?.addEventListener('click', () => { const p = B.project(task.project_id); B.closeModal(); if (p) B.entrust(p, { task }); });
   $('#tk-save', m).onclick = async () => {
     const title = $('#tk-title', m).value.trim();
@@ -125,13 +185,17 @@ B.pages.tasks = async (el, p, sub) => {
   // Quatre vues : Tableau · Liste · Calendrier · Par personne. Le Calendrier a sa propre adresse
   // (…/taches/calendrier) : il vit dans calendar.js et s'abonne à d'autres tables.
   const onCalendar = sub === 'calendrier';
+  // …/taches/t-<id> : ouvre cette tâche (lien d'un rappel, v0.9.16), puis l'adresse redevient …/taches
+  const openId = sub?.startsWith('t-') ? sub.slice(2) : null;
+  if (openId) history.replaceState(null, '', `#/p/${p.id}/taches`);
   // Téléphone : la Liste par défaut (les colonnes du Tableau s'empilent et deviennent très longues)
   const phone = B.isPhone();
   const viewKey = tasksViewKey(p.id);
   // Onglet Tâches ouvert sur la dernière vue de CE projet, Calendrier compris (il a sa propre adresse)
-  if (!onCalendar && tasksViewOf(p.id) === 'calendar') return location.replace(`#/p/${p.id}/taches/calendrier`);
+  if (!onCalendar && !openId && tasksViewOf(p.id) === 'calendar') return location.replace(`#/p/${p.id}/taches/calendrier`);
   if (onCalendar) store.set(viewKey, 'calendar');
   let view = onCalendar ? 'calendar' : tasksViewOf(p.id);
+  if (openId && view === 'calendar') view = phone ? 'list' : 'kanban'; // la tâche s'ouvre sur une vue de la liste
   if (!['list', 'people', 'calendar'].includes(view)) view = 'kanban';
   let tasks = [];
   // Tâches sélectionnées (cases carrées) : Déplacer vers… / Supprimer, en une fois. Gardées en changeant de vue.
@@ -594,6 +658,10 @@ B.pages.tasks = async (el, p, sub) => {
   }
 
   await load();
+  if (openId) {
+    const t = tasks.find((x) => x.id === openId);
+    if (t) B.openTask(t, load); else B.toast(tr('Cette tâche n’existe plus.'));
+  }
   B.onLeave(B.on('tasks-changed', (pid) => pid === p.id && load()));
   B.live('tasks', 'tasks', `project_id=eq.${p.id}`, debounce(load, 300));
 };

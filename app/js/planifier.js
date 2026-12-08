@@ -2,7 +2,9 @@
 // planifier.js — rappels et messages programmés (v0.8.82, migration 049)
 //   B.pickWhen({ title, person })  : fenêtre « Quand ? » (dans 1 h, ce soir, demain 9 h, lundi 9 h, à son réveil, une date)
 //   B.wakeUpTime(person)           : prochain 8 h chez la personne (son fuseau), pour « Envoyer à son réveil »
-//   B.addReminder({ text, link, projectId }) : « Me le rappeler » ; la base le livre dans la cloche à l'heure dite
+//   B.addReminder({ text, link, projectId, when }) : « Me le rappeler » ; la base le livre dans la cloche à l'heure dite
+//   B.dayChoices(due) : « La veille de l'échéance, Demain, Dans 3 jours, Dans 1 semaine… » (à 9 h)
+//   B.remindTask(task, when) / B.taskReminders(task) : rappel d'une tâche, pour moi seulement (v0.9.16 ; cloche, pas de notification app fermée)
 //   B.bindScheduler(form, ta, { channelId | recipientId, person, onSent }) : bouton horloge à côté d'Envoyer
 //     + liste « Messages programmés » au-dessus de la zone d'écriture (Annuler).
 // Les envois se font côté serveur (pg_cron, chaque minute), au nom de l'auteur, même app fermée.
@@ -24,6 +26,20 @@ B.whenText = (d) => new Date(d).toLocaleString(B.locale(), { weekday: 'long', da
 const at = (days, h, m = 0) => { const d = new Date(); d.setDate(d.getDate() + days); d.setHours(h, m, 0, 0); return d; };
 
 /** Fenêtre « Quand ? » ; résout une Date (dans le futur) ou null */
+/** Choix en jours, toujours à 9 h (rappel d'une tâche, v0.9.16, Amaury : « dans tant de jours, rappelle-moi ») ;
+ *  due = échéance (AAAA-MM-JJ) → « La veille de l'échéance » en premier si elle est encore à venir. [[texte, Date, mis en avant]] */
+B.dayChoices = (due = null, now = new Date()) => {
+  const eve = due ? (() => { const d = new Date(`${due}T09:00:00`); d.setDate(d.getDate() - 1); return d; })() : null;
+  return [
+    ...(eve && eve > new Date(now.getTime() + 3600000) ? [[tr('La veille de l’échéance'), eve, true]] : []),
+    [tr('Demain à 9 h'), at(1, 9)],
+    [tr('Dans 2 jours'), at(2, 9)],
+    [tr('Dans 3 jours'), at(3, 9)],
+    [tr('Dans 1 semaine'), at(7, 9)],
+    [tr('Dans 2 semaines'), at(14, 9)]
+  ];
+};
+
 B.pickWhen = ({ title, person = null } = {}) => new Promise((resolve) => {
   const now = new Date();
   const choices = [
@@ -55,14 +71,28 @@ B.pickWhen = ({ title, person = null } = {}) => new Promise((resolve) => {
 });
 
 /** « Me le rappeler » : choisit le moment, puis la base le livre dans la cloche */
-B.addReminder = async ({ text, link = null, projectId = null }) => {
-  const when = await B.pickWhen({ title: tr('Me le rappeler…') });
+B.addReminder = async ({ text, link = null, projectId = null, when = null }) => {
+  when = when || await B.pickWhen({ title: tr('Me le rappeler…') });
   if (!when) return false;
   const { error } = await B.sb.from('reminders').insert({ text: String(text).slice(0, 500), link, project_id: projectId, remind_at: when.toISOString() });
   if (error) { B.error(error); return false; }
   B.toast(tr('Rappel prévu {when}.', { when: B.whenText(when) }), { type: 'success' });
   return true;
 };
+
+/** Adresse qui rouvre une tâche (onglet Tâches + sa fenêtre) : lien du rappel */
+B.taskLink = (task) => `#/p/${task.project_id}/taches/t-${task.id}`;
+/** Mes rappels pas encore arrivés pour cette tâche (personne d'autre ne les voit : règle reminders_select) */
+B.taskReminders = async (task) => {
+  const { data } = await B.sb.from('reminders').select('*').eq('link', B.taskLink(task)).is('sent_at', null).order('remind_at');
+  return (data || []).filter((r) => r.link === B.taskLink(task) && !r.sent_at);
+};
+/** « Me rappeler » d'une tâche à un moment donné : pour moi seulement, dans la cloche (pas de notification app fermée, choix d'Amaury) */
+B.remindTask = (task, when) => B.addReminder({
+  when,
+  text: tr('Rappel : « {title} » ({project})', { title: B.taskTitleText(task.title), project: B.project(task.project_id)?.name || '' }),
+  link: B.taskLink(task), projectId: task.project_id
+});
 
 /**
  * Bouton « Programmer l'envoi » à côté d'Envoyer + la liste des messages programmés de cette conversation.
@@ -126,4 +156,62 @@ B.bindScheduler = (form, ta, { channelId = null, recipientId = null, person = nu
   const timer = setInterval(load, 60000); // un message parti disparaît de la liste
   B.onLeave(() => clearInterval(timer));
   return { reload: load };
+};
+
+// ---------------------------------------------------------------------
+// « Ajouter à mon agenda » (v0.9.16, Amaury) : un fichier .ics que l'agenda de la personne ouvre (Google, Outlook,
+// iPhone, Android). Une COPIE : rien n'est relié, rien ne part chez Google ou Microsoft. Pas d'alerte dans le fichier
+// (choix d'Amaury : pas de notification hors de l'app). Heures du calendrier = heure de l'appareil (« flottantes »).
+// ---------------------------------------------------------------------
+const APP_PAGE = 'https://www.bivouac-tech.com/app/';
+/** Texte d'un champ .ics : \ ; , et retours à la ligne protégés */
+const icsText = (v) => String(v || '').replace(/\\/g, '\\\\').replace(/;/g, '\\;').replace(/,/g, '\\,').replace(/\r?\n/g, '\\n');
+/** Lignes de plus de 75 octets repliées (norme iCalendar), sans couper un caractère */
+const icsFold = (line) => {
+  const out = [];
+  let cur = '', bytes = 0;
+  for (const ch of line) {
+    const n = new TextEncoder().encode(ch).length;
+    if (bytes + n > 73) { out.push(cur); cur = ' '; bytes = 1; }
+    cur += ch; bytes += n;
+  }
+  out.push(cur);
+  return out.join('\r\n');
+};
+/**
+ * Le contenu du fichier. day = 'AAAA-MM-JJ' ; start / end = 'HH:MM' (vides = toute la journée).
+ * uid = identifiant stable (même tâche = même événement : l'agenda remplace l'ancienne copie si on l'ajoute à nouveau).
+ */
+B.icsFile = ({ uid, title, description = '', day, start = '', end = '', link = '' }) => {
+  const d = String(day).replace(/-/g, '');
+  const t = (h) => String(h).slice(0, 5).replace(':', '') + '00';
+  let when;
+  if (start) {
+    const e = end && end > start ? end : `${String((Number(start.slice(0, 2)) + 1) % 24).padStart(2, '0')}${start.slice(2, 5)}`;
+    const dayEnd = e > start ? d : (() => { const x = new Date(`${day}T12:00:00`); x.setDate(x.getDate() + 1); return x.toISOString().slice(0, 10).replace(/-/g, ''); })();
+    when = [`DTSTART:${d}T${t(start)}`, `DTEND:${dayEnd}T${t(e)}`];
+  } else {
+    const x = new Date(`${day}T12:00:00`); x.setDate(x.getDate() + 1);
+    when = [`DTSTART;VALUE=DATE:${d}`, `DTEND;VALUE=DATE:${x.toISOString().slice(0, 10).replace(/-/g, '')}`];
+  }
+  const stamp = new Date().toISOString().replace(/[-:]/g, '').replace(/\.\d+/, '');
+  const url = link ? APP_PAGE + link : '';
+  const desc = [description, url].filter(Boolean).join('\n\n');
+  return ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//BIVOUAC-TECH//Bivouac//FR', 'CALSCALE:GREGORIAN', 'METHOD:PUBLISH',
+    'BEGIN:VEVENT', `UID:${uid}@bivouac-tech.com`, `DTSTAMP:${stamp}`, ...when, `SUMMARY:${icsText(title)}`,
+    ...(desc ? [`DESCRIPTION:${icsText(desc)}`] : []), ...(url ? [`URL:${url}`] : []), 'END:VEVENT', 'END:VCALENDAR']
+    .map(icsFold).join('\r\n') + '\r\n';
+};
+/** Télécharge le fichier : l'appareil propose de l'ouvrir dans son agenda */
+B.addToAgenda = (ev) => {
+  if (!ev.day) return B.toast(tr('Donnez d’abord une date.'), { type: 'error' });
+  const blob = new Blob([B.icsFile(ev)], { type: 'text/calendar;charset=utf-8' });
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = `${(String(ev.title).replace(/[\\/:*?"<>|\n\r]+/g, ' ').trim() || 'bivouac').slice(0, 60)}.ics`;
+  document.body.append(a);
+  a.click();
+  a.remove();
+  setTimeout(() => URL.revokeObjectURL(a.href), 60000);
+  B.toast(tr('Fichier prêt : ouvrez-le pour l’ajouter à votre agenda.'), { type: 'success' });
 };

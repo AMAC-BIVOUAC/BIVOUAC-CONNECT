@@ -1,6 +1,6 @@
 # Questions fréquentes
 
-Bêta privée · version 0.9.15 · mise à jour le 08/12/2026
+Bêta privée · version 0.9.16 · mise à jour le 08/12/2026
 
 BIVOUAC-TECH réunit au même endroit une petite équipe et ses IA : discussion, vocal, tâches, documents, décisions et objectif commun. Cette page liste tout ce qu'on peut y faire.
 
@@ -294,7 +294,7 @@ La feuille de route du projet, dessinée comme une montée vers une montagne. El
 - **les étapes** pour y arriver, avec une date si on veut, dont certaines marquées comme **majeures** ;
 - un point **« Vous êtes ici »** qui montre où en est l'équipe.
 
-On le trouve dans l'onglet « Carnet de route ».
+On le trouve dans l'onglet « Carnet de route ». Sur le dessin du Camp de base, chaque étape (point orange à venir, tente déjà franchie) s'ouvre d'un clic : sa date, son état, et « Étape franchie » ou « Modifier ».
 
 ### Que se passe-t-il quand une étape est franchie ?
 
@@ -367,6 +367,24 @@ Oui. « Trier par » classe par tâche, échéance ou date de création ; un 2e 
 - Dans la Liste, la case en haut du tableau sélectionne tout ce qui est affiché.
 
 Supprimer : seulement vos tâches, sauf si vous êtes Créateur ou Administrateur du projet ; une confirmation est demandée.
+
+### Puis-je me faire rappeler une tâche dans quelques jours ?
+
+Oui. Ouvrez la tâche → « Me rappeler », puis choisissez : « La veille de l'échéance » (si la tâche a une échéance), « Demain à 9 h », « Dans 2 jours », « Dans 3 jours », « Dans 1 semaine », « Dans 2 semaines », ou une date et une heure.
+
+- Le rappel est **pour vous seul** : personne d'autre ne le voit, même pas le responsable de la tâche.
+- Il arrive **dans la cloche** au moment choisi ; un clic dessus rouvre la tâche.
+- Le rappel prévu s'affiche dans la fenêtre de la tâche, avec « Annuler ».
+- Il ne crée pas de notification sur le téléphone quand l'application est fermée.
+
+### Puis-je ajouter une tâche ou un événement à mon agenda (Google, Outlook, iPhone) ?
+
+Oui. Ouvrez la tâche (elle doit avoir une échéance) ou l'événement du calendrier → « Ajouter à mon agenda ». Un fichier se télécharge : ouvrez-le, votre agenda propose de l'ajouter.
+
+- C'est une **copie** : si la date change dans Bivouac, votre agenda garde l'ancienne. Ajoutez-la à nouveau, elle remplace la précédente.
+- Une tâche s'ajoute sur toute la journée de son échéance ; un événement garde ses heures.
+- Aucune alerte n'est ajoutée ; vous pouvez en mettre une vous-même dans votre agenda.
+- Rien n'est relié à votre compte Google ou Microsoft.
 
 ### Que deviennent les tâches terminées ?
 
@@ -614,5 +632,8 @@ Paramètres → Aide et contact, ou par e-mail à [contact@bivouac-tech.com](mai
 | Une IA qui en déclenche une autre | Non, c'est toujours un humain qui sollicite son IA. |
 | Une IA qui vote | Non, jamais. |
 | Une tâche sur plusieurs jours | Non, une tâche a une seule échéance. |
+| Un rappel de tâche sur le téléphone, application fermée | Non : le rappel arrive dans la cloche seulement. |
+| Rappeler une tâche à quelqu'un d'autre | Non : un rappel est pour vous seul. |
+| Agenda Google ou Outlook mis à jour tout seul | Non : « Ajouter à mon agenda » fait une copie. |
 | Message vocal de plus de 5 min, réunion de plus de 2 h, vocal à plus de 6 | Non. |
 | Fichier de plus de 50 Mo, dossier à télécharger de plus de 500 Mo | Non. |

@@ -1999,6 +1999,12 @@ input[type="checkbox"], input[type="radio"] { accent-color: var(--teal); }
 .land-head { position: relative; padding: var(--s-5) var(--s-6) 0; max-width: 62%; display: flex; flex-direction: column; gap: var(--s-2); align-items: flex-start; }
 .land-title { font-size: var(--fs-title); font-weight: var(--fw-title); color: var(--title-page); line-height: 1.2; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
 .land-over { position: absolute; inset: 0; pointer-events: none; }
+/* Étapes cliquables sur le paysage (v0.9.16) : zone invisible de 44 px centrée sur le point ou la tente ; anneau au survol / clavier */
+.land-hits { position: absolute; inset: 0; pointer-events: none; }
+.land-hit { position: absolute; width: 44px; height: 44px; transform: translate(-50%, -50%); padding: 0; border: 0; border-radius: var(--r-round);
+  background: transparent; cursor: pointer; pointer-events: auto; }
+.land-hit:hover, .land-hit:focus-visible { box-shadow: 0 0 0 3px var(--amb-chip), 0 0 0 5px var(--focus); outline: none; }
+.land-hit.done:hover, .land-hit.done:focus-visible { box-shadow: 0 0 0 2px var(--focus); }
 .land-lab { position: absolute; transform: translateX(-50%); white-space: nowrap; max-width: 280px; display: flex; gap: 4px; font-size: var(--fs-small); font-weight: var(--fw-strong); color: var(--land-ink);
   text-shadow: 0 0 3px var(--land-halo), 0 0 3px var(--land-halo), 0 0 6px var(--land-halo); }
 .land-lab i { font-style: normal; flex: none; }
@@ -3490,6 +3496,14 @@ body.guest-project #project-nav, .project.guest-view .atelier-link, .project.gue
 .t-who .task-ai-name:first-child { margin-left: 0; }
 .tk-ai-line { display: flex; align-items: center; gap: var(--s-2); margin-top: var(--s-3); }
 .tk-ai-line .lbl { color: var(--muted); font-size: var(--fs-small); }
+/* « Me rappeler » dans la fenêtre d'une tâche (v0.9.16) : choix en jours, puis mes rappels prévus (Annuler) */
+.tk-remind-row { margin-top: var(--s-3); display: flex; flex-wrap: wrap; gap: var(--s-2); }
+.tk-remind-box { margin-top: var(--s-3); padding: var(--s-3); border: 1px solid var(--line); border-radius: var(--r-lg); background: var(--tint); }
+.tk-remind-box p { margin: 0 0 var(--s-2); }
+.tk-remind-opts { display: flex; flex-wrap: wrap; gap: var(--s-2); margin-bottom: var(--s-2); }
+.tk-reminders:not([hidden]) { margin-top: var(--s-3); display: flex; flex-direction: column; gap: var(--s-1); }
+.tk-remind { display: flex; align-items: center; gap: var(--s-2); color: var(--title-info); font-size: var(--fs-small); }
+.tk-remind .link { margin-left: auto; }
 .bulk-bar { position: sticky; top: 0; z-index: 3; display: flex; align-items: center; flex-wrap: wrap; gap: var(--s-2);
   margin: 0 0 var(--s-3); padding: var(--s-2) var(--s-3); background: var(--navy); color: var(--on-navy); border-radius: var(--r-lg); box-shadow: var(--shadow-pop); }
 .bulk-bar[hidden] { display: none; }
