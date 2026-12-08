@@ -1,8 +1,8 @@
 // =====================================================================
 // phone.js — navigation sur téléphone en 3 niveaux (refonte téléphone, 16/11/2026)
 //   1. L'appli : barre du bas Aujourd'hui · Projets · Messages · Moi (#bottom-nav).
-//   2. Dans un projet : la barre du bas devient celle du projet, Camp · Discussion · Tâches · Documents ·
-//      Équipe (#project-nav) ; l'en-tête du projet tient sur une ligne (← nom ⋯), sans barre du haut.
+//   2. Dans un projet : la barre du bas devient celle du projet, Camp · Discussion · Tâches · Carnet de route ·
+//      Documents (#project-nav ; Équipe est dans le menu ⋯ depuis la v0.9.17, Apo) ; l'en-tête du projet tient sur une ligne (← nom ⋯), sans barre du haut.
 //   3. Plein écran, sans barre : une conversation (salon ou Atelier) et « Pendant votre absence ».
 // Plus de menu ☰ ni de barre de recherche fixe (une loupe). « En vocal » : une pastille au-dessus de la barre.
 // Tout est piloté par des classes sur <body> : in-project, phone-full, search-open (styles.css, fin du fichier).
@@ -19,9 +19,9 @@ const PROJECT_TABS = [
   ['projet', 'compass', 'Camp'],
   ['discussion', 'chat', 'Discussion'],
   ['taches', 'checksq', 'Tâches'],
-  ['documents', 'file', 'Documents'],
-  ['equipe', 'users', 'Équipe']
-];
+  ['tout', 'list', 'Carnet', 'Carnet de route'], // nom court : « Carnet de route » passait sur 2 lignes
+  ['documents', 'file', 'Documents']
+]; // Équipe : menu ⋯ du projet (B.projectMoreMenu), v0.9.17 (Apo)
 
 /** Où suis-je ? { pid, tab, sub } si un projet est ouvert */
 B.whereInProject = () => {
@@ -30,6 +30,7 @@ B.whereInProject = () => {
   let tab = m[2] || 'projet';
   if (tab === 'atelier') tab = 'discussion';
   if (tab === 'calendrier') tab = 'taches';
+  if (tab === 'projet' && m[3] === 'tout') tab = 'tout'; // ancienne adresse du Carnet de route
   return { pid: m[1], tab, raw: m[2] || 'projet', sub: m[3] || null };
 };
 
@@ -57,9 +58,9 @@ B.renderPhoneNav = () => {
   const nav = $('#project-nav');
   if (!nav) return;
   if (!project) { nav.innerHTML = ''; return; }
-  nav.innerHTML = PROJECT_TABS.map(([id, ic, label]) => {
+  nav.innerHTML = PROJECT_TABS.map(([id, ic, label, full]) => {
     const on = at.tab === id;
-    return `<a href="#/p/${project.id}/${id}" data-pnav="${id}" class="${on ? 'active' : ''}" ${on ? 'aria-current="page"' : ''}>
+    return `<a href="#/p/${project.id}/${id}" data-pnav="${id}" class="${on ? 'active' : ''}" ${on ? 'aria-current="page"' : ''}${full ? ` title="${tr(full)}"` : ''}>
       <span class="bnav-ico">${icon(ic, 22)}</span><span>${tr(label)}</span>
       ${id === 'discussion' ? `<span class="badge-count hidden" data-unread="tab:${project.id}"></span>` : ''}</a>`;
   }).join('');
@@ -105,7 +106,7 @@ B.projectMoreMenu = (anchor, pid) => {
   const m = B.popMenu(Math.max(8, r.right - 250), r.bottom + 6, `
     <a class="pop-item" href="#/p/${pid}/projet/absence">${icon('spark', 16)}<span>${tr('Pendant votre absence')}</span></a>
     ${B.canInvite(pid) ? `<button class="pop-item" data-m="invite">${icon('userplus', 16)}<span>${tr('Inviter')}</span></button>` : ''}
-    <a class="pop-item" href="#/p/${pid}/projet/tout">${icon('list', 16)}<span>${tr('Carnet de route')}</span></a>`);
+    <a class="pop-item" href="#/p/${pid}/equipe">${icon('users', 16)}<span>${tr('Équipe')}</span></a>`);
   $('[data-m="invite"]', m)?.addEventListener('click', () => { B.closePopMenu(); B.openInvite(pid); });
   $$('a.pop-item', m).forEach((a) => a.addEventListener('click', () => B.closePopMenu()));
   $('.pop-item', m)?.focus();

@@ -2416,6 +2416,7 @@ input[type="checkbox"], input[type="radio"] { accent-color: var(--teal); }
   .camp-grid { padding: var(--s-4) var(--s-5) 0; gap: var(--s-4); }
   .subpage, .absence { padding: var(--s-3) var(--s-5) var(--s-6); }
   .tab-projet { padding: 0; }
+  .tab-tout { padding: var(--s-2) var(--s-2) var(--s-6); } /* Carnet de route dans la barre du bas (v0.9.17) : moins de marges */
   .subpage.wide { padding: var(--s-3) var(--s-4) var(--s-6); }
   .camp .big-title { font-size: var(--fs-strong); }
   .camp .main-card { padding: var(--s-4); }
@@ -2429,9 +2430,10 @@ input[type="checkbox"], input[type="radio"] { accent-color: var(--teal); }
   .channel-head h2 { flex: 1; min-width: 0; font-size: var(--fs-strong); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; display: flex; align-items: center; gap: var(--s-2); }
   .channel-head > p, .atelier-head > p { display: none; }
   .conv-back, .voice-toggle { display: inline-flex; flex: none; }
-  .where-link { flex-wrap: wrap; align-items: flex-end; }
-  .where-link .where-text { flex-basis: 100%; }
-  .where-link .where-go { margin-left: auto; min-height: var(--touch); }
+  /* « Voir le chemin » sur la même ligne que la prochaine étape, en bas à droite (v0.9.17, Apo : trop de vide) ;
+     toute la ligne est le lien, la zone à toucher reste grande */
+  .where-link { align-items: flex-end; padding-bottom: var(--s-2); }
+  .camp .landcard { padding-bottom: 0; }
   .conv-sub { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
   .conv-name { overflow: hidden; }
   .conv-name, .conv-name > small { line-height: 1.25; }

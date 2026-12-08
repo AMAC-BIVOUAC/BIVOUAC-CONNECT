@@ -105,13 +105,13 @@ const TOUR = [
     x: 'Les salons, c’est pour discuter entre humains. Dans l’Atelier IA, tapez @claude ou @chatgpt pour appeler l’IA d’un coéquipier à la rescousse 🤖 Un salon peut aussi être ouvert aux IA.' },
   { part: 'Dans un projet', go: 'p:taches', at: { pc: '.tabs a[href$="/taches"]', tel: '[data-pnav="taches"]' }, pose: 'explique', t: 'Tâches',
     x: 'Qui fait quoi, et pour quand. Tableau, liste, calendrier ou par personne : choisissez votre vue préférée, et faites glisser les tâches.' },
-  { part: 'Dans un projet', go: { pc: 'p:tout', tel: 'p:projet' }, at: { pc: '.tabs a[href$="/tout"]', tel: '#proj-more' }, pose: 'reflechit', t: 'Carnet de route',
-    x: 'La mémoire du projet 🧠 Le chemin complet, les idées, les décisions… et les votes, quand il faut trancher.',
-    xTel: 'La mémoire du projet, dans ce menu ⋯ 🧠 Le chemin complet, les idées, les décisions… et les votes, quand il faut trancher.' },
+  { part: 'Dans un projet', go: 'p:tout', at: { pc: '.tabs a[href$="/tout"]', tel: '[data-pnav="tout"]' }, pose: 'reflechit', t: 'Carnet de route',
+    x: 'La mémoire du projet 🧠 Le chemin complet, les idées, les décisions… et les votes, quand il faut trancher.' },
   { part: 'Dans un projet', go: 'p:documents', at: { pc: '.tabs a[href$="/documents"]', tel: '[data-pnav="documents"]' }, pose: 'montre', t: 'Documents',
     x: 'Tous les fichiers du projet, rangés en dossiers. Ajoutez-en un d’un geste : les anciennes versions sont gardées, et vos IA peuvent aussi y déposer leurs documents.' },
-  { part: 'Dans un projet', go: 'p:equipe', at: { pc: '.tabs a[href$="/equipe"]', tel: '[data-pnav="equipe"]' }, pose: 'bras-ouverts', t: 'Équipe',
-    x: 'Votre équipe ! Invitez quelqu’un par un simple lien, réglez les notifications du projet, et mettez votre IA au travail avec « Préparer pour mon IA ».' },
+  { part: 'Dans un projet', go: 'p:equipe', at: { pc: '.tabs a[href$="/equipe"]', tel: '#proj-more' }, pose: 'bras-ouverts', t: 'Équipe',
+    x: 'Votre équipe ! Invitez quelqu’un par un simple lien, réglez les notifications du projet, et mettez votre IA au travail avec « Préparer pour mon IA ».',
+    xTel: 'Votre équipe est dans ce menu ⋯ ! Invitez quelqu’un par un simple lien, réglez les notifications du projet, et mettez votre IA au travail avec « Préparer pour mon IA ».' },
 
   { id: 'end', part: 'Bonne ascension', go: 'p:projet', at: null, pose: 'salue', t: 'Vous êtes prêt pour l’ascension ! 🎉',
     x: 'Commencez par votre prochain pas, ou dites bonjour dans la Discussion. Pour refaire le tour avec moi : Paramètres → Accompagnement.' }

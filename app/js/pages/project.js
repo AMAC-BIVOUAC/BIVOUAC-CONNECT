@@ -1,7 +1,8 @@
 // =====================================================================
 // Projet — en-tête + 5 onglets (refonte, livraison 3) :
-//   Camp de base · Discussion · Tâches · Tout le projet · Documents · Équipe
-// (« Tout le projet » est un onglet depuis le 22/11, demande d'Amaury ; sur téléphone il reste dans le menu ⋯)
+//   Camp de base · Discussion · Tâches · Carnet de route · Documents · Équipe
+// (« Carnet de route », ex « Tout le projet », est un onglet depuis le 22/11 ; sur téléphone, depuis la v0.9.17 (Apo), il
+//  est dans la barre du bas à la place d'Équipe, qui passe dans le menu ⋯)
 // L'Atelier IA est une rubrique de Discussion (« Avec les IA »), le Calendrier une vue de Tâches.
 // Les anciennes adresses …/atelier et …/calendrier restent valables (liens des notifications, du connecteur).
 // =====================================================================
@@ -34,8 +35,8 @@ B.projectCounts = async (pid) => {
 B.pages.project = async (view, [pid, tab = 'projet', sub]) => {
   // Onglet à souligner : l'Atelier est dans Discussion, le Calendrier dans Tâches
   if (tab === 'calendrier') { tab = 'taches'; sub = 'calendrier'; }
-  // …/projet/tout (ancienne adresse, menu ⋯ du téléphone) = l'onglet « Carnet de route » sur ordinateur
-  if (tab === 'projet' && sub === 'tout' && !B.isPhone()) { tab = 'tout'; sub = null; }
+  // …/projet/tout (ancienne adresse, liens des notifications, de la recherche…) = l'onglet « Carnet de route »
+  if (tab === 'projet' && sub === 'tout') { tab = 'tout'; sub = null; }
   const shownTab = tab === 'atelier' ? 'discussion' : tab;
   const p = B.project(pid);
   if (!p) {
@@ -99,7 +100,6 @@ B.pages.project = async (view, [pid, tab = 'projet', sub]) => {
   if (tab === 'projet') return B.pages.camp(el, p, sub);
   if (tab === 'taches') return B.pages.tasks(el, p, sub);
   if (tab === 'tout') {
-    if (B.isPhone()) return B.pages.camp(el, p, 'tout'); // téléphone : sous-page avec « ← Carnet de route »
     await B.pages.hub(el, p);
     paintIcons(el);
     if (B.pendingNewVote) { B.pendingNewVote = false; $('[data-new-vote]', el)?.click(); }

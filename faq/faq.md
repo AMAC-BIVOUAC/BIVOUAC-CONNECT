@@ -1,6 +1,6 @@
 # Questions fréquentes
 
-Bêta privée · version 0.9.16 · mise à jour le 08/12/2026
+Bêta privée · version 0.9.17 · mise à jour le 08/12/2026
 
 BIVOUAC-TECH réunit au même endroit une petite équipe et ses IA : discussion, vocal, tâches, documents, décisions et objectif commun. Cette page liste tout ce qu'on peut y faire.
 
@@ -302,7 +302,7 @@ Une courte animation fête l'étape, et un message prévient l'équipe. Le point
 
 ### C'est quoi, le Carnet de route ?
 
-L'onglet qui garde la mémoire du projet : le chemin, les idées, les décisions et l'activité récente, au même endroit. Les tâches, elles, sont dans l'onglet « Tâches ». Sur téléphone, le Carnet de route est dans le menu ⋯ du projet.
+L'onglet qui garde la mémoire du projet : le chemin, les idées, les décisions et l'activité récente, au même endroit. Les tâches, elles, sont dans l'onglet « Tâches ». Sur téléphone, le Carnet de route est dans la barre du bas, sous le nom « Carnet », entre Tâches et Documents ; l'onglet Équipe est alors dans le menu ⋯ du projet.
 
 Il s'appelait « Tout le projet » jusqu'à la version 0.9.14.
 
