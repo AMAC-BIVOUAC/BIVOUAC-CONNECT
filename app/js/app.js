@@ -209,7 +209,7 @@ async function takeInvite() {
   keepInvite(code);
   if (!B.me) return showInviteBanner();
   const id = await useInvite();
-  if (id) { B.renderSidebar(); location.hash = `#/p/${id}`; }
+  if (id) { B.renderSidebar(); location.hash = B.arrivalHash(id); }
 }
 window.bivouac.onInvite?.(takeInvite);
 
@@ -266,13 +266,15 @@ async function onSession(session) {
       location.hash = '#/home';
       await B.route();
       setTimeout(() => B.runOnboarding({ pid: joined, then: () => {
-        if (joined) location.hash = `#/p/${joined}`;
+        // Visite finie ou passée (même sur l'étape « Discussion ») : le nouveau venu arrive sur le sommet de son projet
+        const pid = joined || B.whereInProject?.()?.pid;
+        if (pid) location.hash = B.arrivalHash(pid);
         else if (B.discoverArrived) B.welcomeDiscover(B.discoverArrived); // invité à découvrir : son premier projet
       } }), 400);
       B.refreshRequests().catch(console.error);
       return;
     }
-    if (joined) location.hash = `#/p/${joined}`;
+    if (joined) location.hash = B.arrivalHash(joined);
     await B.route();
     if (B.discoverArrived) B.welcomeDiscover(B.discoverArrived); // compte existant arrivé par un lien « découvrir »
 

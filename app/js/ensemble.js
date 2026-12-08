@@ -29,7 +29,7 @@ B.teamAis = (pid, { except = null } = {}) => B.projectMembers(pid).flatMap((m) =
  *   - mon IA par abonnement : son application s'ouvre avec la demande déjà écrite (dans le clic : le navigateur bloque sinon) ;
  *   - l'IA d'un coéquipier : une demande (robot) qu'il accepte ou refuse — sa clé, son abonnement.
  */
-B.askAnAi = async ({ project, title, intro = '', prompt, except = null }) => {
+B.askAnAi = async ({ project, title, intro = '', prompt, except = null, onPick = null }) => {
   const list = B.teamAis(project.id, { except });
   const atelier = await atelierOf(project.id);
   if (!list.length) {
@@ -47,6 +47,7 @@ B.askAnAi = async ({ project, title, intro = '', prompt, except = null }) => {
   $$('.ai-pick', m).forEach((b) => (b.onclick = () => {
     const a = list[Number(b.dataset.i)];
     B.closeModal();
+    onPick?.(a); // ex. la tâche retient l'IA qui s'en occupe (B.entrust)
     if (a.mine && !(a.api && B.hasProvider(a.provider))) {
       // Dans le clic : ouvrir l'application de mon IA avec la demande écrite (copiée aussi, au cas où)
       const full = tr('Avec le connecteur BIVOUAC-TECH, dans le projet « {project} » : {ask}', { project: project.name, ask: prompt });
@@ -88,7 +89,10 @@ B.entrust = (project, { task = null, message = null } = {}) => {
       { title: task.title, id: task.id, desc: task.description ? ' ' + tr('Description : « {d} »', { d: task.description.replace(/\s+/g, ' ').slice(0, 700) }) : '' })
     : tr('Voici un message de {who} dans le salon #{channel} : « {text} ». Aide l’équipe : propose une réponse ou une suite concrète dans l’Atelier IA.',
       { who: B.person(message.author_id).display_name, channel: message.channelName || '', text: String(message.content || '').replace(/\s+/g, ' ').slice(0, 900) });
-  return B.askAnAi({ project, title: tr('Confier à une IA'), intro: tr('Choisissez l’IA qui s’en occupe. Sa réponse arrive dans l’Atelier IA.'), prompt });
+  // Une tâche confiée retient son IA (tasks.ai_provider + ai_owner, migration 058) : elle n'est plus « non attribuée »
+  const onPick = task ? (a) => B.sb.from('tasks').update({ ai_provider: a.provider, ai_owner: a.owner.id }).eq('id', task.id)
+    .then(({ error }) => { if (error) B.error(error); else { B.loadProjects(); B.emit('tasks-changed', task.project_id); } }) : null;
+  return B.askAnAi({ project, title: tr('Confier à une IA'), intro: tr('Choisissez l’IA qui s’en occupe. Sa réponse arrive dans l’Atelier IA.'), prompt, onPick });
 };
 
 // ---------------------------------------------------------------------

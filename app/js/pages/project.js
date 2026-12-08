@@ -10,7 +10,7 @@ const TABS = [
   ['projet', 'compass', 'Camp de base'],
   ['discussion', 'chat', 'Discussion'],
   ['taches', 'checksq', 'Tâches'],
-  ['tout', 'list', 'Tout le projet'],
+  ['tout', 'list', 'Carnet de route'],
   ['documents', 'file', 'Documents'],
   ['equipe', 'users', 'Équipe']
 ];
@@ -34,7 +34,7 @@ B.projectCounts = async (pid) => {
 B.pages.project = async (view, [pid, tab = 'projet', sub]) => {
   // Onglet à souligner : l'Atelier est dans Discussion, le Calendrier dans Tâches
   if (tab === 'calendrier') { tab = 'taches'; sub = 'calendrier'; }
-  // …/projet/tout (ancienne adresse, menu ⋯ du téléphone) = l'onglet « Tout le projet » sur ordinateur
+  // …/projet/tout (ancienne adresse, menu ⋯ du téléphone) = l'onglet « Carnet de route » sur ordinateur
   if (tab === 'projet' && sub === 'tout' && !B.isPhone()) { tab = 'tout'; sub = null; }
   const shownTab = tab === 'atelier' ? 'discussion' : tab;
   const p = B.project(pid);
@@ -99,7 +99,7 @@ B.pages.project = async (view, [pid, tab = 'projet', sub]) => {
   if (tab === 'projet') return B.pages.camp(el, p, sub);
   if (tab === 'taches') return B.pages.tasks(el, p, sub);
   if (tab === 'tout') {
-    if (B.isPhone()) return B.pages.camp(el, p, 'tout'); // téléphone : sous-page avec « ← Tout le projet »
+    if (B.isPhone()) return B.pages.camp(el, p, 'tout'); // téléphone : sous-page avec « ← Carnet de route »
     await B.pages.hub(el, p);
     paintIcons(el);
     if (B.pendingNewVote) { B.pendingNewVote = false; $('[data-new-vote]', el)?.click(); }

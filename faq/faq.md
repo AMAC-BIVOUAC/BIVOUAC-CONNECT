@@ -1,6 +1,6 @@
 # Questions fréquentes
 
-Bêta privée · version 0.9.9 · mise à jour le 02/12/2026
+Bêta privée · version 0.9.15 · mise à jour le 08/12/2026
 
 BIVOUAC-TECH réunit au même endroit une petite équipe et ses IA : discussion, vocal, tâches, documents, décisions et objectif commun. Cette page liste tout ce qu'on peut y faire.
 
@@ -40,7 +40,7 @@ Sur [www.bivouac-tech.com/app](https://www.bivouac-tech.com/app/) : e-mail, mot 
 
 ### Comment rejoindre le projet de quelqu'un ?
 
-Demandez-lui une invitation : vous recevez un e-mail (ou un lien) personnel, valable 15 jours et utilisable une fois. Cliquez sur « Rejoindre le projet » : BIVOUAC-TECH s'ouvre dans votre navigateur, rien à installer. Créez votre compte (ou connectez-vous), et vous arrivez directement dans le projet.
+Demandez-lui une invitation : vous recevez un e-mail (ou un lien) personnel, valable 15 jours et utilisable une fois. Cliquez sur « Rejoindre le projet » : BIVOUAC-TECH s'ouvre dans votre navigateur, rien à installer. Créez votre compte (ou connectez-vous), et vous arrivez directement dans le projet, sur son sommet (l'objectif final de l'équipe) : s'il n'est pas encore fixé, BIVOUAC-TECH vous propose de le fixer.
 
 ## Compte, projets et équipe
 
@@ -140,6 +140,8 @@ Oui. Sur un message d'IA de l'Atelier : clic droit ou appui long → « Demander
 ### Puis-je confier une tâche ou un message à une IA ?
 
 Oui. Sur une tâche ou un message : « Confier à une IA ». La demande part déjà rédigée, avec son contexte, vers l'IA que vous choisissez (la vôtre ou celle d'un coéquipier).
+
+Une tâche confiée garde le nom de son IA (« Claude d'Apo ») : elle n'est plus comptée « non attribuée », et la vue « Par personne » la range dans « Confiées à une IA ». Pour la reprendre : ouvrez la tâche, puis « Retirer » à côté de « Confiée à ».
 
 ## Salons et messages
 
@@ -292,21 +294,23 @@ La feuille de route du projet, dessinée comme une montée vers une montagne. El
 - **les étapes** pour y arriver, avec une date si on veut, dont certaines marquées comme **majeures** ;
 - un point **« Vous êtes ici »** qui montre où en est l'équipe.
 
-On le trouve dans l'onglet « Tout le projet ».
+On le trouve dans l'onglet « Carnet de route ».
 
 ### Que se passe-t-il quand une étape est franchie ?
 
 Une courte animation fête l'étape, et un message prévient l'équipe. Le point « Vous êtes ici » avance.
 
-### Où voir tout le projet d'un coup ?
+### C'est quoi, le Carnet de route ?
 
-Dans l'onglet « Tout le projet » : le chemin, les idées et les décisions, au même endroit.
+L'onglet qui garde la mémoire du projet : le chemin, les idées, les décisions et l'activité récente, au même endroit. Les tâches, elles, sont dans l'onglet « Tâches ». Sur téléphone, le Carnet de route est dans le menu ⋯ du projet.
+
+Il s'appelait « Tout le projet » jusqu'à la version 0.9.14.
 
 ## Décisions, votes et idées
 
 ### Comment soumettre une décision au vote ?
 
-Dans « Tout le projet », ajoutez une décision et choisissez « Soumettre au vote ». Vous choisissez :
+Dans le « Carnet de route », ajoutez une décision et choisissez « Soumettre au vote ». Vous choisissez :
 
 - les réponses possibles : Oui / Non / Autre, ou vos propres choix (par exemple trois noms de domaine) ;
 - un vote à choix unique ou à choix multiple ;
@@ -328,7 +332,7 @@ Non, jamais. Une IA peut proposer une décision avec ses choix de vote, mais seu
 
 ### Comment noter une idée ?
 
-Dans « Tout le projet » → Idées, ou depuis Mes notes avec « Transformer ». Une idée peut ensuite devenir une tâche ou une décision.
+Dans le « Carnet de route » → Idées, ou depuis Mes notes avec « Transformer ». Une idée peut ensuite devenir une tâche ou une décision.
 
 ### Que faire des idées déjà traitées ?
 
@@ -355,13 +359,22 @@ Dans l'onglet Tâches du projet. Une tâche a un titre, une description, un resp
 
 Oui. « Trier par » classe par tâche, échéance ou date de création ; un 2e clic inverse le sens. « Mes tâches » ne montre que les vôtres, et « Masquer terminées » allège la liste.
 
+### Comment terminer, déplacer ou supprimer plusieurs tâches ?
+
+- **Terminer une tâche** : bouton « Terminer » sur la tâche (« Annuler » dans le message qui s'affiche, en cas d'erreur).
+- **Sélectionner** : cochez la case carrée devant une ou plusieurs tâches. Cocher ne termine rien.
+- Une barre apparaît : « Déplacer vers… » (À faire, En cours, Terminé) ou « Supprimer ». La croix annule la sélection.
+- Dans la Liste, la case en haut du tableau sélectionne tout ce qui est affiché.
+
+Supprimer : seulement vos tâches, sauf si vous êtes Créateur ou Administrateur du projet ; une confirmation est demandée.
+
 ### Que deviennent les tâches terminées ?
 
 Elles peuvent être archivées pour alléger le projet. Elles ne sont pas supprimées et restent consultables.
 
 ### Puis-je savoir ce que l'équipe a à faire ?
 
-Oui, dans le Camp de base : tâches de l'équipe à faire et tâches non attribuées, avec leur nombre. Une tâche non attribuée est une tâche que personne n'a encore prise.
+Oui, dans le Camp de base : tâches de l'équipe à faire et tâches non attribuées, avec leur nombre. Une tâche non attribuée est une tâche que personne n'a encore prise : ni un membre, ni une IA.
 
 ## Calendrier et notes
 
@@ -466,7 +479,7 @@ BIVOUAC-TECH ne paie pas d'IA à votre place et n'en revend pas : chacun branche
 
 ### Comment brancher mon IA ?
 
-Paramètres → Mes IA → « Brancher mon IA » (ou bouton « + » → Ajouter une IA). Un assistant en images guide le branchement de Claude ou de ChatGPT et détecte tout seul quand c'est fait.
+Paramètres → Mes IA → « Brancher mon IA » (ou bouton « + » → Ajouter une IA). Un assistant guide le branchement de Claude ou de ChatGPT, geste par geste (liste numérotée, nom et adresse à copier), et détecte tout seul quand c'est fait. Dans Claude, le connecteur s'ajoute dans « Plug-ins » → Ajouter → Ajouter un connecteur personnalisé : l'adresse d'abord, puis le nom, puis « Connecter ».
 
 ### Mon IA ne voit pas les nouveaux outils de BIVOUAC-TECH
 

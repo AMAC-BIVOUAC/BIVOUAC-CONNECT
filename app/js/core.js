@@ -127,6 +127,12 @@ B.createProject = async (name, description, color) => {
   return data;
 };
 
+/**
+ * Où arrive quelqu'un qui vient de rejoindre un projet (07/12, Amaury) : le chemin, avec le sommet en haut
+ * (`…/projet/sommet` ouvre « Fixer le sommet » s'il n'est pas encore fixé). Jamais la Discussion.
+ */
+B.arrivalHash = (pid) => `#/p/${pid}/projet/sommet`;
+
 /** Rejoindre avec un code d'invitation ou un lien d'invitation collé */
 B.joinProject = async (codeOrLink) => {
   const { data, error } = await B.sb.rpc('join_project', { code: inviteCodeFrom(codeOrLink) });

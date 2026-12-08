@@ -5,7 +5,8 @@
 // (ni B, ni store, ni tr). On lit donc le stockage local à la main (mêmes clés « bivouac:… » que util.js).
 //  - jour ou nuit : même calcul que B.ambianceMoment (ambiance-scene.js), et même réglage forcé 'ambiance:moment' ;
 //  - Paramètres → Animations coupées ou « réduire les animations » du système : logo affiché d'un coup ;
-//  - window.bivouacBootDone() (appelé par showScreen, app.js) : on laisse le dessin finir, puis fondu et retrait.
+//  - window.bivouacBootDone() (appelé par showScreen, app.js) : fondu court et retrait TOUT DE SUITE, même si le dessin
+//    n'est pas fini (v0.9.10, Amaury : le logo ne fait jamais attendre ; on ne le voit en entier que si le démarrage est lent).
 // =====================================================================
 (function () {
   var boot = document.getElementById('boot');
@@ -30,18 +31,12 @@
   if (calm) boot.classList.add('still');
   if (get('lang') === 'en') boot.setAttribute('aria-label', 'Loading BIVOUAC-TECH');
 
-  var DRAW_MS = 1750; // durée du dessin (styles.css, bloc « Chargement ») : l'app attend au plus ce temps-là
-  var start = Date.now();
   var done = false;
-  var leave = function () {
-    boot.classList.add('out');
-    setTimeout(function () { if (boot.parentNode) boot.parentNode.removeChild(boot); }, 500);
-  };
   window.bivouacBootDone = function () {
     if (done) return;
     done = true;
-    boot.classList.add('ready'); // l'app est prête dessous : les clics passent déjà, le dessin finit par-dessus
-    setTimeout(leave, calm ? 0 : Math.max(0, DRAW_MS - (Date.now() - start)));
+    boot.classList.add('ready', 'out'); // l'app est prête dessous : les clics passent, le logo s'efface (--dur-quick)
+    setTimeout(function () { if (boot.parentNode) boot.parentNode.removeChild(boot); }, calm ? 0 : 300);
   };
   // Filet de sécurité : jamais coincé derrière le logo si le démarrage échoue sans afficher d'écran
   setTimeout(window.bivouacBootDone, 20000);

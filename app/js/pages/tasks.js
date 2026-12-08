@@ -28,6 +28,21 @@ const BOARD_SORTS = [
   ['created', 'Date de création', 'La plus ancienne d\'abord', 'La plus récente d\'abord']
 ];
 
+/** IA qui s'occupe d'une tâche (« Confier à une IA », migration 058) : { provider, owner } ou null */
+const taskAi = (t) => (t.ai_provider && t.ai_owner && PROVIDERS[t.ai_provider] ? { provider: t.ai_provider, owner: B.person(t.ai_owner) } : null);
+/** Tâche « non attribuée » = ni responsable humain, ni IA (Camp de base, filtre « Sans responsable ») */
+B.taskUnassigned = (t) => !t.assignee_id && !taskAi(t);
+/** Qui s'occupe de la tâche, en petit : la personne, puis l'IA si la tâche lui est confiée */
+const whoIcons = (t, size, { skipMe = false } = {}) => {
+  const p = t.assignee_id && !(skipMe && t.assignee_id === B.me.id) ? B.person(t.assignee_id) : null;
+  const ai = taskAi(t);
+  return (p ? avatar(p, size) : '') + (ai ? `<span class="task-ai" title="${esc(tr('Confiée à {ai}', { ai: aiName(ai.provider, ai.owner) }))}">${aiAvatar(ai.provider, size, ai.owner)}</span>` : '');
+};
+/** Case de sélection (carrée : on choisit des tâches pour les déplacer ou les supprimer ; terminer = bouton à part) */
+const selBox = (t, on) => `<label class="sel"><input type="checkbox" data-sel ${on ? 'checked' : ''} aria-label="${esc(tr('Sélectionner « {title} »', { title: B.taskTitleText(t.title) }))}" />${icon('check', 12)}</label>`;
+/** Bouton « Terminer » explicite (pas sur une tâche déjà terminée) */
+const finishBtn = (t) => t.status === 'done' ? '' : `<button type="button" class="t-finish" data-finish title="${tr('Terminer la tâche')}" aria-label="${esc(tr('Terminer « {title} »', { title: B.taskTitleText(t.title) }))}">${icon('check', 14)}<span class="t-finish-lbl">${tr('Terminer')}</span></button>`;
+
 /** Fenêtre de création / modification d'une tâche */
 B.openTask = (task, after) => {
   const isNew = !task.id;
@@ -42,6 +57,7 @@ B.openTask = (task, after) => {
       <div><label for="tk-due">${tr('Échéance')}</label><input id="tk-due" type="date" value="${task.due_date || ''}" /></div>
       <div><label for="tk-status">${tr('Statut')}</label><select id="tk-status">${STATUSES.map(([v, l]) => `<option value="${v}" ${v === (task.status || 'todo') ? 'selected' : ''}>${tr(l)}</option>`).join('')}</select></div>
     </div>
+    ${taskAi(task) ? `<div class="tk-ai-line"><span class="lbl">${tr('Confiée à')}</span>${aiAvatar(task.ai_provider, 22, taskAi(task).owner)}<span translate="no">${esc(aiName(task.ai_provider, taskAi(task).owner))}</span><button type="button" class="link" id="tk-ai-off">${tr('Retirer')}</button></div>` : ''}
     <div class="actions">
       ${isNew || !B.canDelete(task.project_id, task.created_by) ? '' : `<button class="btn danger-ghost" id="tk-del">${icon('trash', 15)} ${tr('Supprimer')}</button>`}
       ${isNew ? '' : `<button class="btn" id="tk-ai" title="${tr('Une IA de l’équipe propose un plan ou un premier livrable dans l’Atelier IA')}">${icon('spark', 15)} ${tr('Confier à une IA')}</button>`}
@@ -50,6 +66,8 @@ B.openTask = (task, after) => {
     </div>`, { wide: true });
   B.growTextarea($('#tk-desc', m));
   $('[data-close]', m).onclick = B.closeModal;
+  let dropAi = false;
+  $('#tk-ai-off', m)?.addEventListener('click', (e) => { dropAi = true; e.currentTarget.closest('.tk-ai-line').remove(); });
   $('#tk-ai', m)?.addEventListener('click', () => { const p = B.project(task.project_id); B.closeModal(); if (p) B.entrust(p, { task }); });
   $('#tk-save', m).onclick = async () => {
     const title = $('#tk-title', m).value.trim();
@@ -61,7 +79,8 @@ B.openTask = (task, after) => {
       description: $('#tk-desc', m).value.trim() || null,
       assignee_id: assignee,
       due_date: $('#tk-due', m).value || null,
-      status: $('#tk-status', m).value
+      status: $('#tk-status', m).value,
+      ...(dropAi ? { ai_provider: null, ai_owner: null } : {})
     };
     const q = isNew ? B.sb.from('tasks').insert(row) : B.sb.from('tasks').update(row).eq('id', task.id);
     const { error } = await q;
@@ -115,6 +134,8 @@ B.pages.tasks = async (el, p, sub) => {
   let view = onCalendar ? 'calendar' : tasksViewOf(p.id);
   if (!['list', 'people', 'calendar'].includes(view)) view = 'kanban';
   let tasks = [];
+  // Tâches sélectionnées (cases carrées) : Déplacer vers… / Supprimer, en une fois. Gardées en changeant de vue.
+  const selected = new Set();
   // Filtre par personne (réglage de ce poste, par projet) : '' = tout le monde, 'none' = sans responsable
   let who = store.get(`tasks-who:${p.id}`, '');
   if (who && who !== 'none' && !B.projectMembers(p.id).some((m) => m.id === who)) who = '';
@@ -149,6 +170,7 @@ B.pages.tasks = async (el, p, sub) => {
         </div>
       </div>
       <div class="who-filter" role="group" aria-label="${tr('Filtrer par personne')}"></div>
+      <div class="bulk-bar" role="toolbar" aria-label="${tr('Tâches sélectionnées')}" hidden></div>
       <div class="tasks-body"></div>
       <button class="fab" id="fab-task">${icon('plus', 20)} ${tr('Tâche')}</button>
     </div>`;
@@ -258,32 +280,35 @@ B.pages.tasks = async (el, p, sub) => {
       : who === B.me.id ? tr('Moi') : `<span translate="no">${esc(mine?.display_name || '')}</span>`;
     $('.who-filter', el).innerHTML = chip('', tr('Tout le monde'), open.length)
       + members.map((m) => chip(m.id, m.id === B.me.id ? tr('Moi') : `<span translate="no">${esc(m.display_name)}</span>`, count((x) => x.assignee_id === m.id), avatar(m, 20))).join('')
-      + chip('none', tr('Sans responsable'), count((x) => !x.assignee_id));
+      + chip('none', tr('Sans responsable'), count(B.taskUnassigned));
   }
   const isLate = (t) => t.due_date && t.status !== 'done' && t.due_date < new Date().toISOString().slice(0, 10);
-  const shown = () => tasks.filter((x) => (!hideDone || x.status !== 'done') && (!who || (who === 'none' ? !x.assignee_id : x.assignee_id === who)));
+  const shown = () => tasks.filter((x) => (!hideDone || x.status !== 'done') && (!who || (who === 'none' ? B.taskUnassigned(x) : x.assignee_id === who)));
 
   async function load() {
     const { data, error } = await B.sb.from('tasks').select('*').eq('project_id', p.id).order('position');
     if (error) return B.error(error);
     tasks = data;
+    for (const id of [...selected]) if (!tasks.some((t) => t.id === id)) selected.delete(id);
     render();
   }
 
   function card(t) {
-    const who = t.assignee_id ? B.person(t.assignee_id) : null;
     const late = t.due_date && t.status !== 'done' && t.due_date < new Date().toISOString().slice(0, 10);
-    return `<div class="task-card ${t.status}" draggable="true" data-id="${t.id}">
-      <label class="tick"><input type="checkbox" aria-label="${tr('Marquer comme terminée')}" ${t.status === 'done' ? 'checked' : ''} />${icon('check', 12)}</label>
+    const on = selected.has(t.id);
+    return `<div class="task-card ${t.status}${on ? ' selected' : ''}" draggable="true" data-id="${t.id}">
+      ${selBox(t, on)}
       <span class="task-title">${B.taskCodeHtml(t.title)}<span translate="no">${esc(B.taskTitleText(t.title))}</span></span>
       <span class="task-meta">
+        ${finishBtn(t)}
         ${t.due_date ? `<span class="due ${late ? 'late' : ''}">${icon('calendar', 12)} ${fmtDate(t.due_date)}</span>` : ''}
-        ${who ? avatar(who, 22) : ''}
+        ${whoIcons(t, 22)}
       </span>
     </div>`;
   }
 
   function render() {
+    paintBulk();
     $$('.seg button', el).forEach((b) => { b.classList.toggle('on', b.dataset.v === view); b.setAttribute('aria-pressed', String(b.dataset.v === view)); });
     $('.who-filter', el).hidden = view === 'people'; // la vue Par personne montre déjà tout le monde
     $('#sort-btn', el).hidden = !['kanban', 'people'].includes(view); // la Liste se trie par ses en-têtes
@@ -310,16 +335,18 @@ B.pages.tasks = async (el, p, sub) => {
           title="${tr('Trier par « {col} »', { col: label })}">${label}<span class="th-arrow" aria-hidden="true">${icon(on && sort.dir === 'asc' ? 'up' : 'down', 12)}</span></button></th>`;
       };
       body.innerHTML = tasks.length ? `<table class="task-table">
-        <thead><tr><th></th>${head('title', tr('Tâche'))}${head('status', tr('Statut'))}${head('who', tr('Responsable'))}${head('due', tr('Échéance'))}${head('created', tr('Création'))}</tr></thead>
+        <thead><tr><th class="sel-col"><label class="sel"><input type="checkbox" data-sel-all aria-label="${tr('Tout sélectionner')}" ${tasks.every((t) => selected.has(t.id)) ? 'checked' : ''} />${icon('check', 12)}</label></th>${head('title', tr('Tâche'))}${head('status', tr('Statut'))}${head('who', tr('Responsable'))}${head('due', tr('Échéance'))}${head('created', tr('Création'))}<th><span class="sr-only">${tr('Terminer')}</span></th></tr></thead>
         <tbody>${sorted(tasks).map((t) => {
           const who = t.assignee_id ? B.person(t.assignee_id) : null;
-          return `<tr data-id="${t.id}" class="${t.status}">
-            <td><label class="tick"><input type="checkbox" aria-label="${tr('Marquer comme terminée')}" ${t.status === 'done' ? 'checked' : ''} />${icon('check', 12)}</label></td>
+          const ai = taskAi(t);
+          return `<tr data-id="${t.id}" class="${t.status}${selected.has(t.id) ? ' selected' : ''}">
+            <td class="sel-col">${selBox(t, selected.has(t.id))}</td>
             <td class="task-title">${B.taskCodeHtml(t.title)}<span translate="no">${esc(B.taskTitleText(t.title))}</span></td>
             <td><span class="status s-${t.status}">${tr(STATUSES.find((x) => x[0] === t.status)[1])}</span></td>
-            <td>${who ? `${avatar(who, 22)} ${esc(who.display_name)}` : '<span class="muted">—</span>'}</td>
+            <td class="t-who">${who ? `${avatar(who, 22)} <span translate="no">${esc(who.display_name)}</span>` : ''}${ai ? `<span class="task-ai-name">${aiAvatar(ai.provider, 22, ai.owner)} <span translate="no">${esc(aiName(ai.provider, ai.owner))}</span></span>` : ''}${who || ai ? '' : '<span class="muted">—</span>'}</td>
             <td>${t.due_date ? `<span class="due ${isLate(t) ? 'late' : ''}">${fmtDate(t.due_date)}</span>` : '<span class="muted">—</span>'}</td>
-            <td class="t-created">${t.created_at ? `<span title="${esc(new Date(t.created_at).toLocaleString(B.locale()))}">${fmtDate(localDay(t.created_at))}</span>` : '<span class="muted">—</span>'}</td></tr>`;
+            <td class="t-created">${t.created_at ? `<span title="${esc(new Date(t.created_at).toLocaleString(B.locale()))}">${fmtDate(localDay(t.created_at))}</span>` : '<span class="muted">—</span>'}</td>
+            <td class="t-end">${finishBtn(t)}</td></tr>`;
         }).join('')}</tbody></table>`
         : `<div class="empty">${icon('checksq', 30)}<p>${who || hideDone ? tr('Aucune tâche pour ce filtre.') : tr('Aucune tâche. Créez-en une, ou transformez une idée de « Camp de base ».')}</p></div>`;
     }
@@ -341,14 +368,15 @@ B.pages.tasks = async (el, p, sub) => {
   }
 
   /** Téléphone : une liste groupée. « À vous » d'abord, puis À faire ; En cours et Terminé repliés.
-   *  Une ligne par tâche : rond à cocher, titre (code « P0-05 » mis en petite étiquette), date si besoin, responsable. */
+   *  Une ligne par tâche : case de sélection, titre (code « P0-05 » mis en petite étiquette), date si besoin, responsable,
+   *  bouton « Terminer ». */
   function phoneList(list) {
     const row = (t) => {
-      const whoP = t.assignee_id && t.assignee_id !== B.me.id ? B.person(t.assignee_id) : null;
-      return `<div class="t-row ${t.status}" data-id="${t.id}">
-        <label class="tick"><input type="checkbox" aria-label="${tr('Marquer comme terminée')}" ${t.status === 'done' ? 'checked' : ''} />${icon('check', 12)}</label>
+      const on = selected.has(t.id);
+      return `<div class="t-row ${t.status}${on ? ' selected' : ''}" data-id="${t.id}">
+        ${selBox(t, on)}
         <button class="t-title task-title">${B.taskCodeHtml(t.title)}<span translate="no">${esc(B.taskTitleText(t.title))}</span></button>
-        ${t.due_date && t.status !== 'done' ? B.dueHtml(t.due_date) : ''}${whoP ? avatar(whoP, 24) : ''}</div>`;
+        <span class="t-extra">${t.due_date && t.status !== 'done' ? B.dueHtml(t.due_date) : ''}${whoIcons(t, 24, { skipMe: true })}${finishBtn(t)}</span></div>`;
     };
     const mine = list.filter((t) => t.assignee_id === B.me.id && t.status !== 'done');
     const todo = list.filter((t) => t.status === 'todo' && t.assignee_id !== B.me.id);
@@ -366,8 +394,10 @@ B.pages.tasks = async (el, p, sub) => {
     const pool = hideDone ? tasks.filter((t) => t.status !== 'done') : tasks;
     const groups = [
       ...members.map((m) => ({ person: m, list: pool.filter((t) => t.assignee_id === m.id) })),
+      // Confiées à une IA sans responsable humain : leur carte à elles (elles ne sont plus « Sans responsable »)
+      { ai: true, person: null, list: pool.filter((t) => !t.assignee_id && taskAi(t)) },
       // Tâches de personne ou d'un ancien membre : regroupées à la fin
-      { person: null, list: pool.filter((t) => !t.assignee_id || !members.some((m) => m.id === t.assignee_id)) }
+      { person: null, list: pool.filter((t) => B.taskUnassigned(t) || (t.assignee_id && !members.some((m) => m.id === t.assignee_id))) }
     ].filter((g) => g.person || g.list.length);
     const count = (list, s) => list.filter((x) => x.status === s).length;
     const done = (n) => tr(n > 1 ? '{n} terminées' : '{n} terminée', { n });
@@ -376,9 +406,10 @@ B.pages.tasks = async (el, p, sub) => {
     const lateAll = tasks.filter(isLate).length;
     const order = (a, b) => (isLate(b) - isLate(a)) || ((b.status === 'doing') - (a.status === 'doing'))
       || (a.due_date || '9999').localeCompare(b.due_date || '9999');
-    const name = (person) => person
+    const name = (person, ai) => person
       ? `<span translate="no">${esc(person.display_name)}</span>${person.id === B.me.id ? ` <span class="muted">${tr('(vous)')}</span>` : ''}`
-      : tr('Sans responsable');
+      : ai ? tr('Confiées à une IA') : tr('Sans responsable');
+    const noneIco = (ai, size, cls = '') => `<span class="avatar none ${cls}">${icon(ai ? 'spark' : 'users', size)}</span>`;
 
     const overview = `<section class="team-overview">
       <div class="to-head">
@@ -392,11 +423,11 @@ B.pages.tasks = async (el, p, sub) => {
         <span class="to-pct">${tr('{n} % terminé', { n: pct })}</span>
       </div>
       <div class="to-progress" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${pct}"><span style="width:${pct}%"></span></div>
-      <div class="to-rows">${groups.map(({ person, list }) => {
+      <div class="to-rows">${groups.map(({ person, list, ai }) => {
         const w = (s) => (count(list, s) / maxLoad) * 100;
         const late = list.filter(isLate).length;
-        return `<button class="to-row" data-who="${person ? person.id : 'none'}" title="${tr('Voir ses tâches')}">
-          <span class="to-name">${person ? avatar(person, 22) : `<span class="avatar none sm">${icon('users', 12)}</span>`}<span>${name(person)}</span></span>
+        return `<button class="to-row" data-who="${person ? person.id : ai ? 'ai' : 'none'}" title="${tr('Voir ses tâches')}">
+          <span class="to-name">${person ? avatar(person, 22) : noneIco(ai, 12, 'sm')}<span>${name(person, ai)}</span></span>
           <span class="to-bar"><span class="b-todo" style="width:${w('todo')}%"></span><span class="b-doing" style="width:${w('doing')}%"></span>${hideDone ? '' : `<span class="b-done" style="width:${w('done')}%"></span>`}</span>
           <span class="to-num">${count(list, 'todo') + count(list, 'doing')}${late ? ` <span class="c-late">· ${tr('{n} en retard', { n: late })}</span>` : ''}</span>
         </button>`;
@@ -404,26 +435,28 @@ B.pages.tasks = async (el, p, sub) => {
       <p class="muted small to-legend"><i class="b-todo"></i>${tr('À faire')} <i class="b-doing"></i>${tr('En cours')}${hideDone ? '' : ` <i class="b-done"></i>${tr('Terminé')}`}</p>
     </section>`;
 
-    body.innerHTML = overview + `<div class="people-board">${groups.map(({ person, list }) => {
+    body.innerHTML = overview + `<div class="people-board">${groups.map(({ person, list, ai }) => {
       const open = boardSort ? sortedBy(list.filter((t) => t.status !== 'done'), boardSort) : list.filter((t) => t.status !== 'done').sort(order);
       const late = list.filter(isLate).length;
       return `<section class="person-tasks">
         <header>
-          ${person ? avatar(person, 32) : `<span class="avatar none">${icon('users', 16)}</span>`}
-          <div class="who"><strong>${name(person)}</strong>
+          ${person ? avatar(person, 32) : noneIco(ai, 16)}
+          <div class="who"><strong>${name(person, ai)}</strong>
             <span class="counts">
               <span>${tr('{n} à faire', { n: count(list, 'todo') })}</span>
               <span class="c-doing">${tr('{n} en cours', { n: count(list, 'doing') })}</span>
               ${late ? `<span class="c-late">${tr('{n} en retard', { n: late })}</span>` : ''}
               ${hideDone ? '' : `<span class="c-done">${done(count(list, 'done'))}</span>`}
             </span></div>
-          <button class="icon-btn add-for" data-for="${person?.id || ''}" title="${tr('Nouvelle tâche')}">${icon('plus', 14)}</button>
+          ${ai ? '' : `<button class="icon-btn add-for" data-for="${person?.id || ''}" title="${tr('Nouvelle tâche')}">${icon('plus', 14)}</button>`}
         </header>
-        ${open.length ? `<ul>${open.map((t) => `<li data-id="${t.id}" class="${t.status}">
-            <label class="tick"><input type="checkbox" aria-label="${tr('Marquer comme terminée')}" />${icon('check', 12)}</label>
+        ${open.length ? `<ul>${open.map((t) => `<li data-id="${t.id}" class="${t.status}${selected.has(t.id) ? ' selected' : ''}">
+            ${selBox(t, selected.has(t.id))}
             <span class="task-title">${B.taskCodeHtml(t.title)}<span translate="no">${esc(B.taskTitleText(t.title))}</span></span>
+            ${person ? (taskAi(t) ? whoIcons({ ai_provider: t.ai_provider, ai_owner: t.ai_owner }, 20) : '') : ai ? whoIcons(t, 20) : ''}
             ${t.status === 'doing' ? `<span class="status s-doing">${tr('En cours')}</span>` : ''}
             ${t.due_date ? `<span class="due ${isLate(t) ? 'late' : ''}">${icon('calendar', 12)} ${fmtDate(t.due_date)}</span>` : ''}
+            ${finishBtn(t)}
           </li>`).join('')}</ul>`
           : `<p class="muted small">${tr('Rien en cours.')}</p>`}
       </section>`;
@@ -443,17 +476,78 @@ B.pages.tasks = async (el, p, sub) => {
     if (add) return B.openTask(draft(add.dataset.status), load);
     // Vision globale : clic sur une personne = ses tâches en Kanban
     const row = e.target.closest('.to-row');
+    if (row && row.dataset.who === 'ai') return; // pas de filtre « IA » : la carte est juste dessous
     if (row) { who = row.dataset.who; store.set(`tasks-who:${p.id}`, who); view = 'kanban'; store.set(viewKey, view); return render(); }
     const addFor = e.target.closest('.add-for');
     if (addFor) return B.openTask({ project_id: p.id, status: 'todo', ...(addFor.dataset.for ? { assignee_id: addFor.dataset.for } : {}) }, load);
+    if (e.target.matches('[data-sel-all]')) {
+      shown().forEach((t) => (e.target.checked ? selected.add(t.id) : selected.delete(t.id)));
+      return render();
+    }
     const holder = e.target.closest('[data-id]');
     if (!holder) return;
     const t = tasks.find((x) => x.id === holder.dataset.id);
-    if (e.target.matches('input[type=checkbox]')) {
-      await setStatus(t, e.target.checked ? 'done' : 'todo');
+    if (!t) return;
+    if (e.target.matches('[data-sel]')) {
+      if (e.target.checked) selected.add(t.id); else selected.delete(t.id);
+      holder.classList.toggle('selected', e.target.checked);
+      const all = $('[data-sel-all]', body);
+      if (all) all.checked = shown().every((x) => selected.has(x.id));
+      return paintBulk();
+    }
+    if (e.target.closest('.sel')) return; // clic sur le cadre de la case : le navigateur coche la case juste après
+    if (e.target.closest('[data-finish]')) return B.completeTask(t, load);
+    B.openTask(t, load);
+  });
+
+  /** Barre des tâches sélectionnées : « N sélectionnées · Déplacer vers… · Supprimer · Annuler » */
+  function paintBulk() {
+    const bar = $('.bulk-bar', el);
+    const n = selected.size;
+    bar.hidden = !n || view === 'calendar';
+    if (bar.hidden) return (bar.innerHTML = '');
+    bar.innerHTML = `<strong>${tr(n > 1 ? '{n} tâches sélectionnées' : '{n} tâche sélectionnée', { n })}</strong>
+      <span class="spacer"></span>
+      <button type="button" class="btn small" data-bulk-move aria-haspopup="menu">${icon('kanban', 14)} ${tr('Déplacer vers…')}</button>
+      <button type="button" class="btn small danger-ghost" data-bulk-del>${icon('trash', 14)} ${tr('Supprimer')}</button>
+      <button type="button" class="btn small" data-bulk-clear title="${tr('Annuler la sélection')}">${icon('x', 14)}<span class="lbl-long">${tr('Annuler la sélection')}</span></button>`;
+  }
+  $('.bulk-bar', el).addEventListener('click', async (e) => {
+    const picked = () => tasks.filter((t) => selected.has(t.id));
+    if (e.target.closest('[data-bulk-clear]')) { selected.clear(); return render(); }
+    const move = e.target.closest('[data-bulk-move]');
+    if (move) {
+      const r = move.getBoundingClientRect();
+      const m = B.popMenu(r.left, r.bottom + 6, `<div class="pop-title">${tr('Déplacer vers…')}</div>
+        <div role="menu">${STATUSES.map(([v, l]) => `<button class="pop-item" role="menuitem" data-to="${v}"><span>${tr(l)}</span></button>`).join('')}</div>`);
+      $$('[data-to]', m).forEach((b) => (b.onclick = async () => {
+        B.closePopMenu();
+        const status = b.dataset.to;
+        const list = picked().filter((t) => t.status !== status);
+        const res = await Promise.all(list.map((t) => B.sb.from('tasks').update({ status }).eq('id', t.id)));
+        const err = res.find((x) => x.error);
+        if (err) return B.error(err.error);
+        selected.clear();
+        B.toast(tr(list.length > 1 ? '{n} tâches déplacées vers « {to} »' : '{n} tâche déplacée vers « {to} »', { n: list.length, to: tr(STATUSES.find((x) => x[0] === status)[1]) }), { type: 'success' });
+        B.loadProjects();
+        load();
+      }));
+      m.querySelector('.pop-item')?.focus();
       return;
     }
-    if (!e.target.closest('.tick')) B.openTask(t, load);
+    if (e.target.closest('[data-bulk-del]')) {
+      const list = picked();
+      const allowed = list.filter((t) => B.canDelete(p.id, t.created_by));
+      if (!allowed.length) return B.toast(tr("Vous n'avez pas le droit de supprimer ces tâches : seuls leur auteur, le Créateur et les Administrateurs du projet le peuvent."), { type: 'error', timeout: 7000 });
+      const skipped = list.length - allowed.length;
+      const q = (allowed.length > 1 ? tr('Supprimer ces {n} tâches ?', { n: allowed.length }) : tr('Supprimer la tâche « {title} » ?', { title: allowed[0].title }))
+        + (skipped ? ' ' + tr(skipped > 1 ? '({n} autres ne sont pas à vous : elles restent.)' : '({n} autre n’est pas à vous : elle reste.)', { n: skipped }) : '');
+      if (!(await B.confirm(q, tr('Supprimer')))) return;
+      try { for (const t of allowed) await B.deleteRow('tasks', t.id); } catch (err) { B.error(err); }
+      allowed.forEach((t) => selected.delete(t.id));
+      B.loadProjects();
+      load();
+    }
   });
 
   async function setStatus(t, status, position) {
@@ -500,5 +594,6 @@ B.pages.tasks = async (el, p, sub) => {
   }
 
   await load();
+  B.onLeave(B.on('tasks-changed', (pid) => pid === p.id && load()));
   B.live('tasks', 'tasks', `project_id=eq.${p.id}`, debounce(load, 300));
 };

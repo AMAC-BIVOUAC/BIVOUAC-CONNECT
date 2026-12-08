@@ -105,7 +105,7 @@ B.projectMoreMenu = (anchor, pid) => {
   const m = B.popMenu(Math.max(8, r.right - 250), r.bottom + 6, `
     <a class="pop-item" href="#/p/${pid}/projet/absence">${icon('spark', 16)}<span>${tr('Pendant votre absence')}</span></a>
     ${B.canInvite(pid) ? `<button class="pop-item" data-m="invite">${icon('userplus', 16)}<span>${tr('Inviter')}</span></button>` : ''}
-    <a class="pop-item" href="#/p/${pid}/projet/tout">${icon('list', 16)}<span>${tr('Tout le projet')}</span></a>`);
+    <a class="pop-item" href="#/p/${pid}/projet/tout">${icon('list', 16)}<span>${tr('Carnet de route')}</span></a>`);
   $('[data-m="invite"]', m)?.addEventListener('click', () => { B.closePopMenu(); B.openInvite(pid); });
   $$('a.pop-item', m).forEach((a) => a.addEventListener('click', () => B.closePopMenu()));
   $('.pop-item', m)?.focus();

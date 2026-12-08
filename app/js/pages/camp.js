@@ -6,7 +6,7 @@
 //   …/projet/decider  À décider : votes ouverts, décisions
 //   …/projet/idees    Idées : une ligne par idée ; en faire une tâche, la ranger
 //   …/projet/absence  Pendant votre absence (resume.js)
-//   …/projet/tout     Tout le projet (hub.js) : aussi un onglet du projet depuis le 22/11 (…/tout)
+//   …/projet/tout     Carnet de route (hub.js, ex « Tout le projet ») : aussi un onglet du projet depuis le 22/11 (…/tout)
 // Mêmes données qu'avant : items (objective, milestone, decision, idea), item_votes, tasks, activity.
 // =====================================================================
 
@@ -260,12 +260,18 @@ function itemForm(p, type, item, done) {
 B.pages.camp = async (el, p, sub) => {
   if (sub === 'absence') return B.pages.absence(el, p);
   if (sub === 'chemin') return renderChemin(el, p);
+  // Arrivée d'un nouveau venu (07/12, Amaury) : le chemin, sommet en haut ; « Fixer le sommet » ouvert s'il n'est pas fixé
+  // Une seule fois : l'adresse devient …/projet/chemin (recharger la page ou revenir en arrière ne rouvre pas « Fixer le sommet »)
+  if (sub === 'sommet') {
+    history.replaceState(null, '', `#/p/${p.id}/projet/chemin`);
+    return renderChemin(el, p, { askSummit: true });
+  }
   if (sub === 'decider') return renderDecider(el, p);
   if (sub === 'idees') return renderIdees(el, p);
   if (sub === 'memoire') return B.renderMemory(el, p);   // Demander au projet (v0.8.83)
   if (sub === 'veillee') return B.renderVeillee(el, p);  // La veillée de la semaine (v0.8.83)
   if (sub === 'tout') {
-    el.innerHTML = `<div class="subpage wide">${subHead(p, tr('Tout le projet'))}<div id="camp-hub"></div></div>`;
+    el.innerHTML = `<div class="subpage wide">${subHead(p, tr('Carnet de route'))}<div id="camp-hub"></div></div>`;
     await B.pages.hub($('#camp-hub', el), p);
     paintIcons(el);
     if (B.pendingNewVote) { B.pendingNewVote = false; $('#camp-hub [data-new-vote]', el)?.click(); }
@@ -361,7 +367,7 @@ async function renderCampHome(el, p) {
     const box = $('#camp-todo', el);
     if (!box) return;
     const [first, ...rest] = tasks;
-    const unassigned = teamOpen.filter((t) => !t.assignee_id).length;
+    const unassigned = teamOpen.filter(B.taskUnassigned).length;
     // (plus de « Prépare … » : rien ne relie une tâche à une étape, une date proche ne suffit pas)
     box.innerHTML = `
       <div class="next-head"><span class="door-ico">${icon('checksq', 20)}</span>
@@ -444,7 +450,7 @@ async function renderCampHome(el, p) {
 }
 
 // ---------- Le chemin : toutes les étapes, et revenir en arrière ----------
-async function renderChemin(el, p) {
+async function renderChemin(el, p, { askSummit = false } = {}) {
   // La montagne au pied de la page (fond calme, décoratif) : 22/11, demande d'Amaury
   el.innerHTML = `<div class="chemin-wrap"><div class="subpage">${subHead(p, tr('Le chemin'))}<div id="chemin"></div></div>
     <div class="chemin-scene" aria-hidden="true">${B.sceneSvg(false)}</div></div>`;
@@ -543,6 +549,9 @@ async function renderChemin(el, p) {
     if (row) { const s = items.find((x) => x.id === row.dataset.step); if (s) openStep(s); }
   });
   await load();
+  // Arrivée d'un nouveau venu : pas encore de sommet → on le fixe tout de suite (sauf fenêtre ou visite déjà ouverte)
+  if (askSummit && !B.summitOf(items) && $('#modal-backdrop').classList.contains('hidden') && !document.querySelector('.guide-card'))
+    itemForm(p, 'objective', null, load);
   B.live('chemin-items', 'items', `project_id=eq.${p.id}`, debounce(load, 300));
 }
 

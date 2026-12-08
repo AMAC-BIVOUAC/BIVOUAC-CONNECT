@@ -392,7 +392,7 @@ async function openProject(id, name) {
     ${s.channels.map((c) => `<details class="admin-chan"><summary translate="no">${esc(c.name)} (${c.messages.length})</summary>
       ${c.messages.map((x) => row('message', x, `<b translate="no">${esc(x.author)}</b> <small class="muted">${when(x.created_at)}</small><div translate="no">${md(x.content || '')}</div>`)).join('') || `<p class="muted small">${tr('Aucun message')}</p>`}</details>`).join('')}
     <details class="admin-chan"><summary>${tr('Tâches')} (${s.tasks.length})</summary>${s.tasks.map((x) => row('task', x, `<span translate="no">${esc(x.title)}</span>`)).join('')}</details>
-    <details class="admin-chan"><summary>${tr('Tout le projet')} (${s.items.length})</summary>${s.items.map((x) => row('item', x, `<span translate="no">${esc(x.title)}</span>`)).join('')}</details>
+    <details class="admin-chan"><summary>${tr('Carnet de route')} (${s.items.length})</summary>${s.items.map((x) => row('item', x, `<span translate="no">${esc(x.title)}</span>`)).join('')}</details>
     <details class="admin-chan"><summary>${tr('Documents')} (${s.files.length})</summary>${s.files.map((x) => row('file', x, `<span translate="no">${esc(x.name)}</span> <small class="muted">${fmtSize(x.size)} · ${esc(x.author)}</small>`)).join('')}</details>
     <div class="actions"><span class="spacer"></span><button class="btn" data-close>${tr('Fermer')}</button></div>`, { wide: true });
   $('[data-close]', m).onclick = B.closeModal;

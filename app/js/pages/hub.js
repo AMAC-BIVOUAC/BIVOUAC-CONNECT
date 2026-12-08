@@ -1,5 +1,5 @@
 // =====================================================================
-// « Tout le projet » — le chemin (sommet + étapes), décisions, idées, activité
+// « Carnet de route » (ex « Tout le projet ») — le chemin (sommet + étapes), décisions, idées, activité
 // 22/11 (Amaury) : « Objectifs » et « Feuille de route » fusionnent en « Le chemin » : le sommet = l'objectif final
 // (un seul objectif par projet, migration 033), les étapes se lisent de bas en haut, « étape majeure » = items.major.
 // Ancien onglet « Notre projet ». Depuis la refonte (livraison 2), il s'ouvre à la demande

@@ -643,7 +643,7 @@ textarea { resize: vertical; }
 .person-tasks ul { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; }
 .person-tasks li { display: flex; align-items: center; gap: 10px; padding: 8px 4px; border-top: 1px solid var(--line); cursor: pointer; flex-wrap: wrap; }
 .person-tasks li:hover { background: var(--bg); }
-.person-tasks li .task-title { min-width: 0; overflow-wrap: anywhere; }
+.person-tasks li .task-title { min-width: 0; overflow-wrap: anywhere; flex: 1 1 150px; }
 .seg { display: flex; background: var(--card); border-radius: var(--r-md); box-shadow: var(--shadow); padding: 3px; }
 .seg button { font: inherit; font-weight: var(--fw-strong); font-size: var(--fs-small); display: flex; gap: 6px; align-items: center; border: 0; background: none; padding: 7px 14px; border-radius: var(--r-sm); color: var(--muted); cursor: pointer; }
 .seg button.on { background: none; color: var(--navy); box-shadow: inset 0 -2px 0 var(--action); } /* même état « choisi » que les onglets */
@@ -779,10 +779,12 @@ details.advanced[open] summary { margin-bottom: 10px; }
 .cw-line.short { width: 40%; }
 .cw-field { display: block; width: 100%; padding: 6px 9px; border: 1px solid var(--line); border-radius: var(--r-sm); background: var(--card); font-family: var(--font-code); font-size: var(--fs-label); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .cw-shot-btn { padding: 6px 12px; border-radius: var(--r-sm); background: var(--navy); color: var(--card); font-weight: var(--fw-strong); font-size: var(--fs-label); }
-.cw-shot-btn.pulse { box-shadow: 0 0 0 0 var(--orange-ring); animation: cw-pulse 1.8s 3; }
+.cw-shot-item { padding: 6px 10px; border: 1px solid var(--line); border-radius: var(--r-sm); background: var(--card); color: var(--navy); font-size: var(--fs-label); }
+.cw-shot-btn.pulse, .cw-shot-item.pulse { box-shadow: 0 0 0 0 var(--orange-ring); animation: cw-pulse 1.8s 3; }
+.cw-todo { margin: 6px 0 10px; }
 /* audit 27/11 : le bouton ne clignote plus si l'on a demandé moins d'animations (anneau fixe à la place) */
-.no-anim .cw-shot-btn.pulse, .no-anim .cw-mark { animation: none; box-shadow: 0 0 0 3px var(--orange-ring); }
-@media (prefers-reduced-motion: reduce) { .cw-shot-btn.pulse { animation: none; box-shadow: 0 0 0 3px var(--orange-ring); } }
+.no-anim .cw-shot-btn.pulse, .no-anim .cw-shot-item.pulse, .no-anim .cw-mark { animation: none; box-shadow: 0 0 0 3px var(--orange-ring); }
+@media (prefers-reduced-motion: reduce) { .cw-shot-btn.pulse, .cw-shot-item.pulse { animation: none; box-shadow: 0 0 0 3px var(--orange-ring); } }
 @keyframes cw-pulse { 70% { box-shadow: 0 0 0 9px var(--orange-ring-0); } 100% { box-shadow: 0 0 0 0 var(--orange-ring-0); } }
 .cw-copy { margin-top: 10px; }
 .cw-copy .row { display: flex; align-items: center; gap: 8px; }
@@ -1653,7 +1655,7 @@ video.mirror { transform: scaleX(-1); }
   .doc-table td:first-child { overflow-wrap: anywhere; }
   .doc-table td.doc-actions { padding-left: 0; padding-right: 0; white-space: normal; width: 80px; }
   /* Cases à cocher des listes (tâches, étapes) : assez grandes pour le doigt */
-  li.item > .item-check input { width: 24px; height: 24px; flex: none; margin: 0; } /* étapes de « Tout le projet » */
+  li.item > .item-check input { width: 24px; height: 24px; flex: none; margin: 0; } /* étapes de « Carnet de route » */
   /* zone de 44 px autour de la case de 24 px (2e audit, 29/11), sans déplacer la ligne */
   li.item > .item-check { display: grid; place-items: center; width: var(--touch); height: var(--touch); margin: -10px; flex: none; cursor: pointer; }
 
@@ -2249,7 +2251,7 @@ input[type="checkbox"], input[type="radio"] { accent-color: var(--teal); }
 .where-go { display: inline-flex; align-items: center; gap: 2px; color: var(--link); font-weight: var(--fw-strong); font-size: var(--fs-small); white-space: nowrap; }
 .camp-grid .doors { align-content: start; }
 
-/* Sous-pages du Camp de base (Le chemin, À décider, Idées, Tout le projet) */
+/* Sous-pages du Camp de base (Le chemin, À décider, Idées, Carnet de route) */
 .subpage { max-width: 760px; margin: 0 auto; padding: var(--s-2) 0 var(--s-6); display: flex; flex-direction: column; gap: var(--s-5); }
 .subpage.wide { max-width: none; }
 .sub-head { display: flex; align-items: center; gap: var(--s-2); }
@@ -2501,7 +2503,7 @@ input[type="checkbox"], input[type="radio"] { accent-color: var(--teal); }
 .start-mark { position: relative; z-index: 1; width: 18px; height: 18px; margin-left: 12px; border-radius: var(--r-sm); background: var(--teal); flex: none; }
 .trail-stop.start b { color: var(--muted); font-size: var(--fs-small); }
 
-/* « Tout le projet » : la carte « Le chemin » en entier, le sommet en haut, le départ en bas */
+/* « Carnet de route » : la carte « Le chemin » en entier, le sommet en haut, le départ en bas */
 .hub-card[data-type="milestone"] { grid-column: 1 / -1; }
 .hub-summit .summit-item { display: flex; align-items: center; gap: var(--s-3); padding: var(--s-3); margin: var(--s-2) 0; background: var(--wait-bg);
   border: 1px solid var(--wait-line); border-radius: var(--r-md); }
@@ -2942,7 +2944,7 @@ input[type="checkbox"], input[type="radio"] { accent-color: var(--teal); }
   .ai-nick [data-nick-edit], .con-refresh { font-size: var(--fs-small); }
   .con-refresh { display: flex; flex-wrap: wrap; gap: var(--s-1); align-items: center; }
 
-  /* Listes d'étapes, d'idées, de décisions (Tout le projet) : le titre sur toute la largeur, le reste en dessous */
+  /* Listes d'étapes, d'idées, de décisions (Carnet de route) : le titre sur toute la largeur, le reste en dessous */
   .item { flex-wrap: wrap; row-gap: var(--s-2); padding: var(--s-3) var(--s-1); }
   .item-title { flex: 1 1 calc(100% - 48px); min-width: 0; line-height: 1.4; }
   .item-title + * { margin-left: 34px; }
@@ -3316,7 +3318,7 @@ body.guest-project #project-nav, .project.guest-view .atelier-link, .project.gue
 }
 
 /* 2e audit « impeccable » (29/11) : zones de toucher de 44 px au téléphone, là où charte.mjs ne passait pas
-   (cases « Messages privés / Son / Vibreur » de Paramètres → Notifications, Mes notes, choix d'un vote dans Tout le projet) */
+   (cases « Messages privés / Son / Vibreur » de Paramètres → Notifications, Mes notes, choix d'un vote dans le Carnet de route) */
 @media (max-width: 760px), (pointer: coarse) and (max-width: 1100px), (pointer: coarse) and (max-height: 500px) {
   label.check { min-height: var(--touch); }
   .vote-opt { min-height: var(--touch); }
@@ -3423,7 +3425,7 @@ body.guest-project #project-nav, .project.guest-view .atelier-link, .project.gue
    index.html (#boot) + js/chargement.js. Trait de la montagne, puis l'arc, puis les lettres qui se remplissent.
    pathLength="1" sur chaque tracé : stroke-dasharray / -offset en fraction de la longueur. Jour = fond de page, nuit = --navy. */
 #boot { position: fixed; inset: 0; z-index: 9999; display: flex; align-items: center; justify-content: center;
-  background: var(--bg); color: var(--logo-ink); transition: opacity .45s var(--ease-draw); }
+  background: var(--bg); color: var(--logo-ink); transition: opacity var(--dur-quick) var(--ease-draw); }
 #boot.night { background: var(--navy); color: var(--logo-ink-night); }
 #boot.ready { pointer-events: none; }
 #boot.out { opacity: 0; }
@@ -3461,3 +3463,51 @@ body.guest-project #project-nav, .project.guest-view .atelier-link, .project.gue
   animation: none; stroke-dasharray: none; stroke-dashoffset: 0; fill-opacity: 1; transform: none; }
 #boot.still .boot-letters { display: none; }
 @media (prefers-reduced-motion: reduce) { #boot { transition: none; } }
+
+/* =====================================================================
+   Tâches : sélection et « Terminer » (v0.9.15, 08/12, retour d'Amélie, Apo)
+   Le rond qui terminait la tâche se lisait comme une sélection. Maintenant : une case CARRÉE = sélectionner
+   (plusieurs à la fois → Déplacer vers… / Supprimer dans la barre .bulk-bar) ; terminer = bouton « Terminer » explicite.
+   ===================================================================== */
+.sel { margin: 0; position: relative; width: 20px; height: 20px; flex: none; cursor: pointer; }
+.sel input { position: absolute; opacity: 0; inset: 0; margin: 0; cursor: pointer; }
+.sel .ico { width: 20px; height: 20px; border: 2px solid var(--check); border-radius: var(--r-sm); padding: 2px; color: transparent; background: var(--card); }
+.sel input:checked + .ico { background: var(--link); border-color: var(--link); color: var(--card); }
+.sel input:focus-visible + .ico { outline: 2px solid var(--focus); outline-offset: 2px; }
+.t-finish { font: inherit; font-size: var(--fs-label); font-weight: var(--fw-strong); display: inline-flex; align-items: center; gap: var(--s-1);
+  border: 1px solid var(--line); background: var(--card); color: var(--done-text); border-radius: var(--r-round); padding: 2px 10px; cursor: pointer; white-space: nowrap; flex: none; }
+.t-finish:hover, .t-finish:focus-visible { background: var(--mint-soft); border-color: var(--done-text); }
+.task-card .task-meta .t-finish { margin-right: auto; }
+.person-tasks li .t-finish { margin-left: auto; }
+.task-card.selected, .person-tasks li.selected, .t-row.selected, .task-table tr.selected td { background: var(--teal-soft); }
+.task-card.selected { box-shadow: 0 0 0 2px var(--link); }
+.task-table .sel-col { width: 36px; }
+.task-table .t-end { text-align: right; width: 1%; }
+.task-table .t-who { white-space: nowrap; }
+.t-extra { display: inline-flex; align-items: center; gap: var(--s-2); }
+.task-ai, .task-ai-name { display: inline-flex; align-items: center; gap: var(--s-1); }
+.t-who .task-ai-name { margin-left: var(--s-2); }
+.t-who .task-ai-name:first-child { margin-left: 0; }
+.tk-ai-line { display: flex; align-items: center; gap: var(--s-2); margin-top: var(--s-3); }
+.tk-ai-line .lbl { color: var(--muted); font-size: var(--fs-small); }
+.bulk-bar { position: sticky; top: 0; z-index: 3; display: flex; align-items: center; flex-wrap: wrap; gap: var(--s-2);
+  margin: 0 0 var(--s-3); padding: var(--s-2) var(--s-3); background: var(--navy); color: var(--on-navy); border-radius: var(--r-lg); box-shadow: var(--shadow-pop); }
+.bulk-bar[hidden] { display: none; }
+.bulk-bar .spacer { flex: 1; }
+@media (max-width: 760px), (pointer: coarse) and (max-width: 1100px), (pointer: coarse) and (max-height: 500px) {
+  .sel::after { content: ''; position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); width: var(--touch); height: var(--touch); }
+  .sel .ico { width: 24px; height: 24px; }
+  .sel { width: 24px; height: 24px; }
+  .t-finish { position: relative; padding: var(--s-1) var(--s-2); border-radius: var(--r-md); }
+  .t-finish::after { content: ''; position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); width: max(100%, var(--touch)); height: max(100%, var(--touch)); }
+  .bulk-bar strong { flex: 1 1 60%; }         /* 1re ligne : « N sélectionnées » + la croix ; 2e ligne : Déplacer, Supprimer */
+  .bulk-bar .spacer { display: none; }
+  .bulk-bar [data-bulk-clear] { order: 1; }
+  .bulk-bar [data-bulk-move], .bulk-bar [data-bulk-del] { order: 2; }
+  /* Liste du téléphone : le titre garde sa ligne, date / responsable / Terminer passent dessous, à droite */
+  .tasks-body .t-row { flex-wrap: wrap; row-gap: 0; }
+  .tasks-body .t-row .t-title { flex: 1 1 calc(100% - 24px - var(--s-3)); }
+  .tasks-body .t-extra { flex: 1 1 100%; display: flex; align-items: center; justify-content: flex-end; gap: var(--s-2); }
+  .tasks-body .t-extra:empty { display: none; }
+  .bulk-bar .lbl-long { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; } /* la croix seule */
+}

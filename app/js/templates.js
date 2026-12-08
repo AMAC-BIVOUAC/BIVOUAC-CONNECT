@@ -155,7 +155,7 @@ B.openNewProject = () => {
       const r = await B.useInviteCode(code);
       B.closeModal();
       if (r.discover) return B.welcomeDiscover(r.discover);
-      location.hash = `#/p/${r.project}`;
+      location.hash = B.arrivalHash(r.project);
     } catch (err) { $('#np-msg', m).textContent = errText(err); }
   };
 };

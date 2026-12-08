@@ -1,12 +1,15 @@
 // =====================================================================
 // connect.js — assistant « Brancher mon IA » (pas à pas, pour non-initiés)
-// Choisir son IA (Claude ou ChatGPT, avec son abonnement) → ouvrir ses réglages → copier le nom
-// et l'adresse → autoriser → l'app vérifie toute seule (le connecteur se signale, migration 012 ;
+// Choisir son IA (Claude ou ChatGPT, avec son abonnement) → ouvrir ses plug-ins → coller l'adresse
+// et le nom → se connecter → l'app vérifie toute seule (le connecteur se signale, migration 012 ;
 // l'IA est reconnue d'après le nom de l'app qui se connecte, voir bivouac-mcp/index.ts).
+// Écrans de claude.ai et chatgpt.com relevés le 04/12/2026 (Amaury) : Claude demande l'adresse PUIS le nom
+// (« Étape 1 sur 2 », « Étape 2 sur 2 »), puis « Connecter ». Chaque étape = une liste numérotée, mêmes numéros
+// que les pastilles de la capture.
 // =====================================================================
 
-const CLAUDE_CONNECTORS = 'https://claude.ai/settings/connectors';
-const CHATGPT_HOME = 'https://chatgpt.com'; // Plugins → Ajouter → Ajouter un serveur MCP personnalisé
+const CLAUDE_CONNECTORS = 'https://claude.ai/plugins/yours'; // l'ancienne page settings/connectors y redirige
+const CHATGPT_HOME = 'https://chatgpt.com/plugins'; // Ajouter → Ajouter un serveur MCP personnalisé
 const CONNECT_TEST_PHRASE = () => tr('Liste mes projets Bivouac');
 const quote = (s) => tr('« {s} »', { s });
 
@@ -45,10 +48,7 @@ B.connectWizard = ({ step = 0, ai: aiStart = null, onDone = null } = {}) => {
   // Image modifiée = NOUVEAU nom de fichier (-v2, -v3…) : sinon le navigateur garde l'ancienne jusqu'à 10 min
   // (cache de GitHub Pages) et les zones ne tombent plus au bon endroit.
   const TUTO = {
-    'claude-1': { file: 'claude-1-connecteurs.webp', w: 1025, h: 430,
-      marks: [[87.8, 14.4, 10.2, 6.5], [71.8, 22.3, 27.3, 9.3]] },
-    'claude-2': { file: 'claude-2-connecteur-perso.webp', w: 551, h: 470,
-      marks: [[4, 22.1, 91.7, 6], [4, 36.8, 91.7, 6.2], [80.2, 88.7, 15.4, 6]] },
+    // Claude : plus de vraie capture depuis que claude.ai a changé ses écrans (04/12) ; schéma dessiné en attendant.
     'chatgpt-1': { file: 'chatgpt-1-plugins-v2.webp', w: 713, h: 250,
       marks: [[0.6, 71.2, 44.3, 14.4], [84.85, 6, 13.32, 14.4, 'pill'], [58.5, 56, 38.3, 12.8]] },
     'chatgpt-2': { file: 'chatgpt-2-serveur-mcp.webp', w: 626, h: 771,
@@ -67,6 +67,9 @@ B.connectWizard = ({ step = 0, ai: aiStart = null, onDone = null } = {}) => {
       <p class="cw-real-foot">${tr('Suivez les numéros dans l\'ordre · cliquez sur l\'image pour l\'agrandir')}</p>
     </figure>`;
   };
+
+  // Liste numérotée des gestes : mêmes numéros que les pastilles orange de la capture
+  const todo = (items) => `<ol class="cr-steps cw-todo">${items.map((t) => `<li>${t}</li>`).join('')}</ol>`;
 
   const copyField = (label, value, id) => `<div class="cw-copy"><label>${label}</label>
       <div class="row"><code id="${id}">${esc(value)}</code>
@@ -96,57 +99,76 @@ ${window.BIVOUAC_WEB ? '' : `        <button class="cw-choice" data-advanced>${a
     // 1. Ouvrir les réglages de l'IA
     1: () => gpt() ? `${dots()}
       <h2>${tr('Ouvrez les plugins de ChatGPT')}</h2>
-      <p>${tr('Le bouton ci-dessous ouvre ChatGPT. Connectez-vous si on vous le demande. Dans le menu de gauche, cliquez sur <strong>Plugins</strong>, puis sur <strong>Ajouter</strong> en haut à droite, et choisissez <strong>Ajouter un serveur MCP personnalisé</strong>.')}</p>
+      <p>${tr('Cliquez d\'abord sur <strong>Ouvrir ChatGPT</strong> (en bas). Connectez-vous à votre compte ChatGPT si on vous le demande. Puis, dans ChatGPT :')}</p>
+      ${todo([tr('<strong>Plugins</strong>, dans le menu de gauche (la page s\'ouvre souvent directement dessus).'),
+        tr('<strong>Ajouter</strong>, en haut à droite.'),
+        tr('<strong>Ajouter un serveur MCP personnalisé</strong>.')])}
       ${real('chatgpt-1', tr('Page Plugins de ChatGPT, menu Ajouter ouvert')) || shot('chatgpt.com', `
         <div class="cw-shot-side"><span>${tr('Nouvelle conversation')}</span><span class="on">${tr('Plugins')}</span></div>
         <div class="cw-shot-main"><b>${tr('Plugins')}</b><span class="cw-line"></span>
           <span class="cw-shot-btn pulse">+ ${tr('Ajouter')} → ${tr('Ajouter un serveur MCP personnalisé')}</span></div>`)}
-      <p class="muted small">${tr('Vous ne voyez pas « Plugins » ? Vérifiez que vous êtes connecté à votre compte ChatGPT : selon l\'offre ou le compte (entreprise), la fonction peut ne pas être proposée.')}</p>
+      <p class="muted small">${tr('Vous ne voyez pas « Ajouter un serveur MCP personnalisé » ? Ce choix dépend de votre offre ChatGPT (et peut être bloqué sur un compte d\'entreprise). Revenez en arrière et choisissez « Une autre IA » : ChatGPT marche aussi avec une clé API (application Windows).')}</p>
       <div class="actions"><button class="btn" data-go="0">${tr('Retour')}</button><span class="spacer"></span>
-        <button class="btn" id="cw-open">${icon('arrow', 14)} ${tr('Ouvrir ChatGPT')}</button>
-        <button class="btn primary" data-go="2">${tr('Suivant')}</button></div>` : `${dots()}
-      <h2>${tr('Ouvrez les connecteurs de Claude')}</h2>
-      <p>${tr('Le bouton ci-dessous ouvre la page Connecteurs de Claude. Connectez-vous à votre compte Claude si on vous le demande, puis cliquez sur <strong>Ajouter</strong> en haut à droite et choisissez <strong>Ajouter un connecteur personnalisé</strong>.')}</p>
-      ${real('claude-1', tr('Page Connecteurs de Claude, menu Ajouter ouvert')) || shot('claude.ai', `
-        <div class="cw-shot-side"><span>${tr('Paramètres')}</span><span class="on">${tr('Connecteurs')}</span></div>
-        <div class="cw-shot-main"><b>${tr('Connecteurs')}</b><span class="cw-line"></span><span class="cw-line short"></span>
-          <span class="cw-shot-btn pulse">+ ${tr('Ajouter')} → ${tr('Ajouter un connecteur personnalisé')}</span></div>`)}
-      <p class="muted small">${tr('Vous préférez l\'application de bureau Claude ? Même chemin : Paramètres → Connecteurs. Le connecteur s\'ajoute une fois et marche partout (ordinateur, site, téléphone).')}</p>
+        <button class="btn" data-go="2">${tr('Suivant')}</button>
+        <button class="btn primary" id="cw-open">${icon('arrow', 14)} ${tr('Ouvrir ChatGPT')}</button></div>` : `${dots()}
+      <h2>${tr('Ouvrez les plug-ins de Claude')}</h2>
+      <p>${tr('Cliquez d\'abord sur <strong>Ouvrir Claude</strong> (en bas) : la page des plug-ins de Claude s\'ouvre. Connectez-vous à votre compte Claude si on vous le demande. Puis, dans Claude :')}</p>
+      ${todo([tr('<strong>Ajouter</strong>, en haut à droite.'), tr('<strong>Ajouter un connecteur personnalisé</strong>.')])}
+      ${shot('claude.ai', `
+        <div class="cw-shot-side"><span>${tr('Projets')}</span><span class="on">${tr('Plug-ins')}</span></div>
+        <div class="cw-shot-main"><b>${tr('Vos plug-ins')}</b>
+          <span class="cw-shot-btn">1 · ${tr('Ajouter')} ▾</span>
+          <span class="cw-shot-item pulse">2 · ${tr('Ajouter un connecteur personnalisé')}</span></div>`)}
+      <p class="muted small">${tr('Le connecteur s\'ajoute une seule fois sur votre compte Claude et marche ensuite partout (site, application de bureau, téléphone) : le plus simple est de le faire sur le site.')}</p>
       <div class="actions"><button class="btn" data-go="0">${tr('Retour')}</button><span class="spacer"></span>
-        <button class="btn" id="cw-open">${icon('arrow', 14)} ${tr('Ouvrir Claude')}</button>
-        <button class="btn primary" data-go="2">${tr('Suivant')}</button></div>`,
+        <button class="btn" data-go="2">${tr('Suivant')}</button>
+        <button class="btn primary" id="cw-open">${icon('arrow', 14)} ${tr('Ouvrir Claude')}</button></div>`,
 
     // 2. Nom + adresse à copier
     2: () => gpt() ? `${dots()}
       <h2>${tr('Ajoutez le serveur BIVOUAC-TECH')}</h2>
-      <p>${tr('Dans la fenêtre « Ajouter un serveur MCP personnalisé », collez le nom dans <strong>Nom</strong> et l\'adresse dans <strong>Connexion</strong> (onglet « URL du serveur »). Laissez <strong>OAuth</strong> en authentification, cochez <strong>Je comprends et souhaite continuer</strong>, puis cliquez sur <strong>Créer en tant que plugin</strong>.')}</p>
-      ${copyField(tr('Nom'), 'BIVOUAC-TECH', 'cw-name')}
-      ${copyField(tr('Adresse à coller (URL)'), CONNECTOR_URL(), 'cw-url')}
+      <p>${tr('Dans la fenêtre « Ajouter un serveur MCP personnalisé » de ChatGPT :')}</p>
+      ${todo([tr('Collez le nom dans <strong>Nom</strong> (bouton Copier ci-dessous).'),
+        tr('Collez l\'adresse dans <strong>Connexion</strong> (onglet « URL du serveur »). Laissez <strong>OAuth</strong> en dessous.'),
+        tr('Cochez <strong>Je comprends et souhaite continuer</strong>.'),
+        tr('Cliquez sur <strong>Créer en tant que plugin</strong>.')])}
+      ${copyField(tr('1. Nom'), 'BIVOUAC-TECH', 'cw-name')}
+      ${copyField(tr('2. Adresse (URL du serveur)'), CONNECTOR_URL(), 'cw-url')}
       ${real('chatgpt-2', tr('Fenêtre « Ajouter un serveur MCP personnalisé » de ChatGPT')) || shot(tr('Ajouter un serveur MCP personnalisé'), `
         <div class="cw-shot-main"><span class="cw-field">BIVOUAC-TECH</span><span class="cw-field">${esc(CONNECTOR_URL().replace(/^https:\/\//, ''))}</span>
           <span class="cw-field">${tr('Authentification')} : OAuth</span>
           <span class="cw-shot-btn pulse">${tr('Créer en tant que plugin')}</span></div>`)}
       <div class="actions"><button class="btn" data-go="1">${tr('Retour')}</button><span class="spacer"></span>
         <button class="btn primary" data-go="3">${tr('Suivant')}</button></div>` : `${dots()}
-      <h2>${tr('Collez le nom et l\'adresse')}</h2>
-      <p>${tr('Dans la fenêtre « Ajouter un connecteur personnalisé » de Claude, remplissez les deux cases, puis cliquez sur <strong>Continuer</strong>.')}</p>
-      ${copyField(tr('Nom'), 'BIVOUAC-TECH', 'cw-name')}
-      ${copyField(tr('Adresse (URL)'), CONNECTOR_URL(), 'cw-url')}
-      ${real('claude-2', tr('Fenêtre « Ajouter un connecteur personnalisé » de Claude, remplie')) || shot(tr('Ajouter un connecteur personnalisé'), `
-        <div class="cw-shot-main"><span class="cw-field">BIVOUAC-TECH</span><span class="cw-field">${esc(CONNECTOR_URL().replace(/^https:\/\//, ''))}</span>
-          <span class="cw-shot-btn pulse">${tr('Continuer')}</span></div>`)}
+      <h2>${tr('Collez l\'adresse, puis le nom')}</h2>
+      <p>${tr('Claude pose deux questions, l\'une après l\'autre :')}</p>
+      ${todo([tr('<strong>Étape 1 sur 2</strong> : collez l\'adresse dans « URL du serveur », puis cliquez sur <strong>Continuer</strong>.'),
+        tr('<strong>Étape 2 sur 2</strong> : effacez le nom proposé, collez <strong>BIVOUAC-TECH</strong>, laissez le reste tel quel et cliquez sur <strong>Ajouter</strong>.')])}
+      ${copyField(tr('1. Adresse (URL du serveur)'), CONNECTOR_URL(), 'cw-url')}
+      ${copyField(tr('2. Nom'), 'BIVOUAC-TECH', 'cw-name')}
+      ${shot(tr('Ajouter un connecteur personnalisé'), `
+        <div class="cw-shot-main"><span class="muted small">${tr('Étape 1 sur 2')}</span>
+          <span class="cw-field">${esc(CONNECTOR_URL().replace(/^https:\/\//, ''))}</span>
+          <span class="cw-shot-btn">${tr('Continuer')}</span></div>
+        <div class="cw-shot-main"><span class="muted small">${tr('Étape 2 sur 2')}</span>
+          <span class="cw-field">BIVOUAC-TECH</span>
+          <span class="cw-shot-btn pulse">${tr('Ajouter')}</span></div>`)}
       <div class="actions"><button class="btn" data-go="1">${tr('Retour')}</button><span class="spacer"></span>
         <button class="btn primary" data-go="3">${tr('Suivant')}</button></div>`,
 
     // 3. Se connecter et autoriser
     3: () => `${dots()}
-      <h2>${tr('Connectez-vous et autorisez')}</h2>
-      <p>${gpt()
-        ? tr('ChatGPT ouvre une page BIVOUAC-TECH (sinon, cliquez sur <strong>Se connecter</strong> sur le plugin BIVOUAC-TECH). Entrez <strong>le même e-mail et le même mot de passe qu\'ici</strong>, puis cliquez sur <strong>Autoriser</strong>.')
-        : tr('Dans Claude, cliquez sur <strong>Se connecter</strong> à côté de BIVOUAC-TECH. Une page BIVOUAC-TECH s\'ouvre : entrez <strong>le même e-mail et le même mot de passe qu\'ici</strong>, puis cliquez sur <strong>Autoriser</strong>.')}</p>
-      ${shot('BIVOUAC-TECH', `
-        <div class="cw-shot-main center"><b>${tr('{ai} demande l\'accès à vos projets', { ai: label() })}</b>
-          <span class="cw-line"></span><span class="cw-shot-btn pulse">${tr('Autoriser')}</span></div>`)}
+      <h2>${tr('Connectez-vous à BIVOUAC-TECH')}</h2>
+      ${todo([gpt()
+        ? tr('ChatGPT vous envoie vers une page BIVOUAC-TECH (sinon, ouvrez le plugin BIVOUAC-TECH et cliquez sur <strong>Connecter</strong>).')
+        : tr('Dans Claude, cliquez sur <strong>Connecter</strong> à côté de BIVOUAC-TECH : une page BIVOUAC-TECH s\'ouvre.'),
+        tr('Entrez <strong>le même e-mail et le même mot de passe qu\'ici</strong>, puis cliquez sur <strong>Se connecter</strong>.'),
+        tr('La première fois seulement, cliquez ensuite sur <strong>Autoriser</strong>. Vous revenez sur {ai}, qui affiche « Connecté ».', { ai: label() })])}
+      ${shot('bivouac-tech.com', `
+        <div class="cw-shot-main center"><b>${tr('Connectez-vous')}</b>
+          <span class="cw-field">${tr('Adresse e-mail')}</span>
+          <span class="cw-field">••••••••</span>
+          <span class="cw-shot-btn pulse">${tr('Se connecter')}</span></div>`)}
       <p class="info small">${tr('Votre mot de passe reste chez BIVOUAC-TECH : {ai} ne le voit jamais. Vous pourrez retirer l\'accès à tout moment dans {ai}.', { ai: label() })}</p>
       <div class="actions"><button class="btn" data-go="2">${tr('Retour')}</button><span class="spacer"></span>
         <button class="btn primary" data-go="4">${tr('C\'est fait')}</button></div>`,
@@ -157,13 +179,13 @@ ${window.BIVOUAC_WEB ? '' : `        <button class="cw-choice" data-advanced>${a
       <div class="cw-wait"><span class="spinner"></span><span>${tr('En attente de {ai}…', { ai: label() })}</span></div>
       <p>${tr('Pour terminer, dites à {ai} une première phrase, par exemple :', { ai: label() })} <strong>${quote(esc(CONNECT_TEST_PHRASE()))}</strong>.
         ${tr('Dès que {ai} se connecte, cette fenêtre le voit toute seule.', { ai: label() })}</p>
-      ${gpt() ? `<p class="info small">${tr('Dans ChatGPT, vérifiez que les outils de BIVOUAC-TECH sont accessibles (plugin activé). S\'il n\'est pas proposé dans la conversation, ajoutez-le avec le bouton <strong>+</strong> avant d\'écrire.')}</p>` : ''}
+      ${gpt() ? `<p class="info small">${tr('Dans ChatGPT, tapez d\'abord <strong>@</strong> et choisissez BIVOUAC-TECH, puis écrivez la phrase.')}</p>` : ''}
       <div class="actions"><button class="btn" data-go="3">${tr('Retour')}</button><span class="spacer"></span>
         <button class="btn" id="cw-check">${tr('Vérifier maintenant')}</button>
         <button class="btn primary" id="cw-try">${icon('arrow', 14)} ${tr('Ouvrir {ai} avec cette phrase', { ai: label() })}</button></div>
       <p class="muted small cw-help">${gpt()
         ? tr('Rien ne se passe après quelques minutes ? Vérifiez que BIVOUAC-TECH apparaît dans les Plugins de ChatGPT et qu\'il est activé dans la conversation.')
-        : tr('Rien ne se passe après quelques minutes ? Vérifiez que BIVOUAC-TECH apparaît bien comme « connecté » dans les connecteurs de Claude.')}
+        : tr('Rien ne se passe après quelques minutes ? Vérifiez que BIVOUAC-TECH apparaît bien comme « Connecté » dans les plug-ins de Claude.')}
         <button class="link small" id="cw-manual">${tr('Je l\'ai branché, continuer sans vérifier')}</button></p>`,
 
     // 5. C'est branché
@@ -268,7 +290,7 @@ B.connectorRefresh = (provider, onDone = null) => {
     tr('Ouvrez une <strong>nouvelle conversation</strong> : les nouveaux outils y sont.')
   ] : claude ? [
     tr('Ouvrez une <strong>nouvelle conversation</strong> dans Claude : le plus souvent, cela suffit.'),
-    tr('Sinon : ouvrez les connecteurs de Claude (bouton ci-dessous), cliquez sur <strong>BIVOUAC-TECH</strong>, puis <strong>Déconnecter</strong> et <strong>Connecter</strong> (autorisez de nouveau).'),
+    tr('Sinon : ouvrez les plug-ins de Claude (bouton ci-dessous), cliquez sur <strong>BIVOUAC-TECH</strong>, puis <strong>Déconnecter</strong> et <strong>Connecter</strong> (autorisez de nouveau).'),
     tr('Ouvrez une nouvelle conversation.')
   ] : [
     tr('Dans les réglages de {ai}, actualisez le connecteur BIVOUAC-TECH (ou retirez-le puis ajoutez-le de nouveau avec la même adresse).', { ai: label }),
@@ -286,7 +308,7 @@ B.connectorRefresh = (provider, onDone = null) => {
       <button class="btn small" id="cr-copy">${icon('copy', 14)} ${tr('Copier')}</button></div></div>
     <p class="muted small">${tr('Une fois fait, cette page le voit toute seule dès que {ai} recharge les outils.', { ai: esc(label) })}</p>
     <div class="actions">
-      ${gpt || claude ? `<button class="btn" id="cr-open">${icon('arrow', 14)} ${gpt ? tr('Ouvrir ChatGPT') : tr('Ouvrir les connecteurs de Claude')}</button>` : ''}
+      ${gpt || claude ? `<button class="btn" id="cr-open">${icon('arrow', 14)} ${gpt ? tr('Ouvrir ChatGPT') : tr('Ouvrir les plug-ins de Claude')}</button>` : ''}
       <span class="spacer"></span>
       <button class="btn" data-close>${tr('Plus tard')}</button>
       <button class="btn primary" id="cr-done">${tr('C\'est fait')}</button></div>`);
