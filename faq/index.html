@@ -45,7 +45,7 @@
 <main>
   <a class="brand" href="../app/"><img src="../emails/logo-192.png" alt="" /><span class="word">BIVOUAC<small>— TECH —</small></span></a>
   <h1>Questions fréquentes</h1>
-  <p class="muted">Bêta privée · version 0.9.17 · mise à jour le 08/12/2026</p>
+  <p class="muted">Bêta privée · version 0.9.18 · mise à jour le 09/12/2026</p>
     <p>BIVOUAC-TECH réunit au même endroit une petite équipe et ses IA : discussion, vocal, tâches, documents, décisions et objectif commun. Cette page liste tout ce qu'on peut y faire.</p>
     <p><strong>Règle de lecture :</strong> si une fonction n'apparaît pas ici, c'est qu'elle n'existe pas encore. Les limites connues sont regroupées dans la dernière partie.</p>
   <h2>Pour commencer</h2>
@@ -221,14 +221,14 @@
     <p>Oui. Les animations se coupent dans Paramètres → Affichage et écriture → Animations, et les sons dans Paramètres → Notifications et sons.</p>
   </div></details>
   <details><summary>C'est quoi, le Camp de base ?</summary><div>
-    <p>L'accueil de chaque projet. À gauche : vos tâches, puis les tâches de l'équipe à faire et les tâches non attribuées, chacune avec son nombre. Une flèche mène à la liste complète.</p>
+    <p>L'accueil de chaque projet : le sommet et le chemin, votre prochain pas, puis « Toutes les tâches du projet » (combien sont à faire, combien sans responsable). « Pendant votre absence », « À décider » et « Idées » n'apparaissent que lorsqu'ils ont quelque chose à vous montrer ; les idées et les décisions sont toujours dans le Carnet de route.</p>
   </div></details>
   <details><summary>Puis-je retrouver pourquoi on a pris une décision ?</summary><div>
-    <p>Oui, avec « Demander au projet » dans le Camp de base. BIVOUAC-TECH cherche dans les décisions, leurs votes, les notes et l'Atelier, sans IA et sans coût.</p>
+    <p>Oui, avec la loupe (ou Ctrl+K) : elle cherche dans les décisions et les idées, les notes, les messages et l'Atelier, sans IA et sans coût. Choisissez « Décisions et idées » pour ne garder que les décisions.</p>
     <p><strong>Exemple :</strong> « Pourquoi a-t-on choisi bivouac-tech.com ? »</p>
   </div></details>
   <details><summary>C'est quoi, la veillée ?</summary><div>
-    <p>Un récap de la semaine du projet : étapes franchies, décisions prises, qui a débloqué quoi et prochain pas. Pratique pour reprendre le fil après quelques jours.</p>
+    <p>Un récap de la semaine du projet, depuis lundi : étapes franchies, décisions prises, qui a débloqué quoi et prochain pas. Elle s'ouvre depuis « Pendant votre absence » (section « La semaine du projet »).</p>
   </div></details>
   <details><summary>C'est quoi, le chemin ?</summary><div>
     <p>La feuille de route du projet, dessinée comme une montée vers une montagne. Elle se lit de bas en haut :</p>
@@ -269,10 +269,11 @@
     <p><strong>Bon à savoir :</strong> on peut aussi créer une tâche depuis une note (« Transformer »), une idée ou une décision suivie. Votre IA peut en créer si vous le lui demandez.</p>
   </div></details>
   <details><summary>Quelles vues existent ?</summary><div>
-    <table><thead><tr><th>Vue</th><th>Pour quoi faire</th></tr></thead><tbody><tr><td>Liste</td><td>Voir toutes les tâches d'un coup</td></tr><tr><td>Tableau</td><td>Colonnes à faire / en cours / terminé, on déplace les cartes en les glissant</td></tr><tr><td>Calendrier</td><td>Voir les échéances dans le temps, façon Notion</td></tr><tr><td>Par personne</td><td>Voir qui porte quoi dans l'équipe</td></tr></tbody></table>
+    <table><thead><tr><th>Vue</th><th>Pour quoi faire</th></tr></thead><tbody><tr><td>Liste</td><td>Voir toutes les tâches d'un coup</td></tr><tr><td>Tableau</td><td>Colonnes à faire / en cours / terminé, on déplace les cartes en les glissant</td></tr><tr><td>Calendrier</td><td>Voir les échéances dans le temps, façon Notion (mode « J'ai l'habitude »)</td></tr><tr><td>Par personne</td><td>Voir qui porte quoi dans l'équipe (mode « J'ai l'habitude »)</td></tr></tbody></table>
+    <p><strong>Bon à savoir :</strong> en mode « Je débute » (le réglage par défaut), seules Liste et Tableau sont proposées, et les tâches terminées sont masquées. Passez en « J'ai l'habitude » dans Paramètres → Affichage et écriture → Accompagnement pour tout voir.</p>
   </div></details>
   <details><summary>Puis-je trier et filtrer ?</summary><div>
-    <p>Oui. « Trier par » classe par tâche, échéance ou date de création ; un 2e clic inverse le sens. « Mes tâches » ne montre que les vôtres, et « Masquer terminées » allège la liste.</p>
+    <p>Oui. « Trier par » (mode « J'ai l'habitude ») classe par tâche, échéance ou date de création ; un 2e clic inverse le sens. « Mes tâches » ne montre que les vôtres, et « Masquer terminées » allège la liste.</p>
   </div></details>
   <details><summary>Comment terminer, déplacer ou supprimer plusieurs tâches ?</summary><div>
     <ul><li><strong>Terminer une tâche</strong> : bouton « Terminer » sur la tâche (« Annuler » dans le message qui s'affiche, en cas d'erreur).</li><li><strong>Sélectionner</strong> : cochez la case carrée devant une ou plusieurs tâches. Cocher ne termine rien.</li><li>Une barre apparaît : « Déplacer vers… » (À faire, En cours, Terminé) ou « Supprimer ». La croix annule la sélection.</li><li>Dans la Liste, la case en haut du tableau sélectionne tout ce qui est affiché.</li></ul>
@@ -294,7 +295,7 @@
   </div></details>
   <h2>Calendrier et notes</h2>
   <details><summary>Y a-t-il un calendrier ?</summary><div>
-    <p>Oui, dans chaque projet (onglet Tâches → Calendrier). Il réunit les événements (réunions, rendez-vous), les tâches qui ont une échéance et les étapes du chemin, en vue mois ou semaine. On déplace une carte en la glissant.</p>
+    <p>Oui, dans chaque projet (onglet Tâches → Calendrier, en mode « J'ai l'habitude »). Il réunit les événements (réunions, rendez-vous), les tâches qui ont une échéance et les étapes du chemin, en vue mois ou semaine. On déplace une carte en la glissant.</p>
   </div></details>
   <details><summary>Puis-je prendre des notes pour moi seul ?</summary><div>
     <p>Oui, dans Mes notes (menu, sous Messages ; au téléphone, dans la barre du bas). Vos notes sont privées : personne d'autre ne les voit, ni votre équipe, ni les IA. Elles peuvent être écrites ou vocales. Sur le web, ce que vous dites est transcrit en texte pendant que vous parlez.</p>
@@ -412,7 +413,7 @@
     <p>Oui, dans Paramètres → Notifications et sons : sons des notifications, de l'arrivée et du départ des membres, et du vocal. Chacun s'active, se coupe et se règle en volume.</p>
   </div></details>
   <details><summary>J'ai été absent, comment rattraper ?</summary><div>
-    <p>« Qu'est-ce que j'ai raté ? » résume ce qui a bougé depuis votre dernière visite du projet, en commençant par ce qui vous concerne : mentions, tâches qu'on vous a confiées, votes ouverts. Qui rédige ce résumé (BIVOUAC-TECH seul, sans IA, ou votre IA) se règle dans Paramètres → Mes IA. La veillée donne aussi le récap de la semaine.</p>
+    <p>« Pendant votre absence » (Camp de base, ou menu ⋯ au téléphone) résume ce qui a bougé depuis votre dernière visite du projet, en commençant par ce qui vous attend : votes où votre voix manque, mentions non lues, demandes d'utilisation de votre IA. Ce compte est le même que celui d'Aujourd'hui. Viennent ensuite vos nouvelles tâches, ce qui a avancé, les conversations et la veillée (le récap de la semaine). Qui rédige le résumé (BIVOUAC-TECH seul, sans IA, ou votre IA) se règle dans Paramètres → Mes IA.</p>
   </div></details>
   <details><summary>Puis-je chercher partout ?</summary><div>
     <p>Oui : la loupe en haut, ou Ctrl+K, puis Entrée. La recherche couvre les messages, les messages privés, les tâches, les documents, les décisions, les idées et le calendrier. Filtres : type, projet, auteur (« Écrit par ») et période.</p>

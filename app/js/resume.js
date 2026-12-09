@@ -61,17 +61,21 @@ B.missedData = async (pid, since, { countOnly = false } = {}) => {
   if (countOnly) return { count };
 
   const today = isoDay();
-  const [{ data: mine }, dates, { data: votes }] = await Promise.all([
+  const [{ data: mine }, dates, { data: votes }, { data: notes }] = await Promise.all([
     B.sb.from('tasks').select('id, title, due_date').eq('project_id', pid).eq('assignee_id', B.me.id).gt('created_at', since),
     B.loadDates([pid], { from: today, to: isoDay(new Date(Date.now() + 7 * 86400000)) }).then((r) => r.dates.filter((x) => x.status !== 'done')).catch(() => []),
     // Votes encore ouverts où je n'ai pas voté (une décision à trancher m'attend)
     B.sb.from('items').select('id, title, vote_until, item_votes(user_id)').eq('project_id', pid).eq('type', 'decision')
-      .not('vote_options', 'is', null).gt('vote_until', new Date().toISOString())
+      .not('vote_options', 'is', null).gt('vote_until', new Date().toISOString()).is('archived_at', null),
+    // Mentions NON LUES de ce projet : la même source que la cloche et qu'Aujourd'hui (audit d'épuration, 09/12)
+    B.sb.from('notifications').select('id, actor_id, text, link, created_at').eq('user_id', B.me.id).eq('project_id', pid)
+      .eq('type', 'mention').is('read_at', null).order('created_at', { ascending: false }).limit(20)
   ]);
   const openVotes = (votes || []).filter((v) => !(v.item_votes || []).some((x) => x.user_id === B.me.id));
   // Discussion d'abord, Atelier IA ensuite
   const sorted = (channels || []).slice().sort((x, y) => (x.kind === 'ai') - (y.kind === 'ai'));
-  return { since, channels: sorted, messages, activity, myTasks: mine || [], dates: dates || [], openVotes, count };
+  const reqs = (B.pendingReqs || []).filter((r) => r.project_id === pid);
+  return { since, channels: sorted, messages, activity, myTasks: mine || [], dates: dates || [], openVotes, mentions: notes || [], reqs, count };
 };
 
 const mentionsMe = (m) => new RegExp(`(^|\\s)@${B.me.handle}\\b`, 'i').test(m.content || '');
@@ -142,12 +146,16 @@ B.missedMaterial = (d, project) => {
 // ---------- « Pendant votre absence » : une page, ce qui me concerne en premier ----------
 
 const plain = (s, n) => esc(String(s || '').replace(/[*`#>_]/g, '').replace(/\s+/g, ' ').trim().slice(0, n));
-const authorOf = (m) => (m.is_ai ? aiName(m.ai_provider, B.person(m.author_id)) : B.person(m.author_id).display_name);
 // Ce qui a avancé : les nouveautés qui font progresser le projet (pas les messages)
 const PROGRESS = ['done', 'milestone', 'decision', 'objective', 'file', 'member', 'event'];
 
+/** Ce qui attend MA réponse dans un projet : votes où je n'ai pas voté, mentions non lues, demandes d'utilisation de mon IA.
+ *  Même règle qu'Aujourd'hui (« N choses vous attendent », home.js) : une info = un chiffre partout (audit d'épuration, 09/12).
+ *  Les nouvelles tâches assignées ne « attendent pas une réponse » : elles sont listées à part. */
+B.waitingIn = (d) => d.openVotes.length + d.mentions.length + d.reqs.length;
+
 /** Les deux chiffres de la porte du Camp de base */
-B.missedSummary = (d) => ({ forMe: d.messages.filter(mentionsMe).length + d.myTasks.length + d.openVotes.length, news: d.count });
+B.missedSummary = (d) => ({ forMe: B.waitingIn(d), news: d.count });
 
 /** Compatibilité : l'ancienne fenêtre ouvre désormais la page */
 B.openMissed = (pid) => { location.hash = `#/p/${pid}/projet/absence`; };
@@ -182,22 +190,23 @@ B.pages.absence = async (el, p) => {
   if (!el.isConnected) return;
   const chanHref = (c) => (c.kind === 'ai' ? `#/p/${pid}/atelier` : `#/p/${pid}/discussion/${c.id}`);
   const chanName = (c) => (c.kind === 'ai' ? tr('Atelier IA') : `#${esc(c.name)}`);
-  const mentions = d.messages.filter(mentionsMe);
-  const forMe = mentions.length + d.myTasks.length + d.openVotes.length;
+  const forMe = B.waitingIn(d);
   const progress = d.activity.filter((a) => PROGRESS.includes(a.icon)).reverse();
   const convs = d.channels.map((c) => ({ c, list: d.messages.filter((m) => m.channel_id === c.id) })).filter((x) => x.list.length);
 
   // Une phrase pour commencer
-  const lead = !d.count && !forMe
+  const lead = !d.count && !forMe && !d.myTasks.length
     ? tr('Rien de nouveau depuis votre dernière visite. Vous êtes à jour !')
     : [d.count ? tr(d.count > 1 ? '{n} nouveautés dans le projet.' : 'Une nouveauté dans le projet.', { n: d.count }) : '',
-      forMe ? tr(forMe > 1 ? '{n} choses attendent votre réponse.' : 'Une chose attend votre réponse.', { n: forMe }) : tr('Rien ne vous attend.')].filter(Boolean).join(' ');
+      forMe ? tr(forMe > 1 ? '{n} choses vous attendent.' : 'Une chose vous attend.', { n: forMe }) : tr('Rien ne vous attend.'),
+      d.myTasks.length ? tr(d.myTasks.length > 1 ? '{n} nouvelles tâches pour vous.' : 'Une nouvelle tâche pour vous.', { n: d.myTasks.length }) : ''].filter(Boolean).join(' ');
 
   const act = (href, label) => `<a class="btn small" href="${href}">${label}</a>`;
   const forYou = [
     ...d.openVotes.map((v) => `<div class="fy-row"><span class="fy-ico">${icon('decision', 20)}</span><span class="fy-text"><b translate="no">${esc(v.title)}</b><span>${tr('Votre vote manque')}</span></span>${act(`${camp}/decider`, tr('Voter'))}</div>`),
-    ...mentions.map((m) => { const c = d.channels.find((x) => x.id === m.channel_id);
-      return `<div class="fy-row"><span class="fy-ico">${icon('at', 20)}</span><span class="fy-text"><b>${tr('{who} vous mentionne', { who: `<span translate="no">${esc(authorOf(m))}</span>` })}</b><span translate="no">« ${plain(m.content, 80)} »</span></span>${c ? act(chanHref(c), tr('Répondre')) : ''}</div>`; }),
+    ...d.reqs.map((r) => `<div class="fy-row"><span class="fy-ico">${icon('spark', 20)}</span><span class="fy-text"><b>${tr('{who} veut utiliser votre {ai}', { who: `<span translate="no">${esc(B.person(r.requester_id).display_name)}</span>`, ai: esc(PROVIDERS[r.provider]?.label || r.provider) })}</b><span>${timeAgo(r.created_at)}</span></span>${act(`#/demande/${r.id}`, tr('Voir'))}</div>`),
+    // Mentions non lues (notifications) : ouvrir une mention la marque comme lue, comme dans la cloche
+    ...d.mentions.map((n) => `<div class="fy-row"><span class="fy-ico">${icon('at', 20)}</span><span class="fy-text"><b>${tr('{who} vous mentionne', { who: `<span translate="no">${esc(B.person(n.actor_id).display_name)}</span>` })}</b><span translate="no">${plain(n.text, 90)}</span></span>${n.link ? `<a class="btn small" href="${esc(n.link)}" data-read-note="${n.id}">${tr('Répondre')}</a>` : ''}</div>`),
     ...d.myTasks.map((t) => `<div class="fy-row"><span class="fy-ico">${icon('checksq', 20)}</span><span class="fy-text"><b translate="no">${esc(t.title)}</b><span>${tr('Tâche pour vous')}${t.due_date ? ` · ${esc(fmtDate(t.due_date))}` : ''}</span></span>${act(`#/p/${pid}/taches`, tr('Ouvrir'))}</div>`)
   ];
 
@@ -211,9 +220,14 @@ B.pages.absence = async (el, p) => {
     ${convs.length ? `<section class="absence-sec"><h2>${tr('Conversations')}</h2>${convs.map(({ c, list }) => `<a class="tap-row" href="${chanHref(c)}">
       <span class="fy-ico ${c.kind === 'ai' ? 'ai' : ''}">${icon(c.kind === 'ai' ? 'spark' : 'hash', 20)}</span>
       <span class="tap-text"><b>${chanName(c)}</b><span>${tr(list.length > 1 ? '{n} nouveaux messages' : '{n} nouveau message', { n: list.length })}</span></span>${icon('chevron', 16)}</a>`).join('')}</section>` : ''}
+    <section class="absence-sec"><h2>${tr('La semaine du projet')}</h2><a class="tap-row" href="${camp}/veillee">
+      <span class="fy-ico">${icon('flame', 20)}</span><span class="tap-text"><b>${tr('La veillée')}</b><span>${B.isVeillee?.() ? tr('Le récap de la semaine est prêt') : tr('Ce que l’équipe a fait depuis lundi')}</span></span>${icon('chevron', 16)}</a></section>
     ${d.dates.length ? `<section class="absence-sec"><h2>${tr('Cette semaine')}</h2>${d.dates.slice(0, 3).map((x) => `<a class="tap-row" href="#/p/${pid}/taches/calendrier">
       <span class="fy-ico">${icon('calendar', 20)}</span><span class="tap-text"><b translate="no">${esc(x.title)}</b><span>${esc(B.longDate(x.day))}${x.time ? ' · ' + esc(x.time) : ''}</span></span>${icon('chevron', 16)}</a>`).join('')}</section>` : ''}`;
   paintIcons(el);
+  body.querySelectorAll('[data-read-note]').forEach((a) => a.addEventListener('click', () => {
+    B.sb.from('notifications').update({ read_at: new Date().toISOString() }).eq('id', a.dataset.readNote).then(() => B.refreshBadge?.(), () => {});
+  }));
 
   // Résumé rédigé par une IA (réglage de ce poste) : sur demande seulement
   $('#ask-ai', el)?.addEventListener('click', async (e) => {

@@ -67,14 +67,22 @@ B.loadMe = async (userId) => {
   if (error) throw await profileError(error);
   B.me = data;
   B.profiles.set(data.id, data);
+  B.paintLevel();
   return data;
 };
+
+/** Mode « Je débute » (par défaut, décision d'équipe du 09/12, audit d'épuration) : les fonctions avancées sont masquées
+ *  par la classe `lvl-debutant` sur <body> (bloc « Mode Je débute » en fin de styles.css). « J'ai l'habitude » (Paramètres)
+ *  montre tout. Nouvelle fonction avancée = un sélecteur de plus dans ce bloc, jamais un test dans chaque page. */
+B.isBeginner = () => B.me?.level !== 'habitue';
+B.paintLevel = () => document.body.classList.toggle('lvl-debutant', B.isBeginner());
 
 B.updateMe = async (patch) => {
   const { data, error } = await B.sb.from('profiles').update(patch).eq('id', B.me.id).select().single();
   if (error) throw await profileError(error);
   B.me = data;
   B.profiles.set(data.id, data);
+  B.paintLevel();
   B.emit('me');
   return data;
 };

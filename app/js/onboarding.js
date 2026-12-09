@@ -99,8 +99,6 @@ const TOUR = [
     x: 'Le drapeau, c’est le sommet. Chaque point est une étape : quand vous la franchissez, une tente apparaît ! Le point orange « Vous êtes ici » montre où en est l’équipe.' },
   { part: 'Dans un projet', go: 'p:projet', at: { pc: '#camp-todo', tel: '#camp-todo' }, pose: 'pointe', t: 'Votre prochain pas',
     x: 'Les tâches qui vous attendent dans ce projet, la plus urgente d’abord. Cochez quand c’est fait… ça fait du bien 😄' },
-  { part: 'Dans un projet', go: 'p:projet', at: { pc: '#camp-doors', tel: '#camp-doors' }, pose: 'montre', t: 'Le reste du Camp de base',
-    x: '« Pendant votre absence » : tout ce que vous avez manqué. « À décider » : les votes en cours. « Idées » : la boîte à idées de l’équipe. « Le chemin » : pour ajouter ou modifier les étapes.' },
   { part: 'Dans un projet', go: 'p:discussion', at: { pc: '.tabs a[href$="/discussion"]', tel: '[data-pnav="discussion"]' }, pose: 'pointe', t: 'Discussion',
     x: 'Les salons, c’est pour discuter entre humains. Dans l’Atelier IA, tapez @claude ou @chatgpt pour appeler l’IA d’un coéquipier à la rescousse 🤖 Un salon peut aussi être ouvert aux IA.' },
   { part: 'Dans un projet', go: 'p:taches', at: { pc: '.tabs a[href$="/taches"]', tel: '[data-pnav="taches"]' }, pose: 'explique', t: 'Tâches',

@@ -389,15 +389,11 @@ async function renderCampHome(el, p) {
           </div>
         </div>` : ''}
       <nav class="doors door-rows todo-doors" aria-label="${tr('Tâches')}">
-        ${door(`#/p/${p.id}/taches`, 'checksq', tr('Mes tâches'),
-          tasks.length ? tr(tasks.length > 1 ? '{n} tâches à faire' : '{n} tâche à faire', { n: tasks.length }) : tr('Aucune tâche pour vous'), { attrs: 'data-tasks="me"' })}
-      </nav>
-      <nav class="doors door-rows todo-doors team-doors" aria-label="${tr('Tâches de l’équipe')}">
-        ${door(`#/p/${p.id}/taches`, 'list', tr('Tâches de l’équipe à faire'),
-          tr(teamOpen.length > 1 ? '{n} tâches' : '{n} tâche', { n: teamOpen.length }), { attrs: 'data-tasks="all"' })}
-        ${door(`#/p/${p.id}/taches`, 'userplus', tr('Tâches non attribuées'),
-          tr(unassigned > 1 ? '{n} tâches' : '{n} tâche', { n: unassigned }), { attrs: 'data-tasks="none"', badge: 0 })}
-      </nav>`; // « Mes tâches » en ligne avec flèche, puis les tâches de l'équipe juste dessous, sans titre « Équipe » (Apo, 29/11 puis 30/11) ; plus de « Reporter » ici (22/11, Apo)
+        ${door(`#/p/${p.id}/taches`, 'list', tr('Toutes les tâches du projet'),
+          [tr('{n} à faire', { n: teamOpen.length }),
+            unassigned ? tr('{n} sans responsable', { n: unassigned }) : ''].filter(Boolean).join(' · '),
+          { attrs: 'data-tasks="all"' })}
+      </nav>`; // UNE porte vers Tâches (audit d'épuration, 09/12) : « Mes tâches », « Tâches de l'équipe » et « Non attribuées » menaient à la même page ; le filtre se choisit dans Tâches
   };
 
   // ---------- Les portes ----------
@@ -411,18 +407,20 @@ async function renderCampHome(el, p) {
     // Une seule porte teintée : celle qui m'attend en premier
     const tintAbsence = forMe > 0;
     const tintDecide = !tintAbsence && missing > 0;
-    box.innerHTML = [
-      door(campHref(p, 'absence'), 'spark', tr('Pendant votre absence'),
-        missed == null ? tr('Ce qui a bougé') : forMe ? tr(forMe > 1 ? '{n} choses pour vous' : '{n} chose pour vous', { n: forMe })
-          : missed.news ? tr(missed.news > 1 ? '{n} nouveautés' : '{n} nouveauté', { n: missed.news }) : tr('Rien de nouveau'),
-        { tint: tintAbsence }),
-      door(campHref(p, 'decider'), 'decision', tr('À décider'),
-        missing ? tr('Votre vote manque') : open.length ? tr(open.length > 1 ? '{n} votes ouverts' : '{n} vote ouvert', { n: open.length }) : tr('Rien à trancher'),
-        { tint: tintDecide, badge: missing }),
-      door(campHref(p, 'idees'), 'bulb', tr('Idées'), ideas ? tr(ideas > 1 ? '{n} idées' : '{n} idée', { n: ideas }) : tr('Notez la première')),
-      door(campHref(p, 'memoire'), 'search', tr('Demander au projet'), tr('Pourquoi on a choisi… ? La mémoire répond')),
-      door(campHref(p, 'veillee'), 'flame', tr('La veillée'), B.isVeillee?.() ? tr('Le récap de la semaine est prêt') : tr('Le récap de la semaine'), { tint: false })
-    ].join(''); // plus de porte « Le chemin » (le paysage y mène déjà) ni de météo « les nuages » (Apo, 29/11)
+    // Une porte n'apparaît que si elle a quelque chose à montrer (audit d'épuration, 09/12) : Idées et décisions restent
+    // dans le Carnet de route ; la mémoire est dans la loupe ; la veillée est dans « Pendant votre absence »
+    const doors = [
+      missed && (forMe || missed.news) ? door(campHref(p, 'absence'), 'spark', tr('Pendant votre absence'),
+        forMe ? tr(forMe > 1 ? '{n} choses vous attendent' : '{n} chose vous attend', { n: forMe })
+          : tr(missed.news > 1 ? '{n} nouveautés' : '{n} nouveauté', { n: missed.news }),
+        { tint: tintAbsence }) : '',
+      open.length ? door(campHref(p, 'decider'), 'decision', tr('À décider'),
+        missing ? tr('Votre vote manque') : tr(open.length > 1 ? '{n} votes ouverts' : '{n} vote ouvert', { n: open.length }),
+        { tint: tintDecide, badge: missing }) : '',
+      ideas ? door(campHref(p, 'idees'), 'bulb', tr('Idées'), tr(ideas > 1 ? '{n} idées' : '{n} idée', { n: ideas })) : ''
+    ].filter(Boolean);
+    box.innerHTML = doors.join('');
+    box.hidden = !doors.length;
   };
 
   const render = () => { renderLand(); renderTodo(); renderDoors(); paintIcons(el); };

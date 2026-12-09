@@ -1,6 +1,6 @@
 # Questions fréquentes
 
-Bêta privée · version 0.9.17 · mise à jour le 08/12/2026
+Bêta privée · version 0.9.18 · mise à jour le 09/12/2026
 
 BIVOUAC-TECH réunit au même endroit une petite équipe et ses IA : discussion, vocal, tâches, documents, décisions et objectif commun. Cette page liste tout ce qu'on peut y faire.
 
@@ -274,17 +274,17 @@ Oui. Les animations se coupent dans Paramètres → Affichage et écriture → A
 
 ### C'est quoi, le Camp de base ?
 
-L'accueil de chaque projet. À gauche : vos tâches, puis les tâches de l'équipe à faire et les tâches non attribuées, chacune avec son nombre. Une flèche mène à la liste complète.
+L'accueil de chaque projet : le sommet et le chemin, votre prochain pas, puis « Toutes les tâches du projet » (combien sont à faire, combien sans responsable). « Pendant votre absence », « À décider » et « Idées » n'apparaissent que lorsqu'ils ont quelque chose à vous montrer ; les idées et les décisions sont toujours dans le Carnet de route.
 
 ### Puis-je retrouver pourquoi on a pris une décision ?
 
-Oui, avec « Demander au projet » dans le Camp de base. BIVOUAC-TECH cherche dans les décisions, leurs votes, les notes et l'Atelier, sans IA et sans coût.
+Oui, avec la loupe (ou Ctrl+K) : elle cherche dans les décisions et les idées, les notes, les messages et l'Atelier, sans IA et sans coût. Choisissez « Décisions et idées » pour ne garder que les décisions.
 
 **Exemple :** « Pourquoi a-t-on choisi bivouac-tech.com ? »
 
 ### C'est quoi, la veillée ?
 
-Un récap de la semaine du projet : étapes franchies, décisions prises, qui a débloqué quoi et prochain pas. Pratique pour reprendre le fil après quelques jours.
+Un récap de la semaine du projet, depuis lundi : étapes franchies, décisions prises, qui a débloqué quoi et prochain pas. Elle s'ouvre depuis « Pendant votre absence » (section « La semaine du projet »).
 
 ### C'est quoi, le chemin ?
 
@@ -352,12 +352,14 @@ Dans l'onglet Tâches du projet. Une tâche a un titre, une description, un resp
 | --- | --- |
 | Liste | Voir toutes les tâches d'un coup |
 | Tableau | Colonnes à faire / en cours / terminé, on déplace les cartes en les glissant |
-| Calendrier | Voir les échéances dans le temps, façon Notion |
-| Par personne | Voir qui porte quoi dans l'équipe |
+| Calendrier | Voir les échéances dans le temps, façon Notion (mode « J'ai l'habitude ») |
+| Par personne | Voir qui porte quoi dans l'équipe (mode « J'ai l'habitude ») |
+
+**Bon à savoir :** en mode « Je débute » (le réglage par défaut), seules Liste et Tableau sont proposées, et les tâches terminées sont masquées. Passez en « J'ai l'habitude » dans Paramètres → Affichage et écriture → Accompagnement pour tout voir.
 
 ### Puis-je trier et filtrer ?
 
-Oui. « Trier par » classe par tâche, échéance ou date de création ; un 2e clic inverse le sens. « Mes tâches » ne montre que les vôtres, et « Masquer terminées » allège la liste.
+Oui. « Trier par » (mode « J'ai l'habitude ») classe par tâche, échéance ou date de création ; un 2e clic inverse le sens. « Mes tâches » ne montre que les vôtres, et « Masquer terminées » allège la liste.
 
 ### Comment terminer, déplacer ou supprimer plusieurs tâches ?
 
@@ -398,7 +400,7 @@ Oui, dans le Camp de base : tâches de l'équipe à faire et tâches non attribu
 
 ### Y a-t-il un calendrier ?
 
-Oui, dans chaque projet (onglet Tâches → Calendrier). Il réunit les événements (réunions, rendez-vous), les tâches qui ont une échéance et les étapes du chemin, en vue mois ou semaine. On déplace une carte en la glissant.
+Oui, dans chaque projet (onglet Tâches → Calendrier, en mode « J'ai l'habitude »). Il réunit les événements (réunions, rendez-vous), les tâches qui ont une échéance et les étapes du chemin, en vue mois ou semaine. On déplace une carte en la glissant.
 
 ### Puis-je prendre des notes pour moi seul ?
 
@@ -584,7 +586,7 @@ Oui, dans Paramètres → Notifications et sons : sons des notifications, de l'a
 
 ### J'ai été absent, comment rattraper ?
 
-« Qu'est-ce que j'ai raté ? » résume ce qui a bougé depuis votre dernière visite du projet, en commençant par ce qui vous concerne : mentions, tâches qu'on vous a confiées, votes ouverts. Qui rédige ce résumé (BIVOUAC-TECH seul, sans IA, ou votre IA) se règle dans Paramètres → Mes IA. La veillée donne aussi le récap de la semaine.
+« Pendant votre absence » (Camp de base, ou menu ⋯ au téléphone) résume ce qui a bougé depuis votre dernière visite du projet, en commençant par ce qui vous attend : votes où votre voix manque, mentions non lues, demandes d'utilisation de votre IA. Ce compte est le même que celui d'Aujourd'hui. Viennent ensuite vos nouvelles tâches, ce qui a avancé, les conversations et la veillée (le récap de la semaine). Qui rédige le résumé (BIVOUAC-TECH seul, sans IA, ou votre IA) se règle dans Paramètres → Mes IA.
 
 ### Puis-je chercher partout ?
 

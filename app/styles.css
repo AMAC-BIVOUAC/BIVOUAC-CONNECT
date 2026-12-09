@@ -589,7 +589,7 @@ textarea { resize: vertical; }
 .ac-space { width: 24px; height: 24px; border-radius: var(--r-sm); background: var(--column); display: inline-grid; place-items: center; color: var(--muted); flex: none; }
 
 /* ---------- Notre projet ---------- */
-.hub-wrap { display: grid; grid-template-columns: minmax(0, 1fr) 320px; gap: 18px; align-items: start; }
+.hub-wrap { display: grid; grid-template-columns: minmax(0, 1fr); gap: 18px; align-items: start; } /* une colonne : plus d'activité récente (09/12) */
 @media (max-width: 1180px) { .hub-wrap { grid-template-columns: 1fr; } }
 .hub-activity { margin: 0; position: sticky; top: 0; max-height: calc(100vh - 220px); overflow-y: auto; }
 .hub-activity .act { grid-template-columns: 30px 1fr; }
@@ -3527,3 +3527,17 @@ body.guest-project #project-nav, .project.guest-view .atelier-link, .project.gue
   .tasks-body .t-extra:empty { display: none; }
   .bulk-bar .lbl-long { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; } /* la croix seule */
 }
+
+/* ===== Audit d'épuration (09/12) : un seul bouton plein par écran ===== */
+/* Le « + » du haut devient un bouton en contour : il ne concurrence plus le bouton principal de la page
+   (« + Tâche », « Ajouter un fichier », « Voter »…). Même taille, même place, même menu. */
+.create-btn { background: transparent; color: var(--on-navy); border: 2px solid var(--on-navy-muted); box-shadow: none; }
+.create-btn:hover { background: var(--navy-2); color: var(--card); }
+@media (max-width: 760px), (pointer: coarse) and (max-width: 1100px), (pointer: coarse) and (max-height: 500px) {
+  .create-btn { background: var(--card); color: var(--action); border-color: var(--action); }
+  .create-btn:hover { background: var(--card); color: var(--action-hover); border-color: var(--action-hover); }
+}
+
+/* ===== Mode « Je débute » (par défaut, décision d'équipe du 09/12) : fonctions avancées masquées ===== */
+/* « J'ai l'habitude » (Paramètres → Mon compte) les montre. Nouvelle fonction avancée = classe `lvl-adv` sur son bouton. */
+body.lvl-debutant .lvl-adv { display: none !important; }

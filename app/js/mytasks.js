@@ -113,7 +113,8 @@ B.openMyTasks = async (after) => {
 // Fenêtre « Mes tâches du jour », à l'ouverture de l'app
 // ---------------------------------------------------------------------
 
-B.todayTasksEnabled = () => store.get('today-tasks', true) !== false;
+// Désactivée par défaut depuis l'audit d'épuration (09/12) : aucune fenêtre ne s'ouvre seule. On l'active dans Paramètres.
+B.todayTasksEnabled = () => store.get('today-tasks', false) === true;
 B.setTodayTasksEnabled = (on) => store.set('today-tasks', Boolean(on));
 
 /** À l'ouverture : une fois par jour, seulement s'il y a des tâches urgentes */

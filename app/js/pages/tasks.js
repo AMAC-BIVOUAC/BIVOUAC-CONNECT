@@ -179,7 +179,11 @@ B.myTasksInProject = (pid) => B.tasksInProject(pid, B.me.id);
  *  (téléphone à part : la Liste y est la vue par défaut). Avant le 25/11 : un seul réglage pour tous les projets,
  *  repris comme valeur de départ ; le Calendrier n'était pas retenu. */
 const tasksViewKey = (pid) => `${B.isPhone() ? 'tasks-view-phone' : 'tasks-view'}:${pid}`;
-const tasksViewOf = (pid) => store.get(tasksViewKey(pid), null) ?? store.get(B.isPhone() ? 'tasks-view-phone' : 'tasks-view', B.isPhone() ? 'list' : 'kanban');
+const tasksViewOf = (pid) => {
+  const v = store.get(tasksViewKey(pid), null) ?? store.get(B.isPhone() ? 'tasks-view-phone' : 'tasks-view', B.isPhone() ? 'list' : 'kanban');
+  // Mode « Je débute » : Calendrier et Par personne sont des vues avancées (l'adresse …/taches/calendrier marche toujours)
+  return B.isBeginner() && ['calendar', 'people'].includes(v) ? (B.isPhone() ? 'list' : 'kanban') : v;
+};
 
 B.pages.tasks = async (el, p, sub) => {
   // Quatre vues : Tableau · Liste · Calendrier · Par personne. Le Calendrier a sa propre adresse
@@ -204,7 +208,7 @@ B.pages.tasks = async (el, p, sub) => {
   let who = store.get(`tasks-who:${p.id}`, '');
   if (who && who !== 'none' && !B.projectMembers(p.id).some((m) => m.id === who)) who = '';
   // « Masquer terminées » (Tableau, Liste, Par personne) et tri de la Liste : réglages de ce poste, par projet
-  let hideDone = store.get(`tasks-hide-done:${p.id}`, false) === true;
+  let hideDone = store.get(`tasks-hide-done:${p.id}`, true) !== false; // masquées par défaut (audit d'épuration, 09/12)
   let sort = store.get(`tasks-sort:${p.id}`, null);
   if (!sort || !SORTS[sort.col] || !['asc', 'desc'].includes(sort.dir)) sort = null;
   // « Trier par » du Tableau et de Par personne (un seul réglage pour les deux vues), à l'intérieur de chaque colonne / personne
@@ -214,21 +218,21 @@ B.pages.tasks = async (el, p, sub) => {
   el.innerHTML = `
     <div class="tasks">
       <div class="tasks-head">
-        <h2>${esc(p.name)}</h2>
-        <button class="btn small sort-btn" id="sort-btn" aria-haspopup="menu" aria-expanded="false"></button>
+        <h2 class="sr-only">${esc(p.name)}</h2>
+        <button class="btn small sort-btn lvl-adv" id="sort-btn" aria-haspopup="menu" aria-expanded="false"></button>
         <button class="btn small hide-done-btn" id="hide-done" aria-pressed="false"></button>
         <div class="seg">
           <button data-v="kanban">${icon('kanban', 15)} ${tr('Tableau')}</button>
           <button data-v="list">${icon('list', 15)} ${tr('Liste')}</button>
-          <button data-v="calendar">${icon('calendar', 15)} ${tr('Calendrier')}</button>
-          <button data-v="people">${icon('users', 15)} ${tr('Par personne')}</button>
+          <button data-v="calendar" class="lvl-adv">${icon('calendar', 15)} ${tr('Calendrier')}</button>
+          <button data-v="people" class="lvl-adv">${icon('users', 15)} ${tr('Par personne')}</button>
         </div>
         <button class="btn primary small" id="new-task">${icon('plus', 15)} ${tr('Tâche')}</button>
         <div class="tasks-phone-bar">
           <label class="sr-only" for="view-select">${tr('Vue')}</label>
           <select id="view-select" class="pill-select">
             <option value="list">${tr('Liste')}</option><option value="kanban">${tr('Tableau')}</option>
-            <option value="calendar">${tr('Calendrier')}</option><option value="people">${tr('Par personne')}</option>
+            ${B.isBeginner() ? '' : `<option value="calendar">${tr('Calendrier')}</option><option value="people">${tr('Par personne')}</option>`}
           </select>
           <button class="btn small pill" id="who-toggle" aria-expanded="false">${icon('filter', 15)} <span id="who-label">${tr('Tout le monde')}</span></button>
         </div>

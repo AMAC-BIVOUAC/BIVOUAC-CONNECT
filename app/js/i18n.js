@@ -2741,6 +2741,14 @@ const EN = {
   'Supprimer ces {n} tâches ?': 'Delete these {n} tasks?',
   '({n} autre n’est pas à vous : elle reste.)': '({n} other one is not yours: it stays.)',
   '({n} autres ne sont pas à vous : elles restent.)': '({n} others are not yours: they stay.)',
+  // Audit d'épuration (09/12)
+  "Autour du feu, ce que l’équipe a fait depuis lundi.": "Around the fire, what the team has done since Monday.",
+  "Toutes les tâches du projet": "All project tasks",
+  "{n} sans responsable": "{n} unassigned",
+  "L’essentiel seulement, avec des suggestions. Les vues et réglages avancés sont masqués.": "Just the essentials, with suggestions. Advanced views and settings are hidden.",
+  "Toutes les fonctions : vues Calendrier et Par personne, tri des tâches, journal des Documents.": "Every feature: Calendar and By person views, task sorting, Documents log.",
+  "La semaine du projet": "The project's week",
+  "Ce que l’équipe a fait depuis lundi": "What the team has done since Monday",
 };
 // ---- fin du dictionnaire
 

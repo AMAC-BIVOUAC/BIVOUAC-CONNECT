@@ -56,8 +56,8 @@ B.pages.project = async (view, [pid, tab = 'projet', sub]) => {
           <h1>${esc(p.name)}</h1>
           <p>${tr('{n} membres', { n: humans + p.aiCount })} (${tr(humans > 1 ? '{n} humains' : '{n} humain', { n: humans })} · ${tr('{n} IA', { n: p.aiCount })})</p>
         </div>
-        <button class="btn small missed-btn" id="missed" title="${tr('Un résumé de ce qui s\'est passé depuis votre dernière visite')}">${icon('spark', 15)} ${tr('Pendant votre absence')}<span class="unread-badge hidden" data-unread="missed:${pid}"></span></button>
-        ${B.canInvite(pid) ? `<button class="btn small" id="invite">${icon('userplus', 15)} ${tr('Inviter')}</button>` : ''}
+        <!-- Plus de boutons « Pendant votre absence » ni « Inviter » ici (audit d'épuration, 09/12) : ils sont dans le Camp de base,
+             l'onglet Équipe, le bouton + et le menu ⋯ ; ils se répétaient sur les 6 onglets -->
         <button class="create-btn proj-plus" id="proj-plus" type="button" aria-label="${tr('Créer')}" title="${tr('Créer')}">${icon('plus', 22)}</button>
         <button class="icon-btn proj-more" id="proj-more" aria-label="${tr('Plus d’options pour ce projet')}">${icon('more', 20)}</button>
       </header>
@@ -72,7 +72,6 @@ B.pages.project = async (view, [pid, tab = 'projet', sub]) => {
   document.body.classList.toggle('guest-project', !!guestCh);
   B.onLeave(() => document.body.classList.remove('guest-project'));
   if (guestCh) {
-    $('#missed', view)?.remove();
     view.querySelector('.project-title p').textContent = tr('Vous êtes invité dans un seul salon de ce projet.');
   }
   const tabsNav = $('.tabs', view), onTab = $('.tabs a.on', view);
@@ -80,8 +79,6 @@ B.pages.project = async (view, [pid, tab = 'projet', sub]) => {
     const left = onTab.getBoundingClientRect().left - tabsNav.getBoundingClientRect().left + tabsNav.scrollLeft;
     tabsNav.scrollLeft = Math.max(0, left - (tabsNav.clientWidth - onTab.offsetWidth) / 2);
   }
-  $('#invite', view)?.addEventListener('click', () => B.openInvite(pid));
-  $('#missed', view)?.addEventListener('click', () => (location.hash = `#/p/${pid}/projet/absence`));
   $('#proj-more', view).onclick = (e) => B.projectMoreMenu(e.currentTarget, pid);
   $('#proj-plus', view).onclick = (e) => B.openCreate(e); // téléphone : le « + » reste en haut dans un projet (v0.8.86)
   B.enterProject(pid); // retient ma visite précédente (point de départ du résumé)

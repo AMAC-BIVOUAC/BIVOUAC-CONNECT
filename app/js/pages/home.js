@@ -32,13 +32,14 @@ B.pages.home = async (view) => {
   // Téléphone (lot 5, Apo 29/11) : on ne garde que le cadran « Bonjour » sur la scène ; « Voir ma journée » montre le reste
   // (prochains pas, ce qui vous attend, projets). Choix retenu sur l'appareil. Sur ordinateur, tout est toujours affiché.
   const dayBtn = $('#today-day-btn', view);
+  // Ouverte par défaut depuis l'audit d'épuration (09/12) : les tâches se voient sans toucher le bouton
   const paintDay = () => {
-    const open = store.get('today:day-open', false) === true;
+    const open = store.get('today:day-open', true) !== false;
     $('.page.today', view).classList.toggle('show-day', open);
     dayBtn.textContent = open ? tr('Masquer ma journée') : tr('Voir ma journée');
     dayBtn.setAttribute('aria-expanded', String(open));
   };
-  dayBtn.onclick = () => { store.set('today:day-open', !(store.get('today:day-open', false) === true)); paintDay(); };
+  dayBtn.onclick = () => { store.set('today:day-open', store.get('today:day-open', true) === false); paintDay(); };
   paintDay();
   B.bindRobotHead?.($('.today-hello', view)); // visage du robot qui s'anime et réagit (robot.js)
   B.mountAmbiance?.(view); // fond animé (montagnes, chamois, feu de camp, marmotte) et son d'ambiance — ambiance.js

@@ -125,7 +125,7 @@ B.pages.docs = async (el, p, { channel = null } = {}) => {
         <nav class="crumbs" aria-label="${tr('Dossiers')}"></nav>
         <span class="docs-bar-actions">
           <button class="link small docs-trash-btn" id="doc-trash" title="${tr('Documents supprimés depuis moins de 30 jours : on peut les récupérer')}">${icon('trash', 15)} ${tr('Corbeille')}</button>
-          ${B.isManager(p.id) ? `<button class="link small docs-journal-btn" id="doc-journal" title="${tr('Qui a ajouté, modifié, déplacé ou supprimé quoi, et quand (visible du Créateur et des Administrateurs)')}">${icon('clock', 15)} ${tr('Journal')}</button>` : ''}
+          ${B.isManager(p.id) ? `<button class="link small docs-journal-btn lvl-adv" id="doc-journal" title="${tr('Qui a ajouté, modifié, déplacé ou supprimé quoi, et quand (visible du Créateur et des Administrateurs)')}">${icon('clock', 15)} ${tr('Journal')}</button>` : ''}
           <button class="btn small" id="new-folder">${icon('folder', 16)} ${tr('Nouveau dossier')}</button>
         </span>
       </div>`}

@@ -1,5 +1,5 @@
 // =====================================================================
-// « Carnet de route » (ex « Tout le projet ») — le chemin (sommet + étapes), décisions, idées, activité
+// « Carnet de route » (ex « Tout le projet ») — le chemin (sommet + étapes), décisions, idées
 // 22/11 (Amaury) : « Objectifs » et « Feuille de route » fusionnent en « Le chemin » : le sommet = l'objectif final
 // (un seul objectif par projet, migration 033), les étapes se lisent de bas en haut, « étape majeure » = items.major.
 // Ancien onglet « Notre projet ». Depuis la refonte (livraison 2), il s'ouvre à la demande
@@ -23,11 +23,9 @@ B.pages.hub = async (el, p) => {
         ${type === 'milestone' ? `<div class="path-tools">
           <button class="btn small" data-path-short aria-pressed="false">${icon('shrink', 14)} <span></span></button>
           <button class="btn small" data-path-hide-done aria-pressed="false">${icon('check', 14)} <span></span></button></div>` : ''}</div>
-      <p class="muted small">${tr(t.hint)}</p>
       ${type === 'milestone' ? '<div class="hub-summit"></div>' : ''}
       <ul class="items"></ul>
       ${type === 'milestone' ? '<details class="archived done-steps hidden"><summary></summary><ul class="items"></ul></details>' : ''}
-      ${type === 'milestone' ? `<div class="path-start">${icon('flag', 14).replace('<svg', '<svg aria-hidden="true"')} ${tr('Départ')}</div>` : ''}
       <details class="archived hidden"><summary></summary><ul class="items archived-list"></ul></details>
       <form class="add-item">
         <input placeholder="${tr(t.placeholder)}" maxlength="200" aria-label="${tr(t.placeholder)}" />
@@ -36,27 +34,9 @@ B.pages.hub = async (el, p) => {
       </form>
       ${type === 'decision' ? `<button class="link small new-vote" data-new-vote>${icon('users', 14)} ${tr('…ou soumettre une décision au vote')}</button>` : ''}
     </section>`).join('')}</div>
-    <aside class="card hub-activity">
-      <div class="card-head"><h2>${tr('Activité récente')}</h2></div>
-      <div class="activity" id="hub-activity"><div class="loading">${tr('Chargement…')}</div></div>
-    </aside></div>`;
-
-  // Activité récente de CE projet (en direct)
-  const ACT_ICONS = { ai: 'spark', task: 'checksq', done: 'check', idea: 'bulb', objective: 'target', decision: 'decision', milestone: 'route', file: 'file', member: 'userplus', event: 'calendar' };
-  const loadActivity = async () => {
-    const box = $('#hub-activity', el);
-    if (!box) return;
-    const { data } = await B.sb.from('activity').select('*').eq('project_id', p.id)
-      .order('created_at', { ascending: false }).limit(15);
-    box.innerHTML = (data || []).length
-      ? data.map((a) => `<div class="act">
-          <span class="act-ico ${esc(a.icon)}">${icon(ACT_ICONS[a.icon] || 'spark', 16)}</span>
-          <span class="act-text" translate="no">${esc(a.text)}</span>
-          <span class="act-time">${timeAgo(a.created_at)}</span></div>`).join('')
-      : `<p class="muted small">${tr("Rien pour l'instant. Ce qui se passe dans le projet apparaîtra ici.")}</p>`;
-  };
-  loadActivity();
-  B.live('hub-act', 'activity', `project_id=eq.${p.id}`, debounce(loadActivity, 400), 'INSERT');
+  </div>`;
+  // Plus de colonne « Activité récente » ni de textes d'aide permanents (audit d'épuration, 09/12) : ce qui s'est passé est
+  // dans « Pendant votre absence » (un seul récap) ; la colonne répétait « Claude a répondu dans l'Atelier IA ».
 
   let items = [];
   let votes = [];   // voix sur les décisions soumises au vote (migration 016)

@@ -200,7 +200,7 @@ B.renderVeillee = async (el, p) => {
   box.innerHTML = `
     <div class="veillee-fire" aria-hidden="true">🔥</div>
     <p class="veillee-intro">${nothing ? tr('Semaine calme autour du feu. Le prochain pas vous attend.')
-      : tr('Autour du feu, ce que l’équipe a fait ces 7 derniers jours.')}</p>
+      : tr('Autour du feu, ce que l’équipe a fait depuis lundi.')}</p>
     <section class="card"><h3>${icon('route', 16)} ${tr('Étapes franchies')}</h3>${li(r.steps, (x) => `<li translate="no">${esc(x.text)}</li>`)}</section>
     <section class="card"><h3>${icon('decision', 16)} ${tr('Décisions prises')}</h3>${li(r.decisions, (d) => `<li><span translate="no">${esc(d.title)}</span>${d.followup_type === 'none' ? ` <small class="muted">· ${tr('classée sans suite')}</small>` : ''}</li>`)}</section>
     <section class="card"><h3>${icon('checksq', 16)} ${tr('Qui a fait avancer quoi')}</h3>${li([...r.byWho], ([uid, n]) => `<li><strong translate="no">${esc(B.person(uid).display_name)}</strong> · ${tr(n > 1 ? '{n} tâches terminées' : '{n} tâche terminée', { n })}</li>`)}</section>
