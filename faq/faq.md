@@ -1,6 +1,6 @@
 # Questions fréquentes
 
-Bêta privée · version 0.9.20 · mise à jour le 13/12/2026
+Bêta privée · version 0.9.21 · mise à jour le 13/12/2026
 
 BIVOUAC-TECH réunit au même endroit une petite équipe et ses IA : discussion, vocal, tâches, documents, décisions et objectif commun. Cette page liste tout ce qu'on peut y faire.
 
