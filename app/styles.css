@@ -1841,8 +1841,8 @@ input[type="checkbox"], input[type="radio"] { accent-color: var(--teal); }
   select, textarea, input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="color"]):not([type="file"]) { min-height: var(--touch); }
   .btn:not(.tiny):not(.link), .composer .send { min-width: var(--touch); }
   h1 { font-size: var(--fs-title-sm); }
-  :where(.icon-btn, .tick, .btn.tiny, .link, .toast-close, .read-indicator, .menu-btn, .avatar-link, .pill, .who-chip, .cal-chip, .crumb, .mytask-title, .team-row > a, .reaction, .notif small a, .summit-title, .major-check, .thread-link, .weather-chip, .ambient-line .btn) { position: relative; }
-  :where(.icon-btn, .tick, .btn.tiny, .link, .toast-close, .read-indicator, .menu-btn, .avatar-link, .pill, .who-chip, .cal-chip, .crumb, .mytask-title, .team-row > a, .reaction, .notif small a, .summit-title, .major-check, .thread-link, .weather-chip, .ambient-line .btn)::after {
+  :where(.icon-btn, .tick, .btn.tiny, .link, .toast-close, .read-indicator, .menu-btn, .avatar-link, .pill, .who-chip, .cal-chip, .crumb, .mytask-title, .team-row > a, .reaction, .notif small a, .summit-title, .major-check, .thread-link, .weather-chip, .ambient-line .btn, .t-label) { position: relative; }
+  :where(.icon-btn, .tick, .btn.tiny, .link, .toast-close, .read-indicator, .menu-btn, .avatar-link, .pill, .who-chip, .cal-chip, .crumb, .mytask-title, .team-row > a, .reaction, .notif small a, .summit-title, .major-check, .thread-link, .weather-chip, .ambient-line .btn, .t-label)::after {
     content: ''; position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%);
     width: max(100%, var(--touch)); height: max(100%, var(--touch));
   }
@@ -3552,3 +3552,26 @@ body.guest-project #project-nav, .project.guest-view .atelier-link, .project.gue
 /* ===== Mode « Je débute » (par défaut, décision d'équipe du 09/12) : fonctions avancées masquées ===== */
 /* « J'ai l'habitude » (Paramètres → Mon compte) les montre. Nouvelle fonction avancée = classe `lvl-adv` sur son bouton. */
 body.lvl-debutant .lvl-adv { display: none !important; }
+
+/* ===== Tâches : étape du chemin, priorité, labels (v0.9.20, migration 061) ===== */
+/* Petites étiquettes sous le titre d'une tâche (B.taskTagsHtml) : rien quand la tâche n'a ni étape, ni priorité, ni label. */
+.t-tags { display: flex; flex-wrap: wrap; align-items: center; gap: var(--s-1); min-width: 0; }
+.task-card .t-tags { flex: 1 1 100%; padding-left: 30px; }
+.task-table .t-tags { margin-top: var(--s-1); }
+.t-row .t-tags { flex: 1 1 100%; padding-left: calc(24px + var(--s-3)); }
+.t-prio, .t-step, .t-label { display: inline-flex; align-items: center; gap: var(--s-1); max-width: 100%; min-width: 0;
+  font: inherit; font-size: var(--fs-label); font-weight: var(--fw-strong); line-height: 1.5; padding: 0 var(--s-2); border-radius: var(--r-sm); }
+.t-prio.high { background: var(--orange-soft); color: var(--title-decide); }
+.t-prio.low { background: var(--column); color: var(--muted); }
+.t-step { background: var(--teal-soft); color: var(--link); }
+.t-step > span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.t-label { background: var(--card); color: var(--tag-neutral); border: 1px solid var(--line-strong); cursor: pointer; }
+.t-label:hover { border-color: var(--link); color: var(--link); }
+.tk-label-picks { display: flex; flex-wrap: wrap; gap: var(--s-1); margin-top: var(--s-2); }
+.label-filter { display: flex; align-items: center; gap: var(--s-2); margin: -4px 0 14px; font-size: var(--fs-small); color: var(--muted); }
+.label-filter b { color: var(--text); }
+/* Fenêtre d'une étape : ses tâches (camp.js, openStep) */
+.step-tasks { display: grid; gap: var(--s-1); margin-top: var(--s-3); }
+.step-tasks:empty { display: none; }
+.step-tasks h3 { font-size: var(--fs-small); color: var(--title-info); margin: 0; }
+.step-tasks .btn.dashed { justify-self: start; margin-top: var(--s-2); }

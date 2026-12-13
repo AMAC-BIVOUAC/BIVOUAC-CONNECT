@@ -24,9 +24,48 @@ const SORTS = {
 /** « Trier par » du Tableau et de Par personne : choix du menu et texte de chaque sens (croissant, décroissant) */
 const BOARD_SORTS = [
   ['title', 'Tâche', 'De A à Z', 'De Z à A'],
+  ['priority', 'Priorité', 'Haute d\'abord', 'Basse d\'abord'],
   ['due', 'Échéance', 'La plus proche d\'abord', 'La plus lointaine d\'abord'],
   ['created', 'Date de création', 'La plus ancienne d\'abord', 'La plus récente d\'abord']
 ];
+
+/** Priorité d'une tâche (migration 061) : « normale » par défaut, rien n'est affiché pour elle */
+const PRIORITIES = [
+  ['high', 'Haute'],
+  ['normal', 'Normale'],
+  ['low', 'Basse']
+];
+SORTS.priority = (t) => ({ high: 0, normal: 1, low: 2 })[t.priority || 'normal'];
+
+/**
+ * Étapes du chemin d'un projet (étapes + sommet), pour rattacher une tâche (migration 061).
+ * Ordre du chemin : date prévue d'abord, puis création ; le sommet à la fin.
+ */
+B.loadSteps = async (pid) => {
+  const { data, error } = await B.sb.from('items').select('id, project_id, type, title, done, archived_at, due_date, created_at, major')
+    .eq('project_id', pid).in('type', ['milestone', 'objective']);
+  if (error) { console.warn(error); return []; }
+  const rank = (s) => (s.type === 'objective' ? 1 : 0);
+  return (data || []).filter((s) => s.project_id === pid && ['milestone', 'objective'].includes(s.type))
+    .sort((a, b) => rank(a) - rank(b) || (a.due_date || '9999').localeCompare(b.due_date || '9999') || (a.created_at || '').localeCompare(b.created_at || ''));
+};
+/** Labels d'une saisie « bug, zone:village » : sans espaces en trop ni doublons (la base nettoie aussi) */
+const parseLabels = (text) => {
+  const out = [];
+  for (const raw of String(text || '').split(',')) {
+    const l = raw.trim().replace(/\s+/g, ' ');
+    if (l && !out.some((x) => x.toLowerCase() === l.toLowerCase())) out.push(l.slice(0, 30));
+  }
+  return out.slice(0, 8);
+};
+/** Petites étiquettes sous le titre : priorité (si pas normale), étape du chemin, labels. Vide si rien. */
+B.taskTagsHtml = (t, steps = []) => {
+  const prio = t.priority && t.priority !== 'normal' ? `<span class="t-prio ${t.priority}">${tr(t.priority === 'high' ? 'Priorité haute' : 'Priorité basse')}</span>` : '';
+  const st = t.step_id ? steps.find((s) => s.id === t.step_id) : null;
+  const step = st ? `<span class="t-step" title="${esc(tr('Fait avancer l’étape « {title} »', { title: st.title }))}">${icon('flag', 12)}<span translate="no">${esc(st.title)}</span></span>` : '';
+  const labels = (t.labels || []).map((l) => `<button type="button" class="t-label" data-label="${esc(l)}" title="${esc(tr('Voir les tâches « {label} »', { label: l }))}" translate="no">${esc(l)}</button>`).join('');
+  return prio || step || labels ? `<span class="t-tags">${prio}${step}${labels}</span>` : '';
+};
 
 /** IA qui s'occupe d'une tâche (« Confier à une IA », migration 058) : { provider, owner } ou null */
 const taskAi = (t) => (t.ai_provider && t.ai_owner && PROVIDERS[t.ai_provider] ? { provider: t.ai_provider, owner: B.person(t.ai_owner) } : null);
@@ -57,6 +96,13 @@ B.openTask = (task, after) => {
       <div><label for="tk-due">${tr('Échéance')}</label><input id="tk-due" type="date" value="${task.due_date || ''}" /></div>
       <div><label for="tk-status">${tr('Statut')}</label><select id="tk-status">${STATUSES.map(([v, l]) => `<option value="${v}" ${v === (task.status || 'todo') ? 'selected' : ''}>${tr(l)}</option>`).join('')}</select></div>
     </div>
+    <div class="form-row">
+      <div><label for="tk-step">${tr('Étape du chemin')}</label><select id="tk-step"><option value="">${tr('— Aucune —')}</option></select></div>
+      <div class="lvl-adv"><label for="tk-prio">${tr('Priorité')}</label><select id="tk-prio">${PRIORITIES.map(([v, l]) => `<option value="${v}" ${v === (task.priority || 'normal') ? 'selected' : ''}>${tr(l)}</option>`).join('')}</select></div>
+    </div>
+    <div class="lvl-adv tk-labels-field"><label for="tk-labels">${tr('Labels')}</label>
+      <input id="tk-labels" maxlength="260" autocomplete="off" value="${esc((task.labels || []).join(', '))}" placeholder="${tr('ex. bug, zone:village, perf')}" />
+      <div class="tk-label-picks" hidden></div></div>
     ${isNew ? '' : `<div class="tk-remind-row"><button type="button" class="btn small" id="tk-remind" aria-expanded="false" aria-controls="tk-remind-box">${icon('bell', 15)} ${tr('Me rappeler')}</button>
       <button type="button" class="btn small" id="tk-agenda" title="${tr('Une copie dans votre agenda (Google, Outlook, iPhone…) : elle ne suit pas les changements faits ici')}">${icon('calendar', 15)} ${tr('Ajouter à mon agenda')}</button></div>
     <div class="tk-remind-box" id="tk-remind-box" hidden>
@@ -75,6 +121,34 @@ B.openTask = (task, after) => {
     </div>`, { wide: true });
   B.growTextarea($('#tk-desc', m));
   $('[data-close]', m).onclick = B.closeModal;
+  // Étapes du chemin et labels déjà utilisés dans le projet (lus à l'ouverture : la fenêtre s'affiche sans attendre)
+  (async () => {
+    const [steps, { data: others }] = await Promise.all([B.loadSteps(task.project_id),
+      B.sb.from('tasks').select('labels').eq('project_id', task.project_id)]);
+    const sel = $('#tk-step', m);
+    if (!sel?.isConnected) return;
+    const keep = steps.filter((s) => !s.archived_at || s.id === task.step_id);
+    sel.dataset.ready = '1';
+    sel.insertAdjacentHTML('beforeend', keep.map((s) => `<option value="${s.id}" ${s.id === task.step_id ? 'selected' : ''}>${esc((s.type === 'objective' ? '⛳ ' : s.done ? '✓ ' : '') + s.title)}</option>`).join(''));
+    // Labels déjà utilisés : un clic les ajoute (une seule façon de les écrire pour toute l'équipe)
+    const used = [...new Set((others || []).flatMap((x) => x.labels || []))].sort((a, b) => a.localeCompare(b, B.locale()));
+    const box = $('.tk-label-picks', m);
+    const input = $('#tk-labels', m);
+    const paint = () => {
+      const mine = parseLabels(input.value).map((l) => l.toLowerCase());
+      const rest = used.filter((l) => !mine.includes(l.toLowerCase())).slice(0, 12);
+      box.hidden = !rest.length;
+      box.innerHTML = rest.map((l) => `<button type="button" class="t-label" data-add="${esc(l)}" translate="no">+ ${esc(l)}</button>`).join('');
+    };
+    box.onclick = (e) => {
+      const b = e.target.closest('[data-add]');
+      if (!b) return;
+      input.value = parseLabels(`${input.value},${b.dataset.add}`).join(', ');
+      paint();
+    };
+    input.addEventListener('input', paint);
+    paint();
+  })();
   let dropAi = false;
   $('#tk-ai-off', m)?.addEventListener('click', (e) => { dropAi = true; e.currentTarget.closest('.tk-ai-line').remove(); });
   // Mes rappels de cette tâche (pour moi seulement, v0.9.16) : « Rappel prévu … · Annuler »
@@ -140,6 +214,10 @@ B.openTask = (task, after) => {
       assignee_id: assignee,
       due_date: $('#tk-due', m).value || null,
       status: $('#tk-status', m).value,
+      // étapes pas encore lues (enregistrement très rapide) : on garde celle de la tâche
+      step_id: $('#tk-step', m).dataset.ready ? ($('#tk-step', m).value || null) : (task.step_id || null),
+      priority: $('#tk-prio', m).value || 'normal',
+      labels: parseLabels($('#tk-labels', m).value),
       ...(dropAi ? { ai_provider: null, ai_owner: null } : {})
     };
     const q = isNew ? B.sb.from('tasks').insert(row) : B.sb.from('tasks').update(row).eq('id', task.id);
@@ -202,6 +280,9 @@ B.pages.tasks = async (el, p, sub) => {
   if (openId && view === 'calendar') view = phone ? 'list' : 'kanban'; // la tâche s'ouvre sur une vue de la liste
   if (!['list', 'people', 'calendar'].includes(view)) view = 'kanban';
   let tasks = [];
+  let steps = []; // étapes du chemin, pour afficher celle de chaque tâche (migration 061)
+  // Filtre par label (clic sur un label d'une tâche), réglage de ce poste, par projet
+  let label = store.get(`tasks-label:${p.id}`, '');
   // Tâches sélectionnées (cases carrées) : Déplacer vers… / Supprimer, en une fois. Gardées en changeant de vue.
   const selected = new Set();
   // Filtre par personne (réglage de ce poste, par projet) : '' = tout le monde, 'none' = sans responsable
@@ -238,6 +319,7 @@ B.pages.tasks = async (el, p, sub) => {
         </div>
       </div>
       <div class="who-filter" role="group" aria-label="${tr('Filtrer par personne')}"></div>
+      <div class="label-filter" hidden></div>
       <div class="bulk-bar" role="toolbar" aria-label="${tr('Tâches sélectionnées')}" hidden></div>
       <div class="tasks-body"></div>
       <button class="fab" id="fab-task">${icon('plus', 20)} ${tr('Tâche')}</button>
@@ -351,12 +433,23 @@ B.pages.tasks = async (el, p, sub) => {
       + chip('none', tr('Sans responsable'), count(B.taskUnassigned));
   }
   const isLate = (t) => t.due_date && t.status !== 'done' && t.due_date < new Date().toISOString().slice(0, 10);
-  const shown = () => tasks.filter((x) => (!hideDone || x.status !== 'done') && (!who || (who === 'none' ? B.taskUnassigned(x) : x.assignee_id === who)));
+  const hasLabel = (x) => !label || (x.labels || []).some((l) => l.toLowerCase() === label.toLowerCase());
+  const shown = () => tasks.filter((x) => (!hideDone || x.status !== 'done') && hasLabel(x) && (!who || (who === 'none' ? B.taskUnassigned(x) : x.assignee_id === who)));
+  /** Bandeau du filtre par label : « Label : bug ✕ » (seulement quand un label est choisi) */
+  const paintLabelFilter = () => {
+    const box = $('.label-filter', el);
+    box.hidden = !label || view === 'people';
+    box.innerHTML = box.hidden ? '' : `<span>${tr('Label')} :</span> <b translate="no">${esc(label)}</b>
+      <button type="button" class="btn small" data-label-off title="${tr('Voir toutes les tâches')}">${icon('x', 13)}<span class="lbl-long">${tr('Retirer le filtre')}</span></button>`;
+  };
+  const setLabel = (l) => { label = l; store.set(`tasks-label:${p.id}`, l); render(); };
+  $('.label-filter', el).addEventListener('click', (e) => { if (e.target.closest('[data-label-off]')) setLabel(''); });
 
   async function load() {
-    const { data, error } = await B.sb.from('tasks').select('*').eq('project_id', p.id).order('position');
+    const [{ data, error }, st] = await Promise.all([B.sb.from('tasks').select('*').eq('project_id', p.id).order('position'), B.loadSteps(p.id)]);
     if (error) return B.error(error);
     tasks = data;
+    steps = st;
     for (const id of [...selected]) if (!tasks.some((t) => t.id === id)) selected.delete(id);
     render();
   }
@@ -367,6 +460,7 @@ B.pages.tasks = async (el, p, sub) => {
     return `<div class="task-card ${t.status}${on ? ' selected' : ''}" draggable="true" data-id="${t.id}">
       ${selBox(t, on)}
       <span class="task-title">${B.taskCodeHtml(t.title)}<span translate="no">${esc(B.taskTitleText(t.title))}</span></span>
+      ${B.taskTagsHtml(t, steps)}
       <span class="task-meta">
         ${finishBtn(t)}
         ${t.due_date ? `<span class="due ${late ? 'late' : ''}">${icon('calendar', 12)} ${fmtDate(t.due_date)}</span>` : ''}
@@ -377,6 +471,7 @@ B.pages.tasks = async (el, p, sub) => {
 
   function render() {
     paintBulk();
+    paintLabelFilter();
     $$('.seg button', el).forEach((b) => { b.classList.toggle('on', b.dataset.v === view); b.setAttribute('aria-pressed', String(b.dataset.v === view)); });
     $('.who-filter', el).hidden = view === 'people'; // la vue Par personne montre déjà tout le monde
     $('#sort-btn', el).hidden = !['kanban', 'people'].includes(view); // la Liste se trie par ses en-têtes
@@ -395,7 +490,7 @@ B.pages.tasks = async (el, p, sub) => {
       bindDnd();
     } else if (view === 'list' && phone) {
       body.innerHTML = tasks.length ? phoneList(tasks)
-        : `<div class="empty">${icon('checksq', 30)}<p>${who || hideDone ? tr('Aucune tâche pour ce filtre.') : tr('Aucune tâche. Créez-en une, ou transformez une idée de « Camp de base ».')}</p></div>`;
+        : `<div class="empty">${icon('checksq', 30)}<p>${who || hideDone || label ? tr('Aucune tâche pour ce filtre.') : tr('Aucune tâche. Créez-en une, ou transformez une idée de « Camp de base ».')}</p></div>`;
     } else if (view === 'list') {
       const head = (col, label) => {
         const on = sort?.col === col;
@@ -409,14 +504,14 @@ B.pages.tasks = async (el, p, sub) => {
           const ai = taskAi(t);
           return `<tr data-id="${t.id}" class="${t.status}${selected.has(t.id) ? ' selected' : ''}">
             <td class="sel-col">${selBox(t, selected.has(t.id))}</td>
-            <td class="task-title">${B.taskCodeHtml(t.title)}<span translate="no">${esc(B.taskTitleText(t.title))}</span></td>
+            <td class="task-title">${B.taskCodeHtml(t.title)}<span translate="no">${esc(B.taskTitleText(t.title))}</span>${B.taskTagsHtml(t, steps)}</td>
             <td><span class="status s-${t.status}">${tr(STATUSES.find((x) => x[0] === t.status)[1])}</span></td>
             <td class="t-who">${who ? `${avatar(who, 22)} <span translate="no">${esc(who.display_name)}</span>` : ''}${ai ? `<span class="task-ai-name">${aiAvatar(ai.provider, 22, ai.owner)} <span translate="no">${esc(aiName(ai.provider, ai.owner))}</span></span>` : ''}${who || ai ? '' : '<span class="muted">—</span>'}</td>
             <td>${t.due_date ? `<span class="due ${isLate(t) ? 'late' : ''}">${fmtDate(t.due_date)}</span>` : '<span class="muted">—</span>'}</td>
             <td class="t-created">${t.created_at ? `<span title="${esc(new Date(t.created_at).toLocaleString(B.locale()))}">${fmtDate(localDay(t.created_at))}</span>` : '<span class="muted">—</span>'}</td>
             <td class="t-end">${finishBtn(t)}</td></tr>`;
         }).join('')}</tbody></table>`
-        : `<div class="empty">${icon('checksq', 30)}<p>${who || hideDone ? tr('Aucune tâche pour ce filtre.') : tr('Aucune tâche. Créez-en une, ou transformez une idée de « Camp de base ».')}</p></div>`;
+        : `<div class="empty">${icon('checksq', 30)}<p>${who || hideDone || label ? tr('Aucune tâche pour ce filtre.') : tr('Aucune tâche. Créez-en une, ou transformez une idée de « Camp de base ».')}</p></div>`;
     }
   }
 
@@ -444,6 +539,7 @@ B.pages.tasks = async (el, p, sub) => {
       return `<div class="t-row ${t.status}${on ? ' selected' : ''}" data-id="${t.id}">
         ${selBox(t, on)}
         <button class="t-title task-title">${B.taskCodeHtml(t.title)}<span translate="no">${esc(B.taskTitleText(t.title))}</span></button>
+        ${B.taskTagsHtml(t, steps)}
         <span class="t-extra">${t.due_date && t.status !== 'done' ? B.dueHtml(t.due_date) : ''}${whoIcons(t, 24, { skipMe: true })}${finishBtn(t)}</span></div>`;
     };
     const mine = list.filter((t) => t.assignee_id === B.me.id && t.status !== 'done');
@@ -540,6 +636,8 @@ B.pages.tasks = async (el, p, sub) => {
       store.set(`tasks-sort:${p.id}`, sort);
       return render();
     }
+    const lb = e.target.closest('[data-label]');
+    if (lb) return setLabel(label.toLowerCase() === lb.dataset.label.toLowerCase() ? '' : lb.dataset.label);
     const add = e.target.closest('.col-add');
     if (add) return B.openTask(draft(add.dataset.status), load);
     // Vision globale : clic sur une personne = ses tâches en Kanban

@@ -546,10 +546,33 @@ function openStep(p, s, load) {
       ${state !== 'gone' ? `<button class="btn" data-act="edit">${icon('edit', 15)} ${tr('Modifier')}</button>` : ''}
       ${back}
     </div>
+    <section class="step-tasks" aria-live="polite"></section>
     ${!manager && state !== 'todo' ? `<p class="muted small">${tr('Seuls le Créateur et les Administrateurs peuvent revenir en arrière sur une étape.')}</p>` : ''}
     ${manager && state === 'todo' ? `<p class="muted small">${tr('Une étape abandonnée reste visible dans l’historique du chemin.')}</p>` : ''}
     <div class="actions"><span class="spacer"></span><button class="btn" data-close>${tr('Fermer')}</button></div>`);
   $('[data-close]', m).onclick = B.closeModal;
+  // Tâches rattachées à cette étape (migration 061) : ce qu'il reste à faire pour la franchir
+  (async () => {
+    const box = $('.step-tasks', m);
+    const { data, error } = await B.sb.from('tasks').select('*').eq('project_id', p.id).eq('step_id', s.id);
+    if (!box?.isConnected) return;
+    if (error) return console.warn(error);
+    const list = (data || []).filter((t) => t.step_id === s.id);
+    const done = list.filter((t) => t.status === 'done').length;
+    const rows = [...list.filter((t) => t.status !== 'done'), ...list.filter((t) => t.status === 'done')];
+    box.innerHTML = `${list.length ? `<h3>${tr(list.length > 1 ? '{done} tâches faites sur {n}' : '{done} tâche faite sur {n}', { done, n: list.length })}</h3>
+      ${rows.slice(0, 8).map((t) => `<button type="button" class="tap-row" data-task="${t.id}">
+        <span class="step-mark ${t.status === 'done' ? 'done' : ''}">${t.status === 'done' ? icon('check', 14) : ''}</span>
+        <span class="tap-text">${B.taskCodeHtml(t.title)}<b translate="no">${esc(B.taskTitleText(t.title))}</b></span>${icon('chevron', 16)}</button>`).join('')}
+      ${rows.length > 8 ? `<p class="muted small">${tr('+ {n} autres dans l’onglet Tâches', { n: rows.length - 8 })}</p>` : ''}` : ''}
+      ${state === 'todo' ? `<button type="button" class="btn dashed" data-step-task>${icon('plus', 15)} ${tr('Tâche pour cette étape')}</button>` : ''}`;
+    paintIcons(box);
+    box.onclick = (e) => {
+      const row = e.target.closest('[data-task]');
+      if (row) { const t = list.find((x) => x.id === row.dataset.task); B.closeModal(); return B.openTask(t, load); }
+      if (e.target.closest('[data-step-task]')) { B.closeModal(); B.openTask({ project_id: p.id, status: 'todo', step_id: s.id }, load); }
+    };
+  })();
   $$('[data-act]', m).forEach((b) => (b.onclick = async () => {
     const act = b.dataset.act;
     if (act === 'edit') { B.closeModal(); return itemForm(p, 'milestone', s, load); }

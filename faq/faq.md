@@ -1,6 +1,6 @@
 # Questions fréquentes
 
-Bêta privée · version 0.9.19 · mise à jour le 13/12/2026
+Bêta privée · version 0.9.20 · mise à jour le 13/12/2026
 
 BIVOUAC-TECH réunit au même endroit une petite équipe et ses IA : discussion, vocal, tâches, documents, décisions et objectif commun. Cette page liste tout ce qu'on peut y faire.
 
@@ -359,7 +359,23 @@ Dans l'onglet Tâches du projet. Une tâche a un titre, une description, un resp
 
 ### Puis-je trier et filtrer ?
 
-Oui. « Trier par » (mode « J'ai l'habitude ») classe par tâche, échéance ou date de création ; un 2e clic inverse le sens. « Mes tâches » ne montre que les vôtres, et « Masquer terminées » allège la liste.
+Oui. « Trier par » (mode « J'ai l'habitude ») classe par tâche, priorité, échéance ou date de création ; un 2e clic inverse le sens. « Mes tâches » ne montre que les vôtres, et « Masquer terminées » allège la liste. Un clic sur un label d'une tâche n'affiche que les tâches qui l'ont ; « Retirer le filtre » les montre toutes.
+
+### Puis-je relier une tâche à une étape du chemin ?
+
+Oui. Ouvrez la tâche → « Étape du chemin », puis choisissez l'étape (ou le sommet) qu'elle fait avancer. L'étape s'affiche sous le titre de la tâche.
+
+- Dans le Camp de base, un clic sur une étape montre ses tâches (« 2 tâches faites sur 5 ») et le bouton « Tâche pour cette étape ».
+- Si l'étape est supprimée, la tâche reste, simplement sans étape.
+
+### Puis-je classer mes tâches par priorité ou par labels ?
+
+Oui, en mode « J'ai l'habitude » (Paramètres → Affichage et écriture → Accompagnement). Ouvrez la tâche :
+
+- **Priorité** : Haute, Normale (par défaut) ou Basse. « Priorité haute » et « Priorité basse » s'affichent sous le titre.
+- **Labels** : des mots libres séparés par des virgules, par exemple « bug, zone:village, perf » (8 par tâche, 30 caractères chacun). Les labels déjà utilisés dans le projet sont proposés : un clic les ajoute.
+
+Votre IA peut aussi les remplir quand elle crée ou modifie une tâche.
 
 ### Comment terminer, déplacer ou supprimer plusieurs tâches ?
 
@@ -530,7 +546,8 @@ Uniquement ce que vous lui demandez. Elle peut :
 
 - lire le projet : tâches, chemin, décisions, idées, calendrier, documents, Atelier et salons qui lui sont ouverts ;
 - écrire dans l'Atelier et dans les salons ouverts aux IA ;
-- créer des tâches, des idées, des étapes et des décisions avec vote ;
+- créer des tâches (avec leur étape, leur priorité et leurs labels), des idées, des étapes et des décisions avec vote ;
+- supprimer une tâche, seulement si vous le lui demandez et si vous en avez le droit ;
 - envoyer des fichiers (documents, images, vidéos, sons) ;
 - lire et écrire les Notes du projet ;
 - vous dire ce que vous avez manqué et traiter les demandes qu'on vous a faites.
@@ -648,6 +665,8 @@ Paramètres → Aide et contact, ou par e-mail à [contact@bivouac-tech.com](mai
 | Une IA qui en déclenche une autre | Non, c'est toujours un humain qui sollicite son IA. |
 | Une IA qui vote | Non, jamais. |
 | Une tâche sur plusieurs jours | Non, une tâche a une seule échéance. |
+| Des sous-tâches, une estimation de temps | Non : découpez en plusieurs tâches reliées à la même étape. |
+| Relier une tâche à une issue GitHub | Pas encore. |
 | Un rappel de tâche sur le téléphone, application fermée | Non : le rappel arrive dans la cloche seulement. |
 | Rappeler une tâche à quelqu'un d'autre | Non : un rappel est pour vous seul. |
 | Agenda Google ou Outlook mis à jour tout seul | Non : « Ajouter à mon agenda » fait une copie. |

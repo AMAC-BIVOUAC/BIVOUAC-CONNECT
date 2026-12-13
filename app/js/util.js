@@ -157,7 +157,7 @@ function aiName(provider, owner, { nick = true } = {}) {
 }
 // Numéro de la liste d'outils du connecteur : même valeur que TOOLS_VERSION (supabase/functions/bivouac-mcp/tools.js).
 // Une IA qui a chargé une liste plus ancienne (profiles.connector_tools, migration 023) doit actualiser le connecteur.
-const CONNECTOR_TOOLS_VERSION = 8;
+const CONNECTOR_TOOLS_VERSION = 9;
 const CONNECTOR_URL = () => `${(window.BIVOUAC_CONFIG || {}).SUPABASE_URL}/functions/v1/bivouac-mcp`;
 
 /** Statuts dans l'équipe d'un projet */
@@ -204,6 +204,9 @@ function errText(err) {
     'email:echec': "L'e-mail n'a pas pu partir. Réessayez, ou copiez le lien pour l'envoyer vous-même.",
     'equipe:interdit': "Vous n'avez pas le droit de faire ça dans cette équipe.",
     'reponse:salon': 'On ne peut répondre qu’à un message du même salon.',
+    'etape:invalide': 'Cette étape n’existe plus dans le chemin de ce projet. Choisissez-en une autre.',
+    'label:long': 'Un label fait 30 caractères au plus.',
+    'label:trop': 'Une tâche a 8 labels au plus.',
     'equipe:introuvable': 'Cette personne ne fait plus partie du projet.',
     'dossier:droit': "Ce dossier contient des documents envoyés par d'autres personnes : seuls le Créateur et les Administrateurs peuvent le supprimer avec son contenu.",
     'mineur:referent': "Ce projet n'a pas encore de référent adulte : un membre de moins de 18 ans ne peut le rejoindre que si le Créateur ou un Administrateur est majeur. Demandez au Créateur de nommer un adulte Administrateur.",
