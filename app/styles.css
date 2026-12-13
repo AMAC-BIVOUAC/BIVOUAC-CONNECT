@@ -675,7 +675,7 @@ textarea { resize: vertical; }
 .task-table tr { cursor: pointer; }
 .task-table tr:hover td { background: var(--bg); }
 .task-table tr.done .task-title { color: var(--muted); text-decoration: line-through; }
-.status { font-size: var(--fs-label); font-weight: var(--fw-strong); padding: 3px 10px; border-radius: var(--r-md); }
+.status { display: inline-block; white-space: nowrap; font-size: var(--fs-label); font-weight: var(--fw-strong); padding: 3px 10px; border-radius: var(--r-md); }
 .s-todo { background: var(--column); }
 .s-doing { background: var(--teal-soft); color: var(--link); }
 .s-done { background: var(--mint-soft); color: var(--done-text); }
@@ -3575,3 +3575,5 @@ body.lvl-debutant .lvl-adv { display: none !important; }
 .step-tasks:empty { display: none; }
 .step-tasks h3 { font-size: var(--fs-small); color: var(--title-info); margin: 0; }
 .step-tasks .btn.dashed { justify-self: start; margin-top: var(--s-2); }
+/* Cloche : lien vers les notifications déjà lues, sous la liste (v0.9.22) */
+.notif-more { display: block; margin: var(--s-3) auto; }

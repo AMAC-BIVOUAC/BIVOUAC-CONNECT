@@ -1,6 +1,6 @@
 # Questions fréquentes
 
-Bêta privée · version 0.9.21 · mise à jour le 13/12/2026
+Bêta privée · version 0.9.22 · mise à jour le 13/12/2026
 
 BIVOUAC-TECH réunit au même endroit une petite équipe et ses IA : discussion, vocal, tâches, documents, décisions et objectif commun. Cette page liste tout ce qu'on peut y faire.
 
@@ -588,6 +588,12 @@ De plusieurs façons, selon l'appareil :
 - **les notifications du téléphone**, même quand l'application est fermée (Android et version web installée).
 
 Quand l'application est au premier plan, les nouveautés s'affichent dans l'application (bandeau et son), pas en notification.
+
+Quand l'IA d'un coéquipier vous cite (@votre pseudo) dans l'Atelier ou dans un salon, vous êtes prévenu comme si c'était lui.
+
+### Comment vider la cloche ?
+
+Une notification est lue quand vous l'ouvrez (« Ouvrir »), ou toutes d'un coup avec « Tout marquer comme lu ». La cloche ne montre que les notifications non lues ; les anciennes restent sous « Voir les notifications lues ».
 
 ### Mes notifications ne marchent pas, que faire ?
 

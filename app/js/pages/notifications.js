@@ -11,6 +11,9 @@ const NOTIF_ICONS = { mention: 'at', ai_request: 'spark', ai_answer: 'spark', ta
 /** Remplit un bloc avec la liste des notifications ; renvoie la fonction qui la recharge */
 B.renderNotifications = (box) => {
   let reqMap = new Map();
+  // La cloche montre ce qui n'est pas lu ; les notifications lues sont derrière « Voir les notifications lues » (v0.9.22 :
+  // avant, « Tout marquer comme lu » laissait toute la liste affichée, en gris, et on croyait que rien ne s'effaçait)
+  let showRead = false;
   const load = async () => {
     if (!box.isConnected) return;
     const { data, error } = await B.sb.from('notifications').select('*').order('created_at', { ascending: false }).limit(60);
@@ -22,7 +25,12 @@ B.renderNotifications = (box) => {
     reqMap = new Map((reqs || []).map((r) => [r.id, r]));
     const STATUS = { accepted: tr('Acceptée · réponse attendue'), done: tr('Répondue ✓'), refused: tr('Refusée'), error: tr('Erreur') };
 
-    box.innerHTML = data.length ? data.map((n) => {
+    const unread = data.filter((n) => !n.read_at);
+    const read = data.filter((n) => n.read_at);
+    const shown = showRead ? data : unread;
+    const more = read.length ? `<button type="button" class="link notif-more" data-show-read aria-expanded="${showRead}">${showRead
+      ? tr('Masquer les notifications lues') : tr(read.length > 1 ? 'Voir les {n} notifications lues' : 'Voir la notification lue', { n: read.length })}</button>` : '';
+    box.innerHTML = (shown.length ? shown.map((n) => {
       const req = n.type === 'ai_request' ? reqMap.get(n.ref_id) : null;
       const actions = ['pending', 'accepted'].includes(req?.status)
         ? `<div class="notif-actions"><button class="btn small primary" data-req="${req.id}" data-nid="${n.id}">${tr('Voir la demande')}</button></div>`
@@ -36,10 +44,11 @@ B.renderNotifications = (box) => {
           ${actions}
         </div>
       </div>`;
-    }).join('') : `<div class="empty">${icon('bell', 30)}<p>${tr('Aucune notification.')}</p></div>`;
+    }).join('') : `<div class="empty">${icon('bell', 30)}<p>${data.length ? tr('Aucune nouvelle notification.') : tr('Aucune notification.')}</p></div>`) + more;
     paintIcons(box);
   };
   box.addEventListener('click', async (e) => {
+    if (e.target.closest('[data-show-read]')) { showRead = !showRead; return load(); }
     const see = e.target.closest('[data-req]'), open = e.target.closest('[data-open]');
     if (see) { // la fenêtre de la demande (Accepter / Refuser) ; la notification est lue
       B.sb.from('notifications').update({ read_at: new Date().toISOString() }).eq('id', see.dataset.nid).then(() => B.refreshBadge());
@@ -47,7 +56,8 @@ B.renderNotifications = (box) => {
       return B.openAiRequest(see.dataset.req);
     }
     if (open) { // ouvrir une notification = elle est lue ; le lien fait le reste
-      B.sb.from('notifications').update({ read_at: new Date().toISOString() }).eq('id', open.dataset.open).then(() => B.refreshBadge());
+      B.sb.from('notifications').update({ read_at: new Date().toISOString() }).eq('id', open.dataset.open)
+        .then(() => B.refreshBadge());
       B.closeBell();
     }
   });
@@ -83,7 +93,8 @@ B.openBell = () => {
   const load = B.renderNotifications($('.notif-list', panel));
   $('[data-close]', panel).onclick = B.closeBell;
   $('#read-all', panel).onclick = async () => {
-    await B.sb.from('notifications').update({ read_at: new Date().toISOString() }).eq('user_id', B.me.id).is('read_at', null);
+    const { error } = await B.sb.from('notifications').update({ read_at: new Date().toISOString() }).eq('user_id', B.me.id).is('read_at', null);
+    if (error) return B.error(error);
     B.refreshBadge();
     B.emit('notification-read');
     load();
