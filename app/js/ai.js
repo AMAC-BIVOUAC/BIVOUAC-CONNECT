@@ -59,6 +59,7 @@ B.tierLabel = (tier) => ({ eco: tr('économique'), mid: tr('équilibré'), top: 
 
 /** Le modèle le moins cher d'une liste (versions sans date de préférence), sinon le premier */
 B.cheapestModel = (provider, list) => {
+  if (provider === 'local') return list[0]; // IA locale : gratuite, le modèle chargé en premier dans le logiciel
   const pick = (re) => {
     const found = list.filter((id) => re.test(id));
     return found.find((id) => !DATED.test(id)) || found[0];

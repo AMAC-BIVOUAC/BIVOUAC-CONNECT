@@ -62,6 +62,10 @@
     askAi: noKeys,
     summarize: noKeys,
     minutes: noKeys,
+    // IA installées sur le PC (LM Studio, Ollama, ComfyUI) : app Windows seulement
+    localScan: async () => ({ text: [], comfy: null }),
+    comfyModels: noKeys,
+    comfyGenerate: noKeys,
 
     // Appelée au moment du clic (sinon le navigateur bloque l'ouverture) : rien d'asynchrone avant open().
     openAssistant: async (provider, prompt) => {

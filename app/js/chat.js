@@ -869,6 +869,15 @@ B.chat = async (root, { project, channel, mode }) => {
     renderChips();
   });
   const previewPending = B.bindMediaComposer($('.composer', root), ta, addMediaFiles);
+  // « Créer une image » avec ComfyUI sur le PC (v0.9.19, Apo) : Atelier IA, app Windows, mode avancé, ComfyUI réglé
+  if (isAi && B.comfyReady()) {
+    const imgBtn = h(`<button type="button" class="icon-btn comfy-make lvl-adv" title="${tr('Créer une image (ComfyUI, sur votre PC)')}">${icon('image', 20)}</button>`);
+    ta.before(imgBtn);
+    imgBtn.onclick = () => B.openImageMaker({
+      initial: ta.value.trim().slice(0, 2000),
+      onFile: (file) => { if (addMediaFiles([file]) !== false && !ta.value.trim()) ta.value = tr('🎨 Image créée avec ComfyUI'); ta.focus(); }
+    });
+  }
   // Programmer l'envoi (salons d'équipe seulement : pas dans l'Atelier IA), migration 049
   if (!isAi) B.bindScheduler($('.composer', root), ta, { channelId: channel.id, hasFiles: () => st.pendingFiles.length > 0, replyTo: () => st.replyTo?.id || null });
   function addMediaFiles(files) {

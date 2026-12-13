@@ -121,7 +121,7 @@ B.pages.settings = async (view) => {
         <summary>${tr('Avancé : brancher une IA avec une clé API')}</summary>
         <p class="muted">${tr('Branchez vos IA avec une <strong>clé API</strong>. Les clés restent sur ce PC, chiffrées par Windows : elles ne partent jamais sur le serveur ni chez les autres membres. Les autres voient seulement quelles IA vous avez, pour pouvoir vous les demander (vous acceptez ou refusez à chaque fois).')}</p>
         <div class="providers">
-          ${B.myProviders.map((p) => `
+          ${B.myProviders.map((p) => p.local ? B.localProviderCardHtml(p) : `
             <div class="provider" data-p="${p.id}">
               <div class="provider-head">${aiAvatar(p.id, 30)}<strong>${esc(p.label)}</strong>
                 <span class="state ${p.hasKey ? 'ok' : ''}">${p.hasKey ? tr('Branchée') : tr('Non branchée')}</span></div>
@@ -134,6 +134,7 @@ B.pages.settings = async (view) => {
               </div>
               <button class="link small help" data-url="${esc(p.keyHelp)}">${tr('Où trouver ma clé {ai} ?', { ai: esc(p.label) })}</button>
             </div>`).join('')}
+          ${B.comfyCardHtml()}
         </div>
         <p class="msg" id="k-msg"></p>
         </details>
@@ -638,22 +639,25 @@ B.pages.settings = async (view) => {
   $('#s-logout', view).onclick = async () => { await B.forgetPushDevice?.(); await B.sb.auth.signOut(); };
 
   // IA
-  $$('.provider', view).forEach(async (card) => {
+  B.bindLocalAiCards(view, () => B.pages.settings(view));
+  $$('.provider[data-p]', view).forEach(async (card) => {
     const id = card.dataset.p;
+    const isLocal = card.classList.contains('local-ai');
     $('.help', card).onclick = (e) => window.bivouac.openExternal(e.target.dataset.url);
     $('.save', card).onclick = async () => {
       const key = $('.key', card).value.trim();
       if (!key) return;
-      $('#k-msg', view).textContent = tr('Vérification de la clé…');
+      $('#k-msg', view).textContent = isLocal ? tr('Connexion à votre IA locale…') : tr('Vérification de la clé…');
       try {
         await window.bivouac.setKey(id, key);
+        if (isLocal) store.set('local:url', key);
         delete B.modelCache[id];
         await B.models(id); // test immédiat
         await B.loadMyProviders();
         B.pages.settings(view);
       } catch (err) {
         await window.bivouac.deleteKey(id);
-        $('#k-msg', view).textContent = tr('Clé refusée : {err}', { err: errText(err) });
+        $('#k-msg', view).textContent = isLocal ? tr('IA locale injoignable : {err}', { err: errText(err) }) : tr('Clé refusée : {err}', { err: errText(err) });
       }
     };
     $('.del', card)?.addEventListener('click', async () => {
@@ -671,7 +675,7 @@ B.pages.settings = async (view) => {
         // ordre d'affichage : économique, équilibré, puissant
         const rank = { eco: 0, mid: 1, top: 2 };
         const sorted = [...models].sort((a, b) => rank[B.modelTier(id, a)] - rank[B.modelTier(id, b)]);
-        sel.innerHTML = sorted.map((m) => `<option value="${esc(m)}" ${m === current ? 'selected' : ''}>${esc(m)} · ${esc(B.tierLabel(B.modelTier(id, m)))}${m === cheapest ? ` (${esc(tr('par défaut'))})` : ''}</option>`).join('');
+        sel.innerHTML = (isLocal ? models : sorted).map((m) => `<option value="${esc(m)}" ${m === current ? 'selected' : ''}>${esc(m)}${isLocal ? '' : ` · ${esc(B.tierLabel(B.modelTier(id, m)))}`}${m === cheapest ? ` (${esc(tr('par défaut'))})` : ''}</option>`).join('');
         // revenir au modèle par défaut = ne plus rien retenir (il suivra le moins cher s'il change)
         sel.onchange = () => store.set(`model:${id}`, sel.value === cheapest ? null : sel.value);
       } catch (err) { sel.innerHTML = `<option>${esc(errText(err))}</option>`; }

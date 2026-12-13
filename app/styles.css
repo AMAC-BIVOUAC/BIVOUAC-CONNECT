@@ -796,12 +796,23 @@ details.advanced[open] summary { margin-bottom: 10px; }
 .cw-help { margin-top: 14px; }
 .cw-success { width: 54px; height: 54px; border-radius: var(--r-round); background: var(--mint-soft); color: var(--done-text); display: grid; place-items: center; margin-bottom: 10px; }
 .cw-examples { margin: 6px 0 0; padding-left: 20px; line-height: 1.8; color: var(--navy); }
-.providers { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin-top: 14px; }
+.providers { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 280px), 1fr)); gap: 14px; margin-top: 14px; }
+.providers > * { min-width: 0; }
 .provider { border: 1px solid var(--line); border-radius: var(--r-md); padding: 14px; display: flex; flex-direction: column; gap: 10px; }
 .provider-head { display: flex; align-items: center; gap: 10px; }
 .provider-head .state { margin-left: auto; font-size: var(--fs-label); color: var(--muted); }
 .provider-head .state.ok { color: var(--done-text); font-weight: var(--fw-strong); }
 .provider label { margin-top: 0; }
+/* IA sur mon PC et ComfyUI (v0.9.19) */
+.local-ai .row, .comfy-card .row { flex-wrap: wrap; }
+.provider .row .key[type="text"], .provider .row .comfy-url { flex: 1 1 100%; min-width: 0; }
+.local-found:empty { display: none; }
+.local-hit { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 6px 0; border-top: 1px solid var(--line); }
+.local-hit > span { min-width: 0; overflow-wrap: anywhere; }
+.comfy-tile { width: 30px; height: 30px; background: var(--teal); color: var(--card); display: inline-flex; align-items: center; justify-content: center; }
+.comfy-wf { width: 100%; font-family: var(--font-code); font-size: var(--fs-small); }
+.im-result:empty { display: none; }
+.im-preview { display: block; max-width: 100%; max-height: 50vh; margin: 12px auto 0; border-radius: var(--r-md); }
 .levels { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
 .level { font: inherit; text-align: left; cursor: pointer; border: 2px solid var(--line); border-radius: var(--r-md); padding: 14px; display: flex; flex-direction: column; gap: 4px; background: var(--card); margin: 0; color: var(--text); }
 .level input { display: none; }

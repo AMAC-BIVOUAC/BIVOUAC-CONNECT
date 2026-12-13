@@ -1,6 +1,6 @@
 # Questions fréquentes
 
-Bêta privée · version 0.9.18 · mise à jour le 09/12/2026
+Bêta privée · version 0.9.19 · mise à jour le 13/12/2026
 
 BIVOUAC-TECH réunit au même endroit une petite équipe et ses IA : discussion, vocal, tâches, documents, décisions et objectif commun. Cette page liste tout ce qu'on peut y faire.
 
@@ -494,12 +494,25 @@ Deux façons :
 | --- | --- | --- |
 | Connecteur | Claude, ChatGPT | Rien de plus : vous utilisez l'abonnement que vous avez déjà |
 | Clé API (application Windows) | Plusieurs fournisseurs d'IA | Facturé par le fournisseur, à l'usage |
+| IA sur mon PC (application Windows) | LM Studio, Ollama, Jan, llama.cpp… et ComfyUI pour les images | Gratuit : l'IA tourne sur votre PC |
 
 BIVOUAC-TECH ne paie pas d'IA à votre place et n'en revend pas : chacun branche la sienne.
 
 ### Comment brancher mon IA ?
 
 Paramètres → Mes IA → « Brancher mon IA » (ou bouton « + » → Ajouter une IA). Un assistant guide le branchement de Claude ou de ChatGPT, geste par geste (liste numérotée, nom et adresse à copier), et détecte tout seul quand c'est fait. Dans Claude, le connecteur s'ajoute dans « Plug-ins » → Ajouter → Ajouter un connecteur personnalisé : l'adresse d'abord, puis le nom, puis « Connecter ».
+
+### Puis-je brancher une IA installée sur mon PC (LM Studio, Ollama…) ?
+
+Oui, dans l'application Windows. Lancez le serveur de votre logiciel (LM Studio : onglet Developer → « Start Server » ; Ollama tourne tout seul une fois installé), puis Paramètres → Mes IA → « Avancé : brancher une IA avec une clé API » → carte « IA sur mon PC » → « Chercher sur mon PC » → « Utiliser ». Un autre logiciel compatible OpenAI (Jan, llama.cpp, LocalAI, KoboldCpp…) se branche en tapant son adresse, par exemple `http://localhost:8080`, puis « Enregistrer ».
+
+Elle s'utilise ensuite comme une IA à clé API : « @locale … » dans l'Atelier IA, résumé « Pendant votre absence », compte rendu d'une réunion. C'est gratuit et rien ne quitte votre PC. Il doit rester allumé, avec le logiciel lancé, pour qu'elle réponde, y compris aux demandes de vos coéquipiers.
+
+### Puis-je créer des images avec ComfyUI ?
+
+Oui, dans l'application Windows, avec ComfyUI lancé sur votre PC. Dans Paramètres → Mes IA → « Avancé : brancher une IA avec une clé API » → carte « Images sur mon PC », tapez l'adresse de ComfyUI (souvent `http://localhost:8188`), « Enregistrer », puis choisissez le « Modèle d'image ». Ensuite, dans l'Atelier IA, le bouton image (en mode « J'ai l'habitude », Paramètres → Affichage et écriture → Accompagnement) ouvre « Créer une image » : décrivez l'image, « Créer », puis « Joindre au message ». Elle part avec votre message, comme une pièce jointe.
+
+Le workflow standard convient aux modèles Stable Diffusion 1.5 et SDXL. Pour un autre modèle (Flux…), collez votre propre workflow dans « Workflow personnel (facultatif) » : exportez-le depuis ComfyUI avec « Export (API) » et mettez `%prompt%` à la place du texte à dessiner.
 
 ### Mon IA ne voit pas les nouveaux outils de BIVOUAC-TECH
 
@@ -627,6 +640,7 @@ Paramètres → Aide et contact, ou par e-mail à [contact@bivouac-tech.com](mai
 | --- | --- |
 | Application iPhone native | Non. Sur iPhone, on installe la version web sur l'écran d'accueil. |
 | Transcription sur le web ou le téléphone | Non, application Windows seulement. |
+| IA sur mon PC (LM Studio, Ollama, ComfyUI) depuis le web ou le téléphone | Non, application Windows seulement. |
 | Modifier un Word ou un Excel sur le web ou le téléphone | Non, aperçu en lecture seule. La modification passe par l'application Windows. |
 | Importer ses notes Evernote dans « Mes notes » | Non : le fichier `.enex` se lit dans Documents, en lecture seule. |
 | Partager son écran au téléphone | Non. |

@@ -130,7 +130,9 @@ const PROVIDERS = {
   perplexity: { label: 'Perplexity', word: 'perplexity', color: '#1F8A9A' },
   gemini: { label: 'Gemini', word: 'gemini', color: '#4C7BE8' },
   xai: { label: 'Grok', word: 'grok', color: '#3A3F47' },
-  deepseek: { label: 'DeepSeek', word: 'deepseek', color: '#6B5BD6' }
+  deepseek: { label: 'DeepSeek', word: 'deepseek', color: '#6B5BD6' },
+  // IA installée sur le PC de son propriétaire (LM Studio, Ollama…, v0.9.19) : « @locale … » dans l'Atelier
+  local: { label: 'IA locale', word: 'locale', color: '#2F6B4F' }
 };
 /** Toutes les IA d'une personne : par clé API et/ou via son abonnement (connecteur) */
 function aisOf(person) {
