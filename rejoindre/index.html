@@ -138,7 +138,16 @@
       }
 
       // Code d'invitation : 8 caractères sans ambiguïté (pas de 0/O ni 1/I), ex. K7QM-4TPX
-      var m = decodeURIComponent(location.hash || '').toUpperCase().match(/([A-HJ-NP-Z2-9]{4})-?([A-HJ-NP-Z2-9]{4})/);
+      function readCode() {
+        return decodeURIComponent(location.hash || '').toUpperCase().match(/([A-HJ-NP-Z2-9]{4})-?([A-HJ-NP-Z2-9]{4})/);
+      }
+      var m = readCode();
+      // Autre lien ouvert dans le même onglet : seul le #code change, le navigateur ne recharge pas la page.
+      // Sans ce rechargement, les boutons gardaient l'ANCIEN code (« Cette invitation a déjà servi »).
+      window.addEventListener('hashchange', function () {
+        var n = readCode();
+        if (n && (!m || n[0] !== m[0])) location.reload();
+      });
       if (!m) { document.getElementById('bad').classList.remove('hidden'); return; }
       var code = m[1] + '-' + m[2];
       // « Faire découvrir Bivouac » (lien …#CODE/decouvrir, v0.8.86) : invitation SANS projet, autre texte, même chemin

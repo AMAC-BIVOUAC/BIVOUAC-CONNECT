@@ -406,13 +406,14 @@ async function inviteWho(target, { back = null, from = null } = {}) {
       const guest = !!$('#inv-scope', m).value;
       $('#inv-mail-form', m).classList.toggle('hidden', guest);
       $('.invite-scope-hint', m).classList.toggle('hidden', !guest);
-      if (current) show(true);
+      if (asked) show(true);
     };
   } else {
-    $('#inv-addme', m).onchange = () => current && show(false); // le lien déjà créé suit la case
+    $('#inv-addme', m).onchange = () => asked && show(false); // le lien déjà créé suit la case
   }
 
   let current = null; // { code, expires_at }
+  let asked = 0; // nº de la dernière demande de lien : seule sa réponse compte
   const link = () => B.inviteLink(current.code, discover);
   const message = (l = link()) => {
     const v = { who: B.me.display_name, project: p?.name, link: l };
@@ -454,10 +455,18 @@ async function inviteWho(target, { back = null, from = null } = {}) {
   // Le lien n'est créé qu'à la demande (« Créer le lien ») : ouvrir la fenêtre pour envoyer un e-mail ne laisse pas
   // de lien inutile en attente.
   const show = async (fresh) => {
+    // L'ancien lien n'est plus copiable pendant la création du nouveau, ni si elle échoue (il a pu déjà servir)
+    const n = ++asked;
+    current = null;
+    ['#inv-make', '#inv-link', '#inv-link-actions', '#inv-share-menu'].forEach((s) => $(s, m).classList.add('hidden'));
+    $('#inv-meta', m).className = 'invite-meta muted small';
+    $('#inv-meta', m).textContent = '';
     try {
       const scope = $('#inv-scope', m)?.value;
-      current = discover ? await B.createDiscoverInvite(addMe(), fresh)
+      const inv = discover ? await B.createDiscoverInvite(addMe(), fresh)
         : scope ? await B.createGuestInvite(projectId, scope) : await B.createInvite(projectId, fresh);
+      if (n !== asked) return;
+      current = inv;
       $('#inv-link', m).innerHTML = `<span class="url" translate="no">${esc(link())}</span><span class="hint">${icon('copy', 14)}</span>`;
       $('#inv-meta', m).textContent = tr('Code : {code} · expire le {date}', { code: current.code, date: date(current.expires_at) });
       $('#inv-make', m).classList.add('hidden');
@@ -465,7 +474,10 @@ async function inviteWho(target, { back = null, from = null } = {}) {
       $('#inv-link-actions', m).classList.remove('hidden');
       paintIcons(m);
     } catch (err) {
-      $('#inv-link', m).textContent = errText(err);
+      if (n !== asked) return;
+      $('#inv-meta', m).className = 'invite-meta small error-text';
+      $('#inv-meta', m).textContent = errText(err);
+      $('#inv-make', m).classList.remove('hidden'); // pour réessayer
     }
   };
 
