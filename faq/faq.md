@@ -1,6 +1,6 @@
 # Questions fréquentes
 
-Bêta privée · version 0.9.24 · mise à jour le 19/12/2026
+Bêta privée · version 0.9.25 · mise à jour le 19/12/2026
 
 BIVOUAC-TECH réunit au même endroit une petite équipe et ses IA : discussion, vocal, tâches, documents, décisions et objectif commun. Cette page liste tout ce qu'on peut y faire.
 
@@ -26,9 +26,18 @@ Dans tous les cas, l'application se met à jour toute seule. Il n'y a pas d'appl
 
 Sur iPhone et iPad, les notifications quand l'application est fermée marchent seulement depuis l'icône ajoutée à l'écran d'accueil (iOS 16.4 ou plus récent), pas dans Safari. Safari et l'icône de l'écran d'accueil ne partagent pas leurs données : reconnectez-vous une fois dans l'application installée.
 
+### Comment entrer dans la bêta ?
+
+La bêta est sur invitation : on ouvre par vagues, pour bien accueillir chaque équipe. Deux façons d'entrer :
+
+- **Demander un accès** sur la [page Contact](../contact/#acces) : prénom et nom, e-mail, structure (facultatif) et ce que vous voulez en faire. L'équipe vous répond par e-mail avec un lien pour créer votre compte, valable 15 jours et une seule fois.
+- **Le lien d'un ami** déjà inscrit : une invitation à son projet, ou « Faire découvrir Bivouac » (bouton « + » → « Inviter quelqu'un »). Il suffit pour créer votre compte.
+
+Sans lien, l'écran de connexion propose « Demander un accès » à la place de « Créer un compte ».
+
 ### Qui peut s'inscrire ?
 
-Toute personne de 15 ans et plus peut créer un compte seule. Avant 15 ans, l'inscription demande l'accord d'un parent ou tuteur, déclaré par une case à cocher. Voir les [conditions d'inscription](../conditions/).
+Toute personne de 15 ans et plus peut créer un compte seule, avec un lien d'invitation pendant la bêta. Avant 15 ans, l'inscription demande l'accord d'un parent ou tuteur, déclaré par une case à cocher. Voir les [conditions d'inscription](../conditions/).
 
 **Bon à savoir :** l'âge est déclaré, il n'est pas vérifié. Les coordonnées d'un mineur (téléphone, adresse, e-mail) ne sont jamais montrées aux autres. Un projet qui accueille un mineur a un référent adulte.
 

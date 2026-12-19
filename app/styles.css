@@ -2687,6 +2687,12 @@ input[type="checkbox"], input[type="radio"] { accent-color: var(--teal); }
 .staff-av { display: inline-flex; align-items: center; justify-content: center; border-radius: var(--r-round); background: var(--navy); color: var(--card); flex: none; }
 .staff-notice .dm-bubble { background: var(--teal-soft); color: var(--text); }
 .report-urgent { background: var(--danger-soft); color: var(--danger); border-radius: var(--r-sm); padding: var(--s-2) var(--s-3); margin: var(--s-2) 0 0; }
+/* Demandes d'accès à la bêta (v0.9.25, migration 062) */
+.admin-signup { display: flex; flex-wrap: wrap; align-items: center; gap: var(--s-3); margin-bottom: var(--s-3); }
+.admin-signup .seg { flex: none; }
+.admin-all { display: inline-flex; align-items: center; gap: var(--s-1); margin: 0; }
+.req-row > input[type=checkbox] { flex: none; margin-top: 3px; }
+.req-row .report-quote { white-space: pre-line; }
 @media (max-width: 760px), (pointer: coarse) and (max-width: 1100px), (pointer: coarse) and (max-height: 500px) {
   .admin-row { flex-wrap: wrap; }
   .admin-btns { width: 100%; justify-content: flex-start; }
@@ -3580,3 +3586,9 @@ body.lvl-debutant .lvl-adv { display: none !important; }
 .step-tasks .btn.dashed { justify-self: start; margin-top: var(--s-2); }
 /* Cloche : lien vers les notifications déjà lues, sous la liste (v0.9.22) */
 .notif-more { display: block; margin: var(--s-3) auto; }
+
+/* Administration → Demandes au téléphone : la carte « Inscriptions » passe en colonne (v0.9.25). */
+@media (max-width: 760px), (pointer: coarse) and (max-width: 1100px), (pointer: coarse) and (max-height: 500px) {
+  .admin-signup { flex-direction: column; align-items: stretch; }
+  .admin-signup > * { min-width: 0; }
+}

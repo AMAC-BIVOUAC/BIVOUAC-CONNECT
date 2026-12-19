@@ -54,10 +54,34 @@ let signupMode = false;
 const wantsSignup = location.hash === '#/inscription';
 if (wantsSignup) history.replaceState(null, '', location.pathname + location.search);
 $('#remember-input').checked = B.rememberMe();
+
+// ---------------------------------------------------------------------
+// Bêta sur invitation (v0.9.25, 19/12, Apo ; migration 062) : tant que les inscriptions ne sont pas ouvertes à tous
+// (Administration → Demandes), on ne crée un compte qu'avec un lien d'invitation (le crochet verif-inscription le vérifie).
+// Sans invitation en attente, « Créer un compte » devient « Demander un accès » (formulaire de la page Contact du site).
+// Ancienne base (pas encore la migration 062) : rien ne change.
+// ---------------------------------------------------------------------
+B.signupOpen = null; // null = pas encore su
+const signupClosed = () => B.signupOpen === false && !B.pendingInvite;
+const signupToggleText = () => signupClosed() ? tr('Pas encore de compte ? Demander un accès') : tr('Pas encore de compte ? Créer un compte');
+function paintSignupGate() {
+  if (signupMode && signupClosed()) $('#auth-toggle').click(); // retour à « Se connecter »
+  if (!signupMode) $('#auth-toggle').textContent = signupToggleText();
+  if (signupClosed() && wantsSignup) {
+    loginMsg(tr('BIVOUAC-TECH est en bêta sur invitation. Demandez votre accès : nous vous enverrons un lien pour créer votre compte.'));
+  }
+}
+B.sb?.rpc('signup_open').then(({ data, error }) => {
+  if (error) return; // migration 062 pas encore en ligne : inscription comme avant
+  B.signupOpen = data !== false; // seul un « false » de la base ferme (une réponse vide laisse faire)
+  paintSignupGate();
+}, () => {});
+
 $('#auth-toggle').addEventListener('click', () => {
+  if (!signupMode && signupClosed()) { window.bivouac.openExternal(ACCESS_PAGE); return; }
   signupMode = !signupMode;
   $('#auth-submit').textContent = signupMode ? tr('Créer mon compte') : tr('Se connecter');
-  $('#auth-toggle').textContent = signupMode ? tr('Déjà un compte ? Se connecter') : tr('Pas encore de compte ? Créer un compte');
+  $('#auth-toggle').textContent = signupMode ? tr('Déjà un compte ? Se connecter') : signupToggleText();
   $('#login-sub').textContent = signupMode
     ? tr('Choisissez votre e-mail et un mot de passe (8 caractères minimum).')
     : tr('Connectez-vous avec votre e-mail et votre mot de passe.');
@@ -145,6 +169,8 @@ $('#email-form').addEventListener('submit', async (e) => {
       return loginMsg(errText({ message: 'captcha:manquant' }), true);
     }
     if (captcha.token) personal.captcha_token = captcha.token;
+    // Bêta sur invitation : le crochet d'inscription vérifie ce code avant de créer le compte (migration 062)
+    if (B.pendingInvite) personal.invite_code = B.pendingInvite;
   }
   const { data, error } = signupMode
     ? await B.sb.auth.signUp({ email, password, options: { data: personal, emailRedirectTo: CONFIRM_PAGE } })
@@ -215,7 +241,8 @@ function showInviteBanner() {
     if (!$('#email-input').value) $('#email-input').value = created.email;
     return;
   }
-  if ((B.pendingInvite || wantsSignup) && !signupMode) $('#auth-toggle').click(); // la plupart des invités n'ont pas encore de compte
+  if ((B.pendingInvite || (wantsSignup && !signupClosed())) && !signupMode) $('#auth-toggle').click(); // la plupart des invités n'ont pas encore de compte
+  paintSignupGate();
 }
 
 /**

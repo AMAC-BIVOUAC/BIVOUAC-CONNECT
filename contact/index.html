@@ -2,7 +2,11 @@
 <!--
   Page publique « Contact » — https://www.bivouac-tech.com/contact/
   Source : dépôt BIVOUAC-TECH, dossier pages-publiques/ (22/11/2026). AUCUN secret ici.
-  Pas de formulaire (il faudrait un serveur d'envoi et un anti-spam) : un bouton qui ouvre la messagerie de la personne.
+  1. « Demander un accès à la bêta » (#acces, v0.9.25, 19/12, Apo) : la bêta est sur invitation. Le formulaire part vers la
+     fonction Supabase demande-acces (case anti-robot Cloudflare Turnstile, même widget que /verif/, clé de site publique) ;
+     les admins répondent dans l'app (Administration → Demandes) et « Accepter » envoie le lien d'inscription par e-mail.
+     Les vitrines (accueil, histoires) mènent ici (contact/#acces).
+  2. « Nous écrire » : un bouton qui ouvre la messagerie de la personne (pas de formulaire d'envoi pour le reste).
   Adresse : contact@bivouac-tech.com (boîte ou redirection à créer chez l'hébergeur du domaine, voir EMAILS.md).
 -->
 <html lang="fr">
@@ -10,8 +14,10 @@
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <meta name="referrer" content="no-referrer" />
-  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; img-src 'self'" />
-  <title>Contact · BIVOUAC-TECH</title>
+  <meta http-equiv="Content-Security-Policy"
+        content="default-src 'none'; style-src 'unsafe-inline'; img-src 'self'; script-src 'unsafe-inline' https://challenges.cloudflare.com; frame-src https://challenges.cloudflare.com; connect-src https://cdcnwomszyovsebfdwmm.supabase.co https://challenges.cloudflare.com" />
+  <title>Demander un accès · Contact · BIVOUAC-TECH</title>
+  <meta name="description" content="BIVOUAC-TECH est en bêta sur invitation : demandez votre accès, l'équipe vous envoie un lien pour créer votre compte." />
   <style>
     :root { --night: #0E2A3B; --link: #0B5E72; --orange: #F28C28; --action: #B4560A; --sand: #F7E1C0; --muted: #5B6B78; --text: #33536A; }
     * { box-sizing: border-box; }
@@ -30,12 +36,64 @@
     .mail { font-size: 17px; font-weight: 700; }
     .note { background: var(--sand); border-radius: 12px; padding: 14px 16px; margin-top: 24px; }
     .muted { color: var(--muted); font-size: 13px; }
+    h2 { font-size: 20px; margin: 34px 0 6px; color: #7A3E10; }
+    .pill { display: inline-block; background: #FDEBD7; color: #7A3E10; font-size: 12px; font-weight: 700; letter-spacing: .5px;
+            padding: 4px 10px; border-radius: 999px; margin-top: 18px; }
+    form { margin-top: 14px; }
+    label { display: block; font-weight: 700; font-size: 14px; color: var(--night); margin: 14px 0 6px; }
+    label small { font-weight: 500; color: var(--muted); }
+    input, textarea { width: 100%; font: inherit; font-size: 16px; color: var(--night); border: 1px solid #B9C6CF; border-radius: 10px;
+                      padding: 11px 12px; min-height: 44px; background: #fff; }
+    textarea { min-height: 110px; resize: vertical; }
+    input:focus, textarea:focus, button:focus-visible, a:focus-visible { outline: 2px solid var(--link); outline-offset: 2px; }
+    .check { display: flex; gap: 10px; align-items: flex-start; font-weight: 500; font-size: 14px; color: var(--text); margin-top: 16px; }
+    .check input { width: 22px; min-height: 22px; height: 22px; margin: 1px 0 0; flex: none; }
+    .trap { position: absolute; left: -9999px; width: 1px; height: 1px; overflow: hidden; }
+    button.btn { border: 0; font: inherit; font-weight: 700; font-size: 16px; cursor: pointer; }
+    button.btn[disabled] { opacity: .6; cursor: default; }
+    #captcha { min-height: 65px; margin-top: 16px; }
+    .msg { margin: 10px 0 0; font-size: 14px; font-weight: 600; }
+    .msg.err { color: #A3341F; }
+    .done { background: #E6F5EF; border-radius: 12px; padding: 16px 18px; margin-top: 16px; }
+    .done p { margin: 0; color: #1F5A45; }
+    .hidden { display: none; }
+    hr { border: 0; border-top: 1px solid #E3E8EC; margin: 34px 0 0; }
   </style>
 </head>
 <body>
 <main>
   <a class="brand" href="../app/"><img src="../emails/logo-192.png" alt="" /><span class="word">BIVOUAC<small>— TECH —</small></span></a>
-  <h1>Nous écrire</h1>
+  <span class="pill">Bêta sur invitation · gratuite</span>
+  <h1 id="acces">Demander un accès à la bêta</h1>
+  <p>BIVOUAC-TECH s'ouvre par vagues, pour bien accueillir chaque équipe. Dites-nous qui vous êtes et ce que vous voulez en
+    faire : nous vous envoyons un lien par e-mail pour créer votre compte.</p>
+
+  <form id="access-form" novalidate>
+    <label for="f-name">Prénom et nom</label>
+    <input id="f-name" name="name" autocomplete="name" maxlength="100" required />
+    <label for="f-email">E-mail</label>
+    <input id="f-email" name="email" type="email" autocomplete="email" maxlength="254" required />
+    <label for="f-org">Structure <small>(association, entreprise, école… facultatif)</small></label>
+    <input id="f-org" name="organization" autocomplete="organization" maxlength="150" />
+    <label for="f-usage">Pour quoi faire ?</label>
+    <textarea id="f-usage" name="usage" maxlength="1000" required
+      placeholder="Ex. : préparer la fête de quartier de notre association, à 6, avec nos IA"></textarea>
+    <div class="trap" aria-hidden="true"><label for="f-website">Ne pas remplir</label><input id="f-website" name="website" tabindex="-1" autocomplete="off" /></div>
+    <label class="check" for="f-ok"><input id="f-ok" type="checkbox" required />
+      <span>J'accepte que ces informations servent seulement à traiter ma demande (gardées 12 mois au plus, voir la
+        <a href="../confidentialite/">politique de confidentialité</a>).</span></label>
+    <div id="captcha"></div>
+    <button class="btn" type="submit" id="f-send">Demander mon accès</button>
+    <p class="msg" id="f-msg" role="status" aria-live="polite"></p>
+  </form>
+  <div class="done hidden" id="f-done" role="status">
+    <p><strong>Merci, votre demande est bien arrivée.</strong> Nous vous répondons par e-mail (pensez à regarder les spams).
+      Vous avez déjà reçu un lien d'invitation d'un ami ? Il suffit pour créer votre compte.</p>
+  </div>
+  <p class="muted">Déjà un compte ? <a href="../app/">Se connecter</a></p>
+
+  <hr />
+  <h2>Nous écrire</h2>
   <p>Une question, un problème, une idée pour BIVOUAC-TECH ? Écrivez-nous, c'est l'équipe qui vous répond.</p>
   <p><a class="btn" href="mailto:contact@bivouac-tech.com?subject=BIVOUAC-TECH%20%E2%80%94%20">Écrire à l'équipe</a></p>
   <p class="mail"><a href="mailto:contact@bivouac-tech.com">contact@bivouac-tech.com</a></p>
@@ -53,5 +111,75 @@
       Données personnelles : <a href="../confidentialite/">politique de confidentialité</a>.</p>
   </div>
 </main>
+<script>
+  (function () {
+    // Fonction publique de Supabase (aucune clé ici : la fonction n'accepte que ce formulaire, case anti-robot comprise)
+    var ENDPOINT = 'https://cdcnwomszyovsebfdwmm.supabase.co/functions/v1/demande-acces';
+    // Clé de SITE Turnstile (publique), la même que pages-publiques/verif/
+    var SITEKEY = '0x4AAAAAAG3uctESUIjjAm2T';
+    var lang = /^en\b/i.test(navigator.language || '') ? 'en' : 'fr';
+    var token = '';
+    var form = document.getElementById('access-form');
+    var msg = document.getElementById('f-msg');
+    var send = document.getElementById('f-send');
+    function say(text, err) { msg.textContent = text; msg.className = 'msg' + (err ? ' err' : ''); }
+    var ERRORS = {
+      'captcha:manquant': 'Cochez d\'abord la case de vérification anti-robot.',
+      'captcha:refuse': 'La vérification anti-robot a expiré. Cochez de nouveau la case, puis réessayez.',
+      'captcha:indisponible': 'Vérification anti-robot impossible pour l\'instant. Réessayez dans quelques minutes.',
+      'demande:nom': 'Écrivez votre prénom et votre nom.',
+      'demande:email': 'Cette adresse e-mail ne semble pas valable.',
+      'demande:structure': 'Le nom de la structure est trop long (150 caractères au plus).',
+      'demande:usage': 'Dites-nous en quelques mots ce que vous voulez en faire (5 caractères au moins).',
+      'demande:trop': 'Beaucoup de demandes en ce moment : réessayez dans une heure, ou écrivez-nous.'
+    };
+    if (SITEKEY) {
+      window.onTurnstileLoad = function () {
+        window.turnstile.render('#captcha', {
+          sitekey: SITEKEY, language: lang, theme: 'light',
+          callback: function (t) { token = t; if (msg.classList.contains('err')) say(''); },
+          'expired-callback': function () { token = ''; },
+          'error-callback': function () { token = ''; say('La vérification anti-robot a échoué. Rechargez la page.', true); }
+        });
+      };
+      var sc = document.createElement('script');
+      sc.src = 'https://challenges.cloudflare.com/turnstile/v0/api.js?onload=onTurnstileLoad&render=explicit';
+      sc.async = true;
+      sc.onerror = function () { say('Vérification anti-robot impossible : connexion à Cloudflare refusée.', true); };
+      document.head.appendChild(sc);
+    }
+    form.addEventListener('submit', function (e) {
+      e.preventDefault();
+      var v = function (id) { return document.getElementById(id).value.trim(); };
+      var name = v('f-name'), email = v('f-email'), usage = v('f-usage');
+      if (name.length < 2) { document.getElementById('f-name').focus(); return say(ERRORS['demande:nom'], true); }
+      if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) { document.getElementById('f-email').focus(); return say(ERRORS['demande:email'], true); }
+      if (usage.length < 5) { document.getElementById('f-usage').focus(); return say(ERRORS['demande:usage'], true); }
+      if (!document.getElementById('f-ok').checked) return say('Cochez la case d\'accord pour envoyer la demande.', true);
+      if (SITEKEY && !token) return say(ERRORS['captcha:manquant'], true);
+      send.disabled = true;
+      say('Envoi…');
+      fetch(ENDPOINT, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ name: name, email: email, organization: v('f-org'), usage: usage, lang: lang,
+          captcha: token, website: document.getElementById('f-website').value })
+      }).then(function (r) { return r.json().catch(function () { return {}; }); }).then(function (d) {
+        if (d && d.ok) {
+          form.classList.add('hidden');
+          document.getElementById('f-done').classList.remove('hidden');
+          return;
+        }
+        send.disabled = false;
+        token = '';
+        if (window.turnstile) window.turnstile.reset('#captcha');
+        say(ERRORS[d && d.error] || 'La demande n\'est pas partie. Réessayez, ou écrivez-nous à contact@bivouac-tech.com.', true);
+      }).catch(function () {
+        send.disabled = false;
+        say('Pas de connexion : la demande n\'est pas partie. Réessayez dans un instant.', true);
+      });
+    });
+  })();
+</script>
 </body>
 </html>

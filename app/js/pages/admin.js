@@ -35,7 +35,9 @@ const ACTIONS = () => ({ voir_signalement: tr('a examiné un signalement'), trai
   lever_suspension: tr('a levé une suspension'), bannir: tr('a fermé un compte'), debannir: tr('a rouvert un compte'),
   ouvrir_projet: tr('a ouvert un projet en mode administration'), supprimer_projet: tr('a supprimé un projet'),
   transferer_projet: tr('a transféré un projet'), role: tr('a changé un rôle'),
-  reinitialiser_double_auth: tr('a réinitialisé une double authentification'), verifier_ia: tr('a lancé une vérification des IA') });
+  reinitialiser_double_auth: tr('a réinitialisé une double authentification'), verifier_ia: tr('a lancé une vérification des IA'),
+  supprimer_compte: tr('a supprimé un compte'), accepter_acces: tr('a accepté une demande d’accès'), refuser_acces: tr('a refusé une demande d’accès'),
+  inscriptions: tr('a changé le réglage des inscriptions') });
 const when = (iso) => iso ? `${fmtDate(iso)} ${fmtTime(iso)}` : '';
 const statusTag = (u) => u.banned_at ? `<span class="tag danger-tag">${tr('Compte fermé')}</span>`
   : u.suspended_until && new Date(u.suspended_until) > new Date() ? `<span class="tag late">${tr('Suspendu jusqu’au {date}', { date: when(u.suspended_until) })}</span>` : '';
@@ -125,6 +127,7 @@ const ADMIN_TABS = () => [
   ['signalements', 'flag', tr('Signalements'), false],
   ['surveiller', 'eye', tr('Comptes à surveiller'), false],
   ['ia', 'bot', tr('Santé des IA'), false],
+  ['demandes', 'userplus', tr('Demandes'), true],
   ['utilisateurs', 'users', tr('Utilisateurs'), true],
   ['projets', 'folder', tr('Projets'), true],
   ['equipe', 'key', tr('Équipe Bivouac'), true],
@@ -154,7 +157,7 @@ B.pages.admin = async (view, [tab = 'signalements']) => {
   paintIcons(body);
   const box = $('#admin-tab', body);
   try {
-    await ({ signalements: tabReports, surveiller: tabWatch, ia: tabAiWatch, utilisateurs: tabUsers, projets: tabProjects, equipe: tabStaff, journal: tabLog })[tab](box);
+    await ({ signalements: tabReports, surveiller: tabWatch, ia: tabAiWatch, demandes: tabRequests, utilisateurs: tabUsers, projets: tabProjects, equipe: tabStaff, journal: tabLog })[tab](box);
   } catch (err) {
     box.innerHTML = `<p class="msg error">${esc(errText(err))}</p>`;
   }
@@ -327,7 +330,8 @@ async function tabUsers(box, search = '') {
           ? `<button class="btn small" data-unsuspend="${u.id}">${tr('Lever la suspension')}</button>`
           : `<button class="btn small" data-suspend="${u.id}" data-name="${esc(u.name)}">${tr('Suspendre')}</button>`}
         ${u.banned_at ? `<button class="btn small" data-unban="${u.id}">${tr('Rouvrir le compte')}</button>`
-          : `<button class="btn small danger" data-ban="${u.id}" data-name="${esc(u.name)}">${tr('Fermer le compte')}</button>`}</div>`}
+          : `<button class="btn small danger" data-ban="${u.id}" data-name="${esc(u.name)}">${tr('Fermer le compte')}</button>`}
+        <button class="btn small danger" data-delete="${u.id}" data-name="${esc(u.name)}" data-email="${esc(u.email || '')}">${icon('trash', 14)} ${tr('Supprimer le compte')}</button></div>`}
     </div>`).join('')}`;
   const q = $('#au-q', box);
   q.addEventListener('keydown', (e) => { if (e.key === 'Enter') tabUsers(box, q.value.trim()).catch(B.error); });
@@ -345,6 +349,149 @@ async function tabUsers(box, search = '') {
   $$('[data-unban]', box).forEach((b) => (b.onclick = async () => {
     try { await serverAction({ action: 'unban', user: b.dataset.unban, reason: '' }); again(); } catch (err) { B.error(err); }
   }));
+  $$('[data-delete]', box).forEach((b) => (b.onclick = () => deleteAccount(b.dataset.delete, b.dataset.name, b.dataset.email, again)));
+  paintIcons(box);
+}
+
+/**
+ * Supprimer définitivement un compte (v0.9.25, Apo ; migration 062). Aperçu des projets d'abord (confiés à un autre membre
+ * ou supprimés), puis motif + « SUPPRIMER » tapé. La fonction serveur « admin » fait tout (base, puis fichiers du stockage).
+ * Rien n'est envoyé à la personne (son compte n'existe plus) ; si elle est encore connectée, l'app la déconnecte (B.accountGone).
+ */
+async function deleteAccount(userId, name, email, done) {
+  let plan;
+  try { plan = await rpc('admin_account_deletion_plan', { p_user: userId }); } catch (err) { return B.error(err); }
+  const lines = B.accountDeletionSummary?.(plan) || [];
+  const m = B.modal(`<h2>${icon('trash', 16)} ${tr('Supprimer le compte de {name}', { name: `<span translate="no">${esc(name)}</span>` })}</h2>
+    <p>${tr('Suppression définitive : le compte, le profil, ses messages, ses tâches, ses documents et ses notes. On ne peut pas revenir en arrière.')}</p>
+    ${email ? `<p class="muted small" translate="no">${esc(email)}</p>` : ''}
+    ${lines.length ? `<ul class="small">${lines.map((l) => `<li translate="no">${esc(l)}</li>`).join('')}</ul>` : `<p class="muted small">${tr('Aucun projet créé par cette personne.')}</p>`}
+    <p class="muted small">${tr('Pour seulement l’empêcher de se connecter en gardant les preuves, utilisez plutôt « Fermer le compte ».')}</p>
+    <label for="del-reason">${tr('Raison (notée au journal)')}</label>
+    <textarea id="del-reason" rows="2" maxlength="1000" placeholder="${esc(tr('ex. Compte en double, suppression demandée par la personne'))}"></textarea>
+    <label for="del-word">${tr('Écrivez SUPPRIMER pour confirmer')}</label>
+    <input id="del-word" autocomplete="off" translate="no" />
+    <p class="msg" id="del-msg"></p>
+    <div class="actions"><button class="btn" data-no>${tr('Annuler')}</button><button class="btn danger" id="del-go">${tr('Supprimer définitivement')}</button></div>`);
+  paintIcons(m);
+  $('[data-no]', m).onclick = B.closeModal;
+  const go = $('#del-go', m);
+  go.onclick = async () => {
+    const reason = $('#del-reason', m).value.trim();
+    if (reason.length < 5) { $('#del-msg', m).textContent = tr('Écrivez au moins {n} caractères.', { n: 5 }); return; }
+    if ($('#del-word', m).value.trim() !== 'SUPPRIMER') { $('#del-msg', m).textContent = tr('Écrivez SUPPRIMER pour confirmer.'); return; }
+    go.disabled = true;
+    $('#del-msg', m).textContent = tr('Suppression…');
+    try {
+      const r = await serverAction({ action: 'delete', user: userId, reason });
+      B.closeModal();
+      B.toast(r?.files_left ? tr('Compte supprimé. {n} fichiers n’ont pas pu être effacés du stockage (voir les journaux de Supabase).', { n: r.files_left })
+        : tr('Compte supprimé.'), { type: 'success' });
+      done?.();
+    } catch (err) {
+      go.disabled = false;
+      $('#del-msg', m).textContent = errText(err);
+    }
+  };
+}
+
+// ---------- Demandes d'accès à la bêta (admins ; migration 062) ----------
+
+const REQ_STATES = () => [['pending', tr('À traiter')], ['accepted', tr('Acceptées')], ['refused', tr('Refusées')]];
+
+/** Lien envoyé pour une demande acceptée : utilisé, en attente, expiré ou annulé */
+function inviteState(inv) {
+  if (!inv) return '';
+  if (inv.used_at) return `<span class="tag ok-tag">${tr('Compte créé {when}', { when: timeAgo(inv.used_at) })}</span>`;
+  if (inv.revoked_at) return `<span class="tag">${tr('Lien annulé')}</span>`;
+  if (new Date(inv.expires_at) <= new Date()) return `<span class="tag late">${tr('Lien expiré')}</span>`;
+  return `<span class="tag">${tr('Lien valable jusqu’au {date}', { date: fmtDate(inv.expires_at) })}</span>`;
+}
+
+/** Envoie le lien d'inscription (fonction invite-email) ; renvoie true si l'e-mail est parti */
+async function acceptRequest(id) {
+  try { await serverAction({ access: id }, 'invite-email'); return true; } catch (err) { B.error(err); return false; }
+}
+
+async function tabRequests(box, status = 'pending') {
+  const d = await rpc('admin_access_requests', { p_status: status, p_limit: 300 });
+  const list = d.items || [];
+  const n = d.counts || {};
+  box.innerHTML = `<section class="card admin-signup">
+      <div class="report-text"><b>${tr('Inscriptions')}</b>
+        <span class="small">${d.signup_open ? tr('Ouvertes à tous : n’importe qui peut créer un compte depuis le site.')
+          : tr('Sur invitation : on crée un compte seulement avec un lien (projet, « Faire découvrir Bivouac » ou demande acceptée ici).')}</span></div>
+      <div class="seg"><button class="${d.signup_open ? '' : 'on'}" data-open="0">${tr('Sur invitation')}</button>
+        <button class="${d.signup_open ? 'on' : ''}" data-open="1">${tr('Ouvertes à tous')}</button></div></section>
+    <p class="muted small">${tr('Les demandes arrivent du formulaire « Demander un accès » de la page Contact du site. « Accepter » envoie par e-mail un lien pour créer son compte (15 jours, une seule fois). « Refuser » n’envoie rien.')}</p>
+    <div class="admin-tools"><div class="seg">${REQ_STATES().map(([k, label]) =>
+      `<button class="${k === status ? 'on' : ''}" data-st="${k}">${esc(label)} (${n[k] || 0})</button>`).join('')}</div>
+      <span class="spacer"></span>
+      ${status === 'pending' && list.length > 1 ? `<label class="small admin-all"><input type="checkbox" id="rq-all" /> ${tr('Tout sélectionner')}</label>
+        <button class="btn small primary" id="rq-bulk" disabled>${tr('Accepter la sélection')}</button>` : ''}</div>
+    ${list.length ? list.map((r) => `<div class="admin-row req-row" data-req="${r.id}">
+      ${status === 'pending' && list.length > 1 ? `<input type="checkbox" class="rq-sel" value="${r.id}" aria-label="${esc(tr('Sélectionner {name}', { name: r.name }))}" />` : ''}
+      <div class="report-text"><b translate="no">${esc(r.name)}</b>
+        <span class="muted small" translate="no">${esc(r.email)}${r.organization ? ` · ${esc(r.organization)}` : ''}</span>
+        <blockquote class="small report-quote" translate="no">${esc(r.usage)}</blockquote>
+        <span class="muted small">${tr('Demandé {when}', { when: timeAgo(r.created_at) })}${r.lang === 'en' ? ` · ${tr('en anglais')}` : ''}
+          ${r.handled_at ? ` · ${tr('{state} par {who}', { state: r.status === 'accepted' ? tr('acceptée') : tr('refusée'), who: `<span translate="no">${esc(r.handled_by || '?')}</span>` })} ${timeAgo(r.handled_at)}` : ''}
+          ${r.staff_note ? ` · <span translate="no">${esc(r.staff_note)}</span>` : ''}</span>
+        <div class="chips">${r.has_account ? `<span class="tag late">${tr('A déjà un compte')}</span>` : ''}${inviteState(r.invite)}</div></div>
+      <div class="admin-btns">
+        ${r.status !== 'refused' ? `<button class="btn small" data-refuse="${r.id}" data-name="${esc(r.name)}">${tr('Refuser')}</button>` : ''}
+        ${r.status === 'pending' ? `<button class="btn small primary" data-accept="${r.id}">${icon('send', 14)} ${tr('Accepter')}</button>`
+          : !r.invite?.used_at ? `<button class="btn small" data-accept="${r.id}">${icon('send', 14)} ${r.status === 'refused' ? tr('Accepter quand même') : tr('Renvoyer un lien')}</button>` : ''}
+      </div></div>`).join('')
+      : `<p class="muted">${status === 'pending' ? tr('Aucune demande à traiter.') : tr('Rien pour l’instant.')}</p>`}`;
+  paintIcons(box);
+  const again = () => tabRequests(box, status).catch(B.error);
+  $$('[data-st]', box).forEach((b) => (b.onclick = () => tabRequests(box, b.dataset.st).catch(B.error)));
+  $$('[data-open]', box).forEach((b) => (b.onclick = async () => {
+    const open = b.dataset.open === '1';
+    if (open === Boolean(d.signup_open)) return;
+    const ok = await B.confirm(open
+      ? tr('Ouvrir les inscriptions à tous ? N’importe qui pourra créer un compte depuis le site, sans lien d’invitation.')
+      : tr('Repasser sur invitation ? Seules les personnes avec un lien pourront créer un compte.'), open ? tr('Ouvrir à tous') : tr('Sur invitation'), open);
+    if (!ok) return;
+    try { await rpc('admin_set_signup_open', { p_open: open }); again(); } catch (err) { B.error(err); }
+  }));
+  $$('[data-accept]', box).forEach((b) => (b.onclick = async () => {
+    b.disabled = true;
+    if (await acceptRequest(b.dataset.accept)) { B.toast(tr('Lien envoyé par e-mail.'), { type: 'success' }); again(); } else b.disabled = false;
+  }));
+  $$('[data-refuse]', box).forEach((b) => (b.onclick = async () => {
+    const a = await ask({ title: tr('Refuser la demande de {name}', { name: b.dataset.name }),
+      intro: tr('Aucun e-mail n’est envoyé. Un lien déjà envoyé et pas encore utilisé est annulé.'),
+      label: tr('Note interne (facultatif)'), min: 0, ok: tr('Refuser') });
+    if (!a) return;
+    try { await rpc('admin_refuse_access', { p_request: b.dataset.refuse, p_note: a.text || null }); again(); } catch (err) { B.error(err); }
+  }));
+  // Accepter par vagues : sélection puis envoi un par un
+  const bulk = $('#rq-bulk', box);
+  if (bulk) {
+    const sels = () => $$('.rq-sel', box).filter((c) => c.checked);
+    const paint = () => {
+      const k = sels().length;
+      bulk.disabled = !k;
+      bulk.textContent = k ? tr('Accepter la sélection ({n})', { n: k }) : tr('Accepter la sélection');
+    };
+    $$('.rq-sel', box).forEach((c) => (c.onchange = paint));
+    $('#rq-all', box).onchange = (e) => { $$('.rq-sel', box).forEach((c) => (c.checked = e.target.checked)); paint(); };
+    bulk.onclick = async () => {
+      const ids = sels().map((c) => c.value);
+      if (!(await B.confirm(tr('Envoyer un lien d’inscription à {n} personnes ?', { n: ids.length }), tr('Envoyer'), false))) return;
+      bulk.disabled = true;
+      let sent = 0;
+      for (const id of ids) {
+        bulk.textContent = tr('Envoi {i} sur {n}…', { i: sent + 1, n: ids.length });
+        if (!(await acceptRequest(id))) break; // erreur affichée : on s'arrête là (quota, Brevo…)
+        sent += 1;
+      }
+      B.toast(tr('{n} liens envoyés par e-mail.', { n: sent }), { type: sent === ids.length ? 'success' : 'info' });
+      again();
+    };
+  }
 }
 
 // ---------- Projets (admins) ----------

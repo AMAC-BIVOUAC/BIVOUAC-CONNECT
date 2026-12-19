@@ -171,6 +171,8 @@ const RESET_PAGE = 'https://www.bivouac-tech.com/mot-de-passe/';
 const CONFIRM_PAGE = 'https://www.bivouac-tech.com/confirmation/';
 /** Page publique « Vérification anti-robot » (19/12) : Cloudflare Turnstile, affichée dans un cadre de l'écran d'inscription */
 const CAPTCHA_PAGE = 'https://www.bivouac-tech.com/verif/';
+/** Page publique « Demander un accès à la bêta » (v0.9.25) : formulaire de la page Contact, quand l'inscription est sur invitation */
+const ACCESS_PAGE = 'https://www.bivouac-tech.com/contact/#acces';
 /** Page publique « Partage » (v0.8.82) : télécharge un document partagé par lien ; le jeton suit le # (jamais envoyé au site) */
 const SHARE_PAGE = 'https://www.bivouac-tech.com/partage/';
 
@@ -217,7 +219,11 @@ function errText(err) {
     'inscription:parent': "Moins de 15 ans : il faut l'accord de votre parent ou tuteur légal (case à cocher).",
     // Vérification anti-robot de l'inscription (fonction verif-inscription, 19/12)
     'captcha:manquant': "Cochez d'abord la case de vérification anti-robot, juste au-dessus du bouton.",
-    'captcha:refuse': 'La vérification anti-robot a échoué ou a expiré. Cochez de nouveau la case, puis réessayez.'
+    'captcha:refuse': 'La vérification anti-robot a échoué ou a expiré. Cochez de nouveau la case, puis réessayez.',
+    // Bêta sur invitation (verif-inscription + migration 062)
+    'inscription:invitation': 'BIVOUAC-TECH est en bêta sur invitation : il faut un lien d’invitation pour créer un compte. Demandez votre accès sur la page Contact du site, ou demandez un lien à un ami déjà inscrit.',
+    'inscription:indisponible': 'Inscription impossible pour l’instant. Réessayez dans quelques minutes.',
+    'demande:introuvable': 'Cette demande d’accès n’existe plus.'
   };
   const key = Object.keys(team).find((k) => m.includes(k));
   if (key) return tr(team[key]);
