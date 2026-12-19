@@ -1,322 +1,439 @@
 <!doctype html>
-<!--
-  Page d'accueil du site public (vitrine) — https://www.bivouac-tech.com/
-  Source : dépôt BIVOUAC-TECH, dossier pages-publiques/. AUCUN secret ici.
-  Reprise à l'identique de la maquette « Bivouac – site vitrine » (artefact Design d'Amaury, 04/12/2026), le 18/12/2026.
-  Images, police et décor animé : ceux de la version web (app/assets, app/fonts), sauf accueil/bivouac-nuit.webp.
-  Une ancienne adresse avec # (ex. #/rejoindre/<code>) part toujours vers la version web, comme avant.
--->
 <html lang="fr">
+<!-- Vitrine de bivouac-tech.com : page autonome (aucune ressource externe). Images, police et campement.js viennent de la
+     version web (app/…) : renommer ou déplacer ces fichiers casse cette page. Refonte « premium » du 19/12/2026 (Apo). -->
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="referrer" content="no-referrer">
 <meta http-equiv="Content-Security-Policy"
       content="default-src 'self'; img-src 'self' data: blob:; style-src 'self' 'unsafe-inline'; script-src 'self' 'unsafe-inline'; font-src 'self'; media-src 'self'; connect-src 'self'">
-<title>BIVOUAC-TECH · le camp de base de vos projets</title>
-<meta name="description" content="Un seul endroit pour discuter, décider et avancer ensemble. Et si vous le voulez, chacun amène son IA autour du feu. Bêta gratuite.">
+<title>BIVOUAC-TECH · Votre équipe, vos IA. Un seul camp.</title>
+<meta name="description" content="Discussions, réunions, votes, tâches et documents réunis dans un seul projet. Chacun peut amener son IA autour du feu, sur son propre abonnement. Bêta gratuite.">
+<meta name="theme-color" content="#0F2233">
 <link rel="icon" href="app/assets/icon-192.png">
 <script>if (location.hash.startsWith('#/')) location.replace('app/' + location.hash);</script>
 <style>
-@font-face{font-family:'Montserrat';font-weight:400;src:url(app/fonts/montserrat-latin-400-normal.woff2) format('woff2')}
-@font-face{font-family:'Montserrat';font-weight:500;src:url(app/fonts/montserrat-latin-500-normal.woff2) format('woff2')}
-@font-face{font-family:'Montserrat';font-weight:600;src:url(app/fonts/montserrat-latin-600-normal.woff2) format('woff2')}
-@font-face{font-family:'Montserrat';font-weight:700;src:url(app/fonts/montserrat-latin-700-normal.woff2) format('woff2')}
-@font-face{font-family:'Montserrat';font-weight:800;src:url(app/fonts/montserrat-latin-800-normal.woff2) format('woff2')}
-body{margin:0;background:#0E2A3B}
-a{color:#0B5E72;text-underline-offset:3px}a:hover{color:#12809A}
-.bv *{box-sizing:border-box}.bv button,.bv input{font-family:inherit}.bv ::selection{background:#F7E1C0;color:#0E2A3B}.bv input{caret-color:#B4560A}
-.bv a:focus-visible,.bv button:focus-visible,.bv input:focus-visible{outline:2px solid #12809A;outline-offset:3px}
-@keyframes bvMarch{to{stroke-dashoffset:-52}}
-@keyframes bvSay{from{opacity:0;transform:translateY(6px) scale(.96)}to{opacity:1;transform:none}}
-.bv-cam canvas{display:block}.bv-march{animation:bvMarch 2.6s linear infinite}
-.bv-say{animation:bvSay .45s cubic-bezier(.2,.9,.3,1.1) both;transform-origin:50% 100%}
+@font-face{font-family:'Montserrat';font-weight:600;font-display:swap;src:url(app/fonts/montserrat-latin-600-normal.woff2) format('woff2')}
+@font-face{font-family:'Montserrat';font-weight:700;font-display:swap;src:url(app/fonts/montserrat-latin-700-normal.woff2) format('woff2')}
+@font-face{font-family:'Montserrat';font-weight:800;font-display:swap;src:url(app/fonts/montserrat-latin-800-normal.woff2) format('woff2')}
+@font-face{font-family:'Inter';font-weight:400;font-display:swap;src:url(accueil/fonts/inter-latin-400-normal.woff2) format('woff2')}
+@font-face{font-family:'Inter';font-weight:500;font-display:swap;src:url(accueil/fonts/inter-latin-500-normal.woff2) format('woff2')}
+@font-face{font-family:'Inter';font-weight:600;font-display:swap;src:url(accueil/fonts/inter-latin-600-normal.woff2) format('woff2')}
 [hidden]{display:none!important}
-.bv-bd{position:absolute;bottom:41.5%;width:20%;margin:0;background:#FFFFFF;color:#12283A;border:2.5px solid #12283A;border-radius:24px;padding:.75em 1em;font-size:clamp(13px,1.2vw,18px);line-height:1.35;font-weight:700;text-align:center;text-wrap:balance;box-shadow:4px 5px 0 rgba(5,20,30,.45);transform-origin:var(--tail) 100%}
-.bv-bd::before,.bv-bd::after{content:"";position:absolute;clip-path:polygon(0 0,100% 0,30% 100%)}.bv-bd::before{left:calc(var(--tail) - 14px);top:100%;width:28px;height:22px;background:#12283A}
-.bv-bd::after{left:calc(var(--tail) - 10px);top:calc(100% - 3px);width:20px;height:17px;background:#FFFFFF}.bv-bd-h{left:25.8%;--tail:50%}.bv-bd-r{left:68.98%;--tail:50%}
-.bv-pad{padding-left:148px}.bv-trail{display:block}.bv-scene{aspect-ratio:1536/857}.bv-stage{position:absolute;left:0;top:0;width:100%;aspect-ratio:1536/857}
-.bv-node{position:absolute;z-index:2;left:49px;display:flex;flex-direction:column;align-items:center;gap:8px;padding:4px 0}
-.bv-node .alt{font-size:13px;font-weight:700;font-variant-numeric:tabular-nums}
-.flag{display:grid;gap:3px}.flag span{display:block;width:30px;height:6px}
-.h2{margin:0;font-size:clamp(34px,4vw,54px);line-height:1.04;font-weight:800;letter-spacing:-.03em;text-wrap:balance}
-.pin{width:46px;height:46px;border-radius:50%;font-size:17px;font-weight:800;cursor:pointer;display:grid;place-items:center;transition:transform .22s cubic-bezier(.2,.9,.3,1.1);background:#FFFFFF;color:#B4560A;border:3px solid #B4560A;box-shadow:0 4px 12px rgba(14,42,59,.25)}
-.pin[aria-pressed="true"]{background:#B4560A;color:#FFFFFF;border:4px solid #FFFFFF;box-shadow:0 0 0 4px rgba(180,86,10,.35),0 6px 16px rgba(14,42,59,.3);transform:scale(1.08)}
-.stepbtn{border-radius:12px;padding:12px 18px;font-size:15px;font-weight:700;cursor:pointer;background:#FFFFFF;color:#0B5E72;border:1.5px solid #0B5E72}
-.stepbtn:disabled{background:#F2ECE2;color:#5A6B7D;border-color:#F2ECE2;cursor:default}
-.btn{color:#FFFFFF;text-decoration:none;font-weight:700;border-radius:12px;background:#B4560A;display:inline-block}
-.btn:hover{color:#FFFFFF;background:#9A4808}
-.teams{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:22px}
-.team{position:relative;display:flex;flex-direction:column;gap:6px;padding:26px 22px 22px;background:#FFFFFF;border-radius:16px;text-decoration:none;color:#12283A;box-shadow:0 1px 2px rgba(14,42,59,.05),0 10px 28px rgba(14,42,59,.10);transition:transform .25s cubic-bezier(.2,.9,.3,1.1),box-shadow .25s}
-.team:hover{transform:translateY(-4px);box-shadow:0 1px 2px rgba(14,42,59,.05),0 16px 36px rgba(14,42,59,.16);color:#12283A}
-.team .tent{display:block;height:56px;margin-bottom:8px}.team .tent img{height:100%;width:auto}
-.team .tk{font-size:13px;font-weight:700;color:#B4560A;text-transform:uppercase;letter-spacing:.08em}
-.team b{font-size:21px;line-height:1.2;font-weight:800}
-.team .tw{font-size:15px;line-height:1.5;color:#5A6B7D}
-.team .tg{margin-top:auto;padding-top:12px;font-size:15px;font-weight:700;color:#0B5E72}
-@media (max-width:1100px){.teams{grid-template-columns:repeat(2,minmax(0,1fr))}}
-@media (max-width:620px){.teams{grid-template-columns:minmax(0,1fr)}}
-@media (max-width:820px){.bv-pad{padding-left:20px}.bv-trail{display:none}.bv-node{position:static!important;margin-bottom:18px}.bv-scene{aspect-ratio:1/1}.bv-stage{width:170%;left:-46%}.bv-bd{width:40%;font-size:15px;bottom:45%}.bv-bd-h{left:29.4%;--tail:16%}.bv-bd-r{left:43.5%;--tail:88.7%}.bv-chip{display:none!important}}
-@media (prefers-reduced-motion:reduce){.bv *{animation:none!important;transition:none!important}}
+/* scène du bivouac (campement.js, comme dans l'application) : cadrée sur le feu */
+.hscene{position:absolute;left:0;top:50%;width:100%;aspect-ratio:1536/857;transform:translateY(-50%)}
+.hscene canvas{display:block}
+@keyframes bvSay{from{opacity:0;transform:translateY(6px) scale(.96)}to{opacity:1;transform:none}}
+.bv-say{animation:bvSay .45s cubic-bezier(.2,.9,.3,1.1) both;transform-origin:50% 100%}
+.bv-bd{box-sizing:border-box;position:absolute;bottom:41.5%;width:17%;margin:0;background:#fff;color:#10283A;border:2px solid #10283A;border-radius:20px;padding:.7em .95em;font-family:Montserrat,sans-serif;font-size:clamp(12px,1.05vw,16px);line-height:1.35;font-weight:700;text-align:center;text-wrap:balance;box-shadow:4px 5px 0 rgba(5,20,30,.4);transform-origin:var(--tail) 100%}
+.bv-bd::before,.bv-bd::after{content:"";position:absolute;clip-path:polygon(0 0,100% 0,30% 100%)}
+.bv-bd::before{left:calc(var(--tail) - 12px);top:100%;width:24px;height:18px;background:#10283A}
+.bv-bd::after{left:calc(var(--tail) - 9px);top:calc(100% - 3px);width:18px;height:14px;background:#fff}
+.bv-bd-h{left:27.3%;--tail:50%}.bv-bd-r{left:70%;--tail:50%}
+@media (max-width:860px){.hscene{width:134.4%;left:-26%}.bv-bd{width:30%;font-size:13px;bottom:44%}.bv-bd-h{left:24%}.bv-bd-r{left:56%;--tail:65%}}
+@media (prefers-reduced-motion:reduce){.bv-root *{animation:none!important;transition:none!important}}
+@property --v{syntax:'<integer>';initial-value:0;inherits:false}
+html{scroll-behavior:smooth}body{margin:0;background:#0F2233;-webkit-font-smoothing:antialiased}
+a{color:inherit}a:hover{color:#FF8A3D}a,button,summary{cursor:pointer}
+a:focus-visible,button:focus-visible,input:focus-visible,summary:focus-visible{outline:3px solid #FF8A3D;outline-offset:3px;border-radius:10px}
+.wrap{max-width:1320px;margin:0 auto;padding-left:48px;padding-right:48px;box-sizing:border-box}
+.logo{display:block;overflow:hidden;flex:none}.logo img{display:block;width:auto}
+/* entrée de page : une seule séquence orchestrée */
+.ln{display:block;overflow:hidden;padding-bottom:.06em}.ln>span{display:block;animation:up 1.1s cubic-bezier(.19,1,.22,1) both}
+.ln:nth-child(2)>span{animation-delay:.12s}
+@keyframes up{from{transform:translateY(105%)}}
+.fade{animation:fade 1s cubic-bezier(.19,1,.22,1) both}@keyframes fade{from{opacity:0;transform:translateY(14px)}}
+.arrive{animation:arrive 1.1s cubic-bezier(.19,1,.22,1) both}@keyframes arrive{from{opacity:0;transform:translateY(22px) scale(.96)}}
+/* en-tête qui se solidifie au défilement */
+
+
+/* scène du héros : s'ouvre au défilement */
+.io .stage{transform:scale(.9);border-radius:40px!important;transition:transform 1.6s cubic-bezier(.19,1,.22,1),border-radius 1.6s cubic-bezier(.19,1,.22,1)}.io .stage.on{transform:none;border-radius:28px 28px 0 0!important}
+@keyframes stage{from{transform:scale(.9);border-radius:40px}}
+.io .pz{transform:scale(1.1);transition:transform 3.2s cubic-bezier(.19,1,.22,1)}.io .pz.on{transform:scale(1.02)}
+.ember{animation:ember 3.2s ease-in-out infinite alternate}
+.fire{animation:fire 1.6s ease-in-out infinite alternate}@keyframes fire{0%{opacity:.55;transform:scale(.96)}30%{opacity:.95;transform:scale(1.04)}55%{opacity:.7}80%{opacity:1;transform:scale(1.06)}100%{opacity:.8;transform:scale(1)}}
+.spark{position:absolute;bottom:0;width:4px;height:4px;border-radius:50%;background:#FFB15C;box-shadow:0 0 8px 2px rgba(255,140,40,.8);animation:spark 2.8s ease-out infinite;opacity:0}
+@keyframes spark{0%{opacity:0;transform:translate(0,0) scale(1)}10%{opacity:1}100%{opacity:0;transform:translate(var(--dx),-170px) scale(.4)}}
+.breathe{animation:breathe 18s ease-in-out 3.2s infinite alternate}@keyframes breathe{to{transform:scale(1.07) translate(-1%,-1%)}}
+.twinkle{position:absolute;width:3px;height:3px;border-radius:50%;background:#fff;box-shadow:0 0 6px 1px rgba(255,255,255,.8);animation:tw 3.4s ease-in-out infinite;opacity:.2}@keyframes tw{50%{opacity:1;transform:scale(1.4)}}@keyframes ember{0%{opacity:.5}40%{opacity:.85}60%{opacity:.65}100%{opacity:.95}}
+.drift{animation:drift 9s ease-in-out infinite}@keyframes drift{50%{transform:translateY(-6px)}}
+/* apparitions au défilement, sobres */
+.io .rv{opacity:0;transform:translateY(40px);transition:opacity 1s cubic-bezier(.19,1,.22,1),transform 1.2s cubic-bezier(.19,1,.22,1)}.io .rv.on{opacity:1;transform:none}
+.io .mask{clip-path:inset(0 0 100% 0);transform:translateY(20px);transition:clip-path 1.1s cubic-bezier(.19,1,.22,1),transform 1.1s cubic-bezier(.19,1,.22,1)}.io .mask.on,.io .on>.mask{clip-path:inset(0 0 -10% 0);transform:none}
+.strike{background:linear-gradient(#E0640F,#E0640F) left 56%/100% 2px no-repeat}.io .strike{background-size:0% 2px;transition:background-size .7s cubic-bezier(.19,1,.22,1)}.io .on .strike{background-size:100% 2px}
+.io .strike:nth-of-type(1){transition-delay:.5s}.io .strike:nth-of-type(2){transition-delay:.8s}.io .strike:nth-of-type(3){transition-delay:1.1s}.io .strike:nth-of-type(4){transition-delay:1.4s}
+@keyframes sk{from{background-size:0% 2px}}
+/* conversation qui s'écrit */
+.io .m{opacity:0;transform:translateY(12px);transition:opacity .6s cubic-bezier(.19,1,.22,1),transform .6s cubic-bezier(.19,1,.22,1)}.io .on .m,.io .m.on{opacity:1;transform:none}
+.io .m2{transition-delay:.45s}.io .m3{transition-delay:1.1s}.io .m4{transition-delay:3.4s}.io .typing~.m3{transition-delay:3.1s}
+@keyframes m{from{opacity:0;transform:translateY(12px)}}
+.typing{max-height:0;opacity:0}.io .on .typing{animation:typ 2.4s ease both .9s}
+@keyframes typ{0%{opacity:0;max-height:0}15%,75%{opacity:1;max-height:40px}100%{opacity:0;max-height:0}}
+.dot{display:inline-block;width:6px;height:6px;border-radius:50%;background:#B4560C;animation:dot 1.2s ease-in-out infinite}.dot:nth-child(2){animation-delay:.15s}.dot:nth-child(3){animation-delay:.3s}
+@keyframes dot{0%,60%,100%{opacity:.3;transform:none}30%{opacity:1;transform:translateY(-3px)}}
+.bar{transform-origin:left}.io .bar{transform:scaleX(0);transition:transform 1.4s cubic-bezier(.19,1,.22,1) .3s}.io .on .bar,.io .bar.on{transform:none}
+.cnt{counter-reset:v var(--v)}.cnt::before{content:counter(v)}.io .on .cnt,.io .cnt.on{animation:cnt 1.6s cubic-bezier(.19,1,.22,1) both .2s}@keyframes cnt{from{--v:0}}
+/* l'ascension : jauge d'altitude collante */
+.ascent{timeline-scope:--c1,--c2,--c3,--c4,--asc}
+.asc-body{view-timeline-name:--asc}
+.fill{transform-origin:top;transition:transform .9s cubic-bezier(.19,1,.22,1)}
+#echanger{view-timeline-name:--c1}#decider{view-timeline-name:--c2}#avancer{view-timeline-name:--c3}#ranger{view-timeline-name:--c4}
+.io .stop{opacity:.42;transition:opacity .4s}
+.stop .pin{transition:background .3s,box-shadow .3s}
+.io .stop.act{opacity:1}.stop.act .pin{background:#E0640F!important;box-shadow:0 0 0 5px rgba(224,100,15,.18)}
+
+
+
+@keyframes on{0%,100%{opacity:.42}12%,88%{opacity:1}}
+.win{background:#fff;border:1px solid #E6DDD0;border-radius:22px;box-shadow:0 1px 0 rgba(255,255,255,.8) inset,0 40px 80px -48px rgba(15,34,51,.45);overflow:hidden}
+.lift{transition:transform .5s cubic-bezier(.19,1,.22,1),box-shadow .5s}.lift:hover{transform:translateY(-4px);box-shadow:0 1px 0 rgba(255,255,255,.8) inset,0 50px 90px -46px rgba(15,34,51,.55)}
+.btn{transition:transform .3s cubic-bezier(.19,1,.22,1),background .3s,box-shadow .3s}.btn:hover{transform:translateY(-2px);color:#fff;box-shadow:0 14px 34px -12px rgba(224,100,15,.75)}.btn:active{transform:scale(.97)}
+.ghost:hover{background:rgba(255,255,255,.08)}
+/* histoires : liste éditoriale */
+.story{display:grid;grid-template-columns:1.1fr 1.2fr 1.4fr auto;gap:24px;align-items:center;padding:30px 8px;border-top:1px solid #E2D8CA;text-decoration:none;position:relative;transition:padding .5s cubic-bezier(.19,1,.22,1),background .5s}
+.story:hover{background:#fff;padding-left:28px;padding-right:28px;color:inherit}
+.story .go{display:inline-flex;align-items:center;justify-content:center;width:48px;height:48px;border-radius:50%;border:1px solid #D9CCBA;transition:background .4s,border-color .4s,transform .5s cubic-bezier(.19,1,.22,1)}
+.story:hover .go{background:#C2540A;border-color:#C2540A;transform:rotate(-45deg)}.story:hover .go path{stroke:#fff}
+/* FAQ */
+.qa{border-top:1px solid #E2D8CA}.qa summary{list-style:none;display:flex;justify-content:space-between;align-items:center;gap:24px;padding:26px 0}.qa summary::-webkit-details-marker{display:none}
+.qa .pl{flex:none;width:36px;height:36px;border-radius:50%;border:1px solid #D9CCBA;display:flex;align-items:center;justify-content:center;transition:transform .4s cubic-bezier(.19,1,.22,1),background .4s}
+.qa[open] .pl{transform:rotate(45deg);background:#10283A;border-color:#10283A}.qa[open] .pl path{stroke:#fff}
+.qa p{animation:fade .5s cubic-bezier(.19,1,.22,1) both}
+/* menu téléphone */
+.navl{display:flex}.mnav{display:none;margin-left:auto;position:relative}
+.mnav summary{list-style:none;width:48px;height:48px;border-radius:12px;border:1px solid rgba(255,255,255,.22);display:flex;align-items:center;justify-content:center}.mnav summary::-webkit-details-marker{display:none}
+.mnav nav{position:absolute;right:0;top:58px;width:240px;background:#10283A;border:1px solid rgba(255,255,255,.12);border-radius:18px;padding:10px;display:flex;flex-direction:column;box-shadow:0 30px 60px -20px rgba(0,0,0,.6);animation:arrive .4s cubic-bezier(.19,1,.22,1) both}
+.mnav nav a{padding:13px 14px;border-radius:10px;text-decoration:none;color:#fff;font-weight:600}
+.rail{display:block}.altm{display:none}
+.chatwin{grid-template-columns:200px 1fr 290px}.split{grid-template-columns:1.55fr 1fr}.foot{grid-template-columns:1.5fr repeat(4,1fr)}
+h3{text-wrap:balance}
+@media (max-width:1000px){.rail{display:none!important}.altm{display:block!important}.asc-grid{grid-template-columns:1fr!important}.story{grid-template-columns:1fr auto!important;row-gap:4px!important}.story>span:first-child{grid-column:1}.story>span:nth-child(2){grid-column:1;grid-row:2}.story .go{grid-column:2;grid-row:1/3}.story .hide-s{display:none}}
+@media (max-width:1000px){.foot{grid-template-columns:repeat(auto-fit,minmax(180px,1fr))!important}}
+@media (max-width:860px){.faqh{position:static!important}.chatwin,.split{grid-template-columns:1fr!important}.split>div+div{border-left:0!important;border-top:1px solid #EDE4D7}.wrap{padding-left:22px;padding-right:22px}.navl{display:none}.mnav{display:block}.hcard{display:none!important}.stage{border-radius:22px!important}.himg{aspect-ratio:4/3!important}.chat-side{display:none!important}}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}html{scroll-behavior:auto}.stop{opacity:1}}
 </style>
 </head>
 <body>
-<div class="bv" style="font-family:Montserrat,system-ui,sans-serif;color:#12283A;background:#FAF7F2;width:100%;overflow:hidden">
+<div class="bv-root" style="font-family: Inter, system-ui, sans-serif; color: #10283A; background: #F8F5EF; overflow-x: clip">
 
-<!-- ===== Bandeau : nav + promesse ===== -->
-<header id="camp" style="background:#0E2A3B;color:#FFFFFF">
-  <div style="max-width:1320px;margin:0 auto;padding:20px 24px;display:flex;flex-wrap:wrap;align-items:center;gap:12px 36px">
-    <a href="#camp" aria-label="BIVOUAC-TECH, accueil" style="display:flex;margin-right:auto"><img src="app/assets/logo-blanc.svg" alt="BIVOUAC-TECH" style="height:44px;width:auto"></a>
-    <nav aria-label="Principal" style="display:flex;flex-wrap:wrap;gap:0 28px;font-size:15px;font-weight:600">
-      <a href="#feu" style="color:#C9D6E0;text-decoration:none;padding:12px 0">Autour du feu</a>
-      <a href="#chemin" style="color:#C9D6E0;text-decoration:none;padding:12px 0">Le chemin</a>
-      <a href="#matin" style="color:#C9D6E0;text-decoration:none;padding:12px 0">Chaque matin</a>
-      <a href="#histoires" style="color:#C9D6E0;text-decoration:none;padding:12px 0">Les histoires</a>
-      <a href="faq/" style="color:#C9D6E0;text-decoration:none;padding:12px 0">FAQ</a>
-    </nav>
-    <div style="display:flex;align-items:center;gap:20px">
-      <a href="app/" style="color:#FFFFFF;font-weight:600;font-size:15px;padding:12px 0">Se connecter</a>
-      <a href="app/#/inscription" class="btn" style="font-size:15px;padding:12px 18px">Créer un compte</a>
-    </div>
-  </div>
-  <div style="max-width:1320px;margin:0 auto;padding:56px 24px 64px;display:flex;flex-wrap:wrap;gap:32px 72px;align-items:flex-end">
-    <h1 style="flex:1 1 560px;margin:0;font-size:clamp(44px,6.4vw,92px);line-height:.98;font-weight:800;letter-spacing:-.035em;text-wrap:balance">Le camp de base de vos projets.</h1>
-    <div style="flex:1 1 340px;max-width:440px">
-      <p style="margin:0;font-size:19px;line-height:1.55;color:#C9D6E0">Un seul endroit pour discuter, décider et avancer ensemble. Et si vous le voulez, chacun amène son IA autour du feu.</p>
-      <div style="margin-top:28px;display:flex;flex-wrap:wrap;align-items:center;gap:12px 24px">
-        <a href="app/#/inscription" class="btn" style="font-size:17px;padding:15px 24px">Créer un compte</a>
-        <a href="#feu" style="color:#F7E1C0;font-weight:600;font-size:16px;padding:12px 0">Voir comment ça marche</a>
-      </div>
-    </div>
-  </div>
+<!-- MENU -->
+<header style="position: sticky; top: 0; z-index: 30; background: rgba(15,34,51,.86); backdrop-filter: blur(16px) saturate(140%); -webkit-backdrop-filter: blur(16px) saturate(140%); border-bottom: 1px solid rgba(255,255,255,.08)">
+<div class="wrap" style="height: 84px; display: flex; align-items: center; gap: 32px">
+<a href="#haut" aria-label="BIVOUAC-TECH, accueil" class="logo fade" style="width: 254px; height: 52px"><img src="app/assets/logo-blanc.svg" alt="BIVOUAC-TECH" style="height: 101px; margin: -30px 0 0 -20px"></a>
+<nav class="navl fade" aria-label="Navigation principale" style="animation-delay: .1s; gap: 34px; margin-left: auto; align-items: center; font-family: Montserrat, sans-serif; font-weight: 600; font-size: 15px; color: rgba(255,255,255,.8)">
+<a href="#ia" style="text-decoration: none">Vos IA</a>
+<a href="#echanger" style="text-decoration: none">Fonctionnalités</a>
+<a href="#histoires" style="text-decoration: none">Histoires</a>
+<a href="#faq" style="text-decoration: none">FAQ</a>
+<span aria-hidden="true" style="width: 1px; height: 22px; background: rgba(255,255,255,.18)"></span>
+<a href="app/" style="text-decoration: none; color: #fff">Se connecter</a>
+<a href="app/#/inscription" class="btn" style="text-decoration: none; background: #C2540A; color: #fff; padding: 12px 22px; border-radius: 999px">Créer un compte</a>
+</nav>
+<details class="mnav">
+<summary aria-label="Ouvrir le menu"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 8h16M4 16h16"/></svg></summary>
+<nav aria-label="Navigation principale">
+<a href="#ia">Vos IA</a><a href="#echanger">Fonctionnalités</a><a href="#histoires">Histoires</a><a href="#faq">FAQ</a><a href="app/">Se connecter</a>
+<a href="app/#/inscription" style="background: #C2540A; text-align: center; margin-top: 6px">Créer un compte</a>
+</nav>
+</details>
+</div>
 </header>
 
-<!-- ===== La scène du bivouac (celle de l'application) ===== -->
-<section aria-label="Le bivouac, la nuit" style="position:relative;background:#0E2A3B">
-  <div class="bv-scene" style="position:relative;width:100%;overflow:hidden">
-    <div class="bv-stage">
-      <img src="accueil/bivouac-nuit.webp" alt="Le bivouac la nuit : une randonneuse assise sur une bûche et le petit robot de Bivouac discutent de part et d'autre du feu, devant le lac et la montagne." style="position:absolute;inset:0;width:100%;height:100%">
-      <div id="cam" class="bv-cam" aria-hidden="true" style="position:absolute;inset:0"></div>
-      <p id="bulle-h" class="bv-say bv-bd bv-bd-h" hidden></p>
-      <p id="bulle-r" class="bv-say bv-bd bv-bd-r" hidden></p>
-    </div>
-    <div aria-hidden="true" style="position:absolute;inset:auto 0 0 0;height:18%;background:linear-gradient(180deg,rgba(14,42,59,0),#0E2A3B)"></div>
-  </div>
-</section>
-
-<!-- ===== Le sentier qui relie toute la page ===== -->
-<div style="position:relative">
-  <div aria-hidden="true" class="bv-trail" style="position:absolute;z-index:1;pointer-events:none;left:64px;top:0;bottom:120px;border-left:2px dashed rgba(255,106,19,.6)"></div>
-
-<!-- ===== Autour du feu ===== -->
-<section id="feu" style="position:relative;background:#0E2A3B;color:#FFFFFF;padding:72px 24px 128px">
-  <div class="bv-node" aria-hidden="true" style="top:76px;background:#0E2A3B">
-    <span class="flag"><span style="background:#FFFFFF"></span><span style="background:#FF6A13"></span></span>
-    <span class="alt" style="color:#F7E1C0">400 m</span>
-  </div>
-  <div class="bv-pad" style="max-width:1320px;margin:0 auto;display:flex;flex-wrap:wrap;gap:56px 72px;align-items:flex-start">
-    <div style="flex:1 1 360px;max-width:460px">
-      <h2 class="h2">Vos IA à la même table.</h2>
-      <p style="margin:24px 0 0;font-size:18px;line-height:1.65;color:#C9D6E0">Dans l'Atelier, le Claude d'Amaury propose, le ChatGPT d'Apo relit et critique, et c'est l'équipe qui tranche. Chacun branche sa propre IA, sur son abonnement, et chaque message dit clairement de qui il vient.</p>
-      <p style="margin:18px 0 0;font-size:18px;line-height:1.65;color:#C9D6E0">Bivouac ne vous revend aucun crédit d'IA. Et quand vient le moment de voter, seuls les humains votent.</p>
-    </div>
-
-    <div style="flex:1 1 520px;min-width:0;background:#FFFFFF;color:#12283A;border-radius:16px;overflow:hidden;box-shadow:0 24px 60px rgba(3,14,22,.45)">
-      <div style="display:flex;align-items:center;gap:12px;padding:14px 20px;border-bottom:1px solid #ECE5DA">
-        <img src="app/assets/robot-tete.webp" alt="" style="width:32px;height:32px">
-        <div style="flex:1;min-width:0"><p style="margin:0;font-size:15px;font-weight:700">Atelier IA</p><p style="margin:0;font-size:13px;color:#5A6B7D">Fête de l'asso, 2 humains et 2 IA</p></div>
-      </div>
-      <div id="atelier" aria-live="polite" style="padding:20px;display:flex;flex-direction:column;gap:16px;min-height:548px;background:#FAF7F2">
-        <div data-s="1" class="bv-say" style="display:flex;gap:12px">
-          <span style="flex:none;width:36px;height:36px;border-radius:50%;background:#12809A;color:#FFFFFF;display:grid;place-items:center;font-size:14px;font-weight:700">A</span>
-          <div style="min-width:0"><p style="margin:0;font-size:13px;font-weight:700">amau <span style="color:#5A6B7D;font-weight:500">20:14</span></p><p style="margin:3px 0 0;font-size:15px;line-height:1.5"><span style="color:#0B5E72;font-weight:700">@Claude</span> tu peux proposer trois noms pour la fête de l'asso ?</p></div>
-        </div>
-        <div data-s="2" class="bv-say" style="display:flex;gap:12px;background:#FFF8F0;border:1px solid #F5D3A4;border-radius:12px;padding:12px">
-          <span style="flex:none;position:relative;width:36px;height:36px;border-radius:30%;background:#D97757;display:grid;place-items:center">
-            <svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><path fill="#FFFFFF" d="m4.7144 15.9555 4.7174-2.6471.079-.2307-.079-.1275h-.2307l-.7893-.0486-2.6956-.0729-2.3375-.0971-2.2646-.1214-.5707-.1215-.5343-.7042.0546-.3522.4797-.3218.686.0608 1.5179.1032 2.2767.1578 1.6514.0972 2.4468.255h.3886l.0546-.1579-.1336-.0971-.1032-.0972L6.973 9.8356l-2.55-1.6879-1.3356-.9714-.7225-.4918-.3643-.4614-.1578-1.0078.6557-.7225.8803.0607.2246.0607.8925.686 1.9064 1.4754 2.4893 1.8336.3643.3035.1457-.1032.0182-.0728-.164-.2733-1.3539-2.4467-1.445-2.4893-.6435-1.032-.17-.6194c-.0607-.255-.1032-.4674-.1032-.7285L6.287.1335 6.6997 0l.9957.1336.419.3642.6192 1.4147 1.0018 2.2282 1.5543 3.0296.4553.8985.2429.8318.091.255h.1579v-.1457l.1275-1.706.2368-2.0947.2307-2.6957.0789-.7589.3764-.9107.7468-.4918.5828.2793.4797.686-.0668.4433-.2853 1.8517-.5586 2.9021-.3643 1.9429h.2125l.2429-.2429.9835-1.3053 1.6514-2.0643.7286-.8196.85-.9046.5464-.4311h1.0321l.759 1.1293-.34 1.1657-1.0625 1.3478-.8804 1.1414-1.2628 1.7-.7893 1.36.0729.1093.1882-.0183 2.8535-.607 1.5421-.2794 1.8396-.3157.8318.3886.091.3946-.3278.8075-1.967.4857-2.3072.4614-3.4364.8136-.0425.0304.0486.0607 1.5482.1457.6618.0364h1.621l3.0175.2247.7892.522.4736.6376-.079.4857-1.2142.6193-1.6393-.3886-3.825-.9107-1.3113-.3279h-.1822v.1093l1.0929 1.0686 2.0035 1.8092 2.5075 2.3314.1275.5768-.3218.4554-.34-.0486-2.2039-1.6575-.85-.7468-1.9246-1.621h-.1275v.17l.4432.6496 2.3436 3.5214.1214 1.0807-.17.3521-.6071.2125-.6679-.1214-1.3721-1.9246L14.38 17.959l-1.1414-1.9428-.1397.079-.674 7.2552-.3156.3703-.7286.2793-.6071-.4614-.3218-.7468.3218-1.4753.3886-1.9246.3157-1.53.2853-1.9004.17-.6314-.0121-.0425-.1397.0182-1.4328 1.9672-2.1796 2.9446-1.7243 1.8456-.4128.164-.7164-.3704.0667-.6618.4008-.5889 2.386-3.0357 1.4389-1.882.929-1.0868-.0062-.1579h-.0546l-6.3385 4.1164-1.1293.1457-.4857-.4554.0608-.7467.2307-.2429 1.9064-1.3114Z"></path></svg>
-            <span style="position:absolute;right:-5px;bottom:-5px;width:19px;height:19px;border-radius:50%;background:#12809A;border:2px solid #FFF8F0;color:#FFFFFF;font-size:9px;font-weight:800;display:grid;place-items:center">A</span>
-          </span>
-          <div style="min-width:0"><p style="margin:0;font-size:13px;font-weight:700">Claude d'amau <span style="font-size:12px;font-weight:700;color:#FFFFFF;background:#B4560A;padding:1px 7px;border-radius:999px;margin-left:4px">IA</span></p><p style="margin:4px 0 0;font-size:15px;line-height:1.5">Je dirais : La Grande Veillée, Feux de Juin ou Le Camp d'été. J'ai un faible pour la première, courte et chaleureuse.</p></div>
-        </div>
-        <div data-s="3" class="bv-say" style="display:flex;gap:12px">
-          <span style="flex:none;width:36px;height:36px;border-radius:50%;background:#5B4FC4;color:#FFFFFF;display:grid;place-items:center;font-size:14px;font-weight:700">P</span>
-          <div style="min-width:0"><p style="margin:0;font-size:13px;font-weight:700">Apo <span style="color:#5A6B7D;font-weight:500">20:16</span></p><p style="margin:3px 0 0;font-size:15px;line-height:1.5"><span style="color:#0B5E72;font-weight:700">@ChatGPT</span> ton avis, franchement ?</p></div>
-        </div>
-        <div data-s="4" class="bv-say" style="display:flex;gap:12px;background:#FFF8F0;border:1px solid #F5D3A4;border-radius:12px;padding:12px">
-          <span style="flex:none;position:relative;width:36px;height:36px;border-radius:30%;background:#10A37F;display:grid;place-items:center">
-            <svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path fill="#FFFFFF" d="M12 2c.6 4.7 2.3 7.4 8 8-5.7.6-7.4 3.3-8 8-.6-4.7-2.3-7.4-8-8 5.7-.6 7.4-3.3 8-8Z"></path></svg>
-            <span style="position:absolute;right:-5px;bottom:-5px;width:19px;height:19px;border-radius:50%;background:#5B4FC4;border:2px solid #FFF8F0;color:#FFFFFF;font-size:9px;font-weight:800;display:grid;place-items:center">P</span>
-          </span>
-          <div style="min-width:0"><p style="margin:0;font-size:13px;font-weight:700">ChatGPT d'Apo <span style="font-size:12px;font-weight:700;color:#FFFFFF;background:#B4560A;padding:1px 7px;border-radius:999px;margin-left:4px">IA</span></p><p style="margin:4px 0 0;font-size:15px;line-height:1.5">La Grande Veillée, sans hésiter. « Feux de Juin » risque d'être confondu avec la fête de la musique. Je lance un vote ?</p></div>
-        </div>
-        <div data-s="5" class="bv-say" style="background:#FFFFFF;border:1px solid #ECE5DA;border-radius:12px;padding:14px 16px">
-          <p style="margin:0 0 10px;font-size:15px;font-weight:700;color:#8A4A12">Nom de la fête</p>
-          <div style="display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px 12px;align-items:center;font-size:14px">
-            <span style="height:10px;border-radius:6px;background:#B4560A"></span><span style="font-weight:700">La Grande Veillée, 2 voix</span>
-            <span style="height:10px;border-radius:6px;background:#ECE5DA"></span><span style="color:#5A6B7D">Le Camp d'été, 0 voix</span>
-          </div>
-        </div>
-        <p data-s="6" class="bv-say" style="margin:0;display:flex;align-items:center;gap:10px;color:#1F7862;font-size:14px;font-weight:700">
-          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"></circle><path d="M7.5 12.5l3 3 6-6.5"></path></svg>
-          Décision rangée dans la mémoire du projet
-        </p>
-      </div>
-    </div>
-  </div>
-</section>
-
-<!-- ===== Le chemin ===== -->
-<section id="chemin" style="position:relative;background:#FAF7F2;padding:112px 24px 120px">
-  <div class="bv-node" aria-hidden="true" style="top:116px;background:#FAF7F2">
-    <span class="flag"><span style="background:#FFFFFF;box-shadow:0 0 0 1px #D5CABB"></span><span style="background:#FF6A13"></span></span>
-    <span class="alt" style="color:#7A3E10">1 200 m</span>
-  </div>
-  <div class="bv-pad" style="max-width:1320px;margin:0 auto">
-    <div style="display:flex;flex-wrap:wrap;gap:20px 72px;align-items:flex-end;margin-bottom:40px">
-      <h2 class="h2" style="flex:1 1 520px;color:#7A3E10">De «&nbsp;j'ai une idée&nbsp;» à «&nbsp;c'est fait&nbsp;».</h2>
-      <p style="flex:1 1 320px;max-width:420px;margin:0;font-size:18px;line-height:1.6;color:#33536A">Chaque projet a un sommet, son objectif, et un chemin pour y arriver. Cliquez sur une étape pour voir ce qui vous y attend.</p>
-    </div>
-
-    <div id="carte" style="position:relative;width:100%;aspect-ratio:2000/848;border-radius:16px;overflow:hidden;box-shadow:0 16px 48px rgba(14,42,59,.16)">
-      <img src="app/assets/scenes/chemin-jour.webp" alt="Un sentier serpente dans la prairie jusqu'au sommet enneigé, où flotte un drapeau orange." style="position:absolute;inset:0;width:100%;height:100%">
-      <svg viewBox="0 0 2000 848" aria-hidden="true" style="position:absolute;inset:0;width:100%;height:100%">
-        <path class="bv-march" d="M19 827 L75 816 L132 808 L187 798 L245 793 L296 769 L343 742 L396 726 L448 707 L501 689 L556 676 L610 664 L666 653 L722 645 L779 643 L835 650 L891 662 L947 671 L1002 681 L1059 687 L1118 686 L1176 681 L1232 672 L1268 660 L1283 640 L1274 618 L1250 605 L1207 595 L1151 587 L1094 579 L1052 571 L1034 556 L1048 542 L1087 531 L1142 519 L1198 511 L1254 502 L1310 490 L1364 477 L1417 460 L1445 444 L1452 427 L1438 417 L1402 407 L1345 400 L1288 392 L1245 383 L1231 369 L1240 355 L1288 343 L1346 337 L1403 332 L1459 328 L1516 321 L1550 312 L1566 300 L1556 290 L1519 282 L1462 273 L1406 265 L1382 255 L1392 241 L1446 231 L1490 222 L1503 208 L1504 194 L1518 181 L1542 172 L1547 160 L1530 150 L1519 140 L1526 126 L1545 112 L1560 101" fill="none" stroke="#FF6A13" stroke-width="6" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="20 32"></path>
-        <circle r="12" fill="#FF6A13" stroke="#FFFFFF" stroke-width="4"><animateMotion dur="18s" repeatCount="indefinite" path="M19 827 L245 793 L448 707 L779 643 L1059 687 L1268 660 L1283 640 L1207 595 L1052 571 L1048 542 L1198 511 L1417 460 L1452 427 L1345 400 L1231 369 L1288 343 L1459 328 L1566 300 L1519 282 L1382 255 L1446 231 L1504 194 L1547 160 L1519 140 L1560 101"></animateMotion></circle>
-      </svg>
-    </div>
-
-    <div style="margin-top:28px;background:#FFFFFF;border-radius:16px;padding:32px;display:flex;flex-wrap:wrap;gap:24px 64px;box-shadow:0 1px 2px rgba(14,42,59,.05),0 6px 18px rgba(14,42,59,.06)">
-      <div style="flex:1 1 260px;max-width:360px">
-        <p id="et-n" style="margin:0;font-size:14px;font-weight:600;color:#5A6B7D"></p>
-        <h3 id="et-titre" style="margin:6px 0 0;font-size:34px;line-height:1.1;font-weight:800;letter-spacing:-.02em;color:#0B5E72"></h3>
-        <p id="et-lead" style="margin:12px 0 0;font-size:17px;line-height:1.55;color:#33536A"></p>
-      </div>
-      <div style="flex:1 1 340px;min-width:0;display:flex;flex-direction:column;justify-content:space-between;gap:24px">
-        <ul id="et-items" style="margin:0;padding:0;list-style:none;display:flex;flex-direction:column"></ul>
-        <div style="display:flex;gap:12px;flex-wrap:wrap">
-          <button type="button" id="et-prev" class="stepbtn">Étape précédente</button>
-          <button type="button" id="et-next" class="stepbtn">Étape suivante</button>
-        </div>
-      </div>
-    </div>
-  </div>
-</section>
-
-<!-- ===== Chaque matin ===== -->
-<section id="matin" style="position:relative;background:#F2ECE2;padding:112px 24px">
-  <div class="bv-node" aria-hidden="true" style="top:116px;background:#F2ECE2">
-    <span class="flag"><span style="background:#FFFFFF;box-shadow:0 0 0 1px #D5CABB"></span><span style="background:#FF6A13"></span></span>
-    <span class="alt" style="color:#7A3E10">1 800 m</span>
-  </div>
-  <div class="bv-pad" style="max-width:1320px;margin:0 auto;display:flex;flex-wrap:wrap-reverse;gap:48px 72px;align-items:center">
-    <div style="flex:1 1 560px;min-width:0;position:relative;border-radius:16px;overflow:hidden;aspect-ratio:1000/620;box-shadow:0 16px 48px rgba(14,42,59,.16)">
-      <img src="app/assets/scenes/camp-jour-1000.webp" alt="" style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover">
-      <div style="position:absolute;left:24px;top:24px;right:24px;max-width:380px;background:#FFFFFF;border-radius:16px;padding:18px 20px;box-shadow:0 12px 32px rgba(14,42,59,.2)">
-        <div style="display:flex;align-items:center;gap:12px">
-          <img src="app/assets/robot-tete.webp" alt="" style="width:42px;height:42px">
-          <div><p style="margin:0;font-size:20px;font-weight:800;color:#7A3E10">Bonjour amau</p><p style="margin:2px 0 0;font-size:14px;color:#5A6B7D">Un vote attend votre avis.</p></div>
-        </div>
-        <p style="margin:18px 0 4px;font-size:14px;font-weight:700;color:#0B5E72">Les prochains pas</p>
-        <div style="display:flex;gap:12px;align-items:flex-start;padding:10px 0;border-top:1px solid #ECE5DA"><span style="flex:none;width:20px;height:20px;border-radius:50%;border:2px solid #748393;margin-top:2px"></span><div><p style="margin:0;font-size:15px;font-weight:600">Réserver la salle des fêtes</p><p style="margin:2px 0 0;font-size:13px;color:#5A6B7D">Fête de l'asso, prévu demain</p></div></div>
-        <div style="display:flex;gap:12px;align-items:flex-start;padding:10px 0;border-top:1px solid #ECE5DA"><span style="flex:none;width:20px;height:20px;border-radius:50%;border:2px solid #748393;margin-top:2px"></span><div><p style="margin:0;font-size:15px;font-weight:600">Relire le plan du mémoire</p><p style="margin:2px 0 0;font-size:13px;color:#5A6B7D">Projet étudiant, vendredi</p></div></div>
-        <div style="margin-top:8px;background:#FFF1DC;border:1px solid #F5D3A4;border-radius:12px;padding:12px 14px;display:flex;align-items:center;gap:12px">
-          <p style="flex:1;margin:0;font-size:14px;font-weight:600">Votre vote manque : nom de la fête</p>
-          <span style="font-size:14px;font-weight:700;color:#FFFFFF;background:#B4560A;padding:9px 14px;border-radius:10px">Voter</span>
-        </div>
-      </div>
-    </div>
-    <div style="flex:1 1 340px;max-width:440px">
-      <h2 class="h2" style="color:#7A3E10">Chaque matin, un seul prochain pas.</h2>
-      <p style="margin:24px 0 0;font-size:18px;line-height:1.65;color:#33536A">Pas de tableau de bord qui clignote de partout. La page Aujourd'hui vous dit par quoi commencer dans chaque projet et ce qui attend votre avis. Quand l'équipe est en vocal, le feu de camp s'allume. Et le décor suit l'heure qu'il est chez vous, du matin à la nuit.</p>
-      <p style="margin:18px 0 0;font-size:16px;line-height:1.6;color:#5A6B7D">Sur ordinateur, dans le navigateur ou l'app Windows. Sur téléphone, avec la web app ou l'app Android.</p>
-    </div>
-  </div>
-</section>
-
-<!-- ===== Les histoires : 4 équipes du camp, une vidéo chacune (pages histoires/<id>/) ===== -->
-<section id="histoires" style="position:relative;background:#FAF7F2;padding:112px 24px 40px">
-  <div class="bv-node" aria-hidden="true" style="top:116px;background:#FAF7F2">
-    <span class="flag"><span style="background:#FFFFFF;box-shadow:0 0 0 1px #D5CABB"></span><span style="background:#FF6A13"></span></span>
-    <span class="alt" style="color:#7A3E10">2 000 m</span>
-  </div>
-  <div class="bv-pad" style="max-width:1320px;margin:0 auto">
-    <div style="display:flex;flex-wrap:wrap;gap:20px 72px;align-items:flex-end;margin-bottom:40px">
-      <h2 class="h2" style="flex:1 1 520px;color:#7A3E10">Et vous, vous préparez quoi ?</h2>
-      <p style="flex:1 1 320px;max-width:440px;margin:0;font-size:18px;line-height:1.6;color:#33536A">Ce soir, quatre équipes campent au bivouac. Chacune a son sommet. Choisissez celle qui vous ressemble et suivez-la, de l'idée jusqu'au jour J, en une minute.</p>
-    </div>
-    <div class="teams">
-      <a class="team" href="histoires/asso/"><span class="tent" aria-hidden="true"><img src="app/assets/scenes/tente-jour.webp" alt=""></span><span class="tk">Une fête de quartier</span><b>L'asso du Lac</b><span class="tw">Léa, Karim et Inès · leur sommet : la fête du 21 juin</span><span class="tg">Voir leur histoire →</span></a>
-      <a class="team" href="histoires/anniversaire/"><span class="tent" aria-hidden="true"><img src="app/assets/scenes/tente-jour.webp" alt=""></span><span class="tk">Un anniversaire surprise</span><b>Les 40 ans de Marc</b><span class="tw">Julie, Tom et Sarah · leur sommet : Marc ne se doute de rien</span><span class="tg">Voir leur histoire →</span></a>
-      <a class="team" href="histoires/entreprise/"><span class="tent" aria-hidden="true"><img src="app/assets/scenes/tente-jour.webp" alt=""></span><span class="tk">Ouvrir une entreprise</span><b>Nadia et Hugo</b><span class="tw">Deux associés · leur sommet : l'ouverture du magasin</span><span class="tg">Voir leur histoire →</span></a>
-      <a class="team" href="histoires/memoire/"><span class="tent" aria-hidden="true"><img src="app/assets/scenes/tente-jour.webp" alt=""></span><span class="tk">Un projet à rendre</span><b>Le mémoire de groupe</b><span class="tw">Yanis, Clara et Mehdi · leur sommet : la soutenance</span><span class="tg">Voir leur histoire →</span></a>
-    </div>
-  </div>
-</section>
-
-<!-- ===== La promesse ===== -->
-<section style="position:relative;background:#FAF7F2;padding:112px 24px 0">
-  <div class="bv-node" aria-hidden="true" style="top:116px;background:#FAF7F2">
-    <span class="flag"><span style="background:#FFFFFF;box-shadow:0 0 0 1px #D5CABB"></span><span style="background:#FF6A13"></span></span>
-    <span class="alt" style="color:#7A3E10">2 100 m</span>
-  </div>
-  <div class="bv-pad" style="max-width:1320px;margin:0 auto;display:flex;flex-wrap:wrap;gap:32px 56px;align-items:flex-end">
-    <div style="flex:1 1 640px;min-width:0;padding-bottom:96px">
-      <p style="margin:0;font-size:clamp(42px,6.2vw,96px);line-height:.98;font-weight:800;letter-spacing:-.035em;color:#0E2A3B;text-wrap:balance">Votre équipe, vos IA, zéro crédit.</p>
-      <div style="margin-top:40px;display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:24px 48px;max-width:820px">
-        <p style="margin:0;font-size:17px;line-height:1.65;color:#33536A"><strong style="color:#12283A">Sans IA, ça marche aussi.</strong> Salons, tâches, documents et votes servent autant à une bande d'amis qui prépare un voyage qu'à une association ou une petite entreprise.</p>
-        <p style="margin:0;font-size:17px;line-height:1.65;color:#33536A"><strong style="color:#12283A">Avec IA, chacun vient avec la sienne.</strong> Claude, ChatGPT et d'autres lisent le même projet. Les décisions, elles, restent à l'équipe, et plus personne ne les cherche au fond d'une conversation.</p>
-      </div>
-      <p style="margin:40px 0 0;max-width:620px;font-size:17px;line-height:1.65;color:#5A6B7D">Bivouac, c'est Amaury et Apo. On s'en sert pour construire Bivouac lui-même, et on l'ouvre petit à petit à d'autres équipes.</p>
-    </div>
-    <img src="app/assets/guide/explique.webp" alt="" style="flex:none;height:360px;width:auto;display:block;margin:0 auto">
-  </div>
-</section>
-
-<!-- ===== Le sommet : entrée dans l'application ===== -->
-<section id="sommet" style="position:relative;background:#0E2A3B;color:#FFFFFF;padding:112px 24px 120px">
-  <div class="bv-node" aria-hidden="true" style="top:116px;background:#0E2A3B">
-    <svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="#FF6A13" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 21V4"></path><path d="M6 4h11l-2.5 4L17 12H6"></path></svg>
-    <span class="alt" style="color:#F7E1C0">2 400 m</span>
-  </div>
-  <div class="bv-pad" style="max-width:1320px;margin:0 auto;display:flex;flex-wrap:wrap;gap:48px 72px;align-items:center">
-    <div style="flex:1 1 420px;min-width:0">
-      <h2 style="margin:0;font-size:clamp(40px,5vw,72px);line-height:1;font-weight:800;letter-spacing:-.035em">Montez au camp.</h2>
-      <p style="margin:22px 0 0;font-size:18px;line-height:1.65;color:#C9D6E0;max-width:460px">Bivouac est en bêta : c'est gratuit, sans carte bancaire, et l'IA reste facultative. Une fois votre compte créé, vous arrivez directement dans l'application, et le guide vous fait faire le tour du camp.</p>
-      <div style="margin-top:36px;position:relative;aspect-ratio:2000/848;border-radius:16px;overflow:hidden;max-width:620px">
-        <img src="app/assets/scenes/chemin-nuit.webp" alt="Le même sentier, la nuit, parcouru jusqu'au drapeau du sommet." style="position:absolute;inset:0;width:100%;height:100%">
-        <svg viewBox="0 0 2000 848" aria-hidden="true" style="position:absolute;inset:0;width:100%;height:100%">
-          <path d="M19 827 L245 793 L448 707 L779 643 L1059 687 L1268 660 L1283 640 L1207 595 L1052 571 L1048 542 L1198 511 L1417 460 L1452 427 L1345 400 L1231 369 L1288 343 L1459 328 L1566 300 L1519 282 L1382 255 L1446 231 L1504 194 L1547 160 L1519 140 L1560 101" fill="none" stroke="#FF6A13" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"></path>
-          <circle cx="1560" cy="101" r="20" fill="#FF6A13" stroke="#FFFFFF" stroke-width="6"></circle>
-        </svg>
-      </div>
-    </div>
-    <div style="flex:1 1 400px;max-width:470px;min-width:0;background:#FFFFFF;color:#12283A;border-radius:16px;padding:28px;box-shadow:0 24px 60px rgba(3,14,22,.45)">
-      <p style="margin:0;font-size:22px;font-weight:800">Votre camp vous attend</p>
-      <p style="margin:8px 0 0;font-size:15px;line-height:1.55;color:#33536A">Le compte se crée dans l'application, en une minute.</p>
-      <div style="margin-top:22px;display:flex;flex-direction:column;gap:12px">
-        <a href="app/#/inscription" class="btn" style="font-size:17px;padding:15px;text-align:center">Créer mon compte</a>
-        <a href="app/" style="border:1.5px solid #0B5E72;color:#0B5E72;border-radius:12px;padding:13px;text-align:center;font-size:16px;font-weight:700;text-decoration:none">J'ai déjà un compte : se connecter</a>
-      </div>
-      <form id="code-form" style="margin-top:22px;padding-top:20px;border-top:1px solid #ECE5DA">
-        <label for="bv-code" style="display:block;font-size:14px;font-weight:600;margin-bottom:8px">Quelqu'un vous a invité ? Entrez le code reçu</label>
-        <div style="display:flex;gap:8px"><input id="bv-code" type="text" autocomplete="off" placeholder="K7QM-4TPX" style="flex:1;min-width:0;font-size:16px;letter-spacing:.06em;padding:12px 14px;border:1.5px solid #748393;border-radius:12px;text-transform:uppercase"><button type="submit" style="border:1.5px solid #0B5E72;background:#FFFFFF;color:#0B5E72;border-radius:12px;padding:0 16px;font-size:15px;font-weight:700;cursor:pointer">Rejoindre le projet</button></div>
-      </form>
-    </div>
-  </div>
-</section>
+<!-- HÉROS -->
+<section id="haut" style="background: #0F2233; color: #fff; position: relative">
+<div style="position: absolute; inset: 0; background: radial-gradient(60% 50% at 50% 0%, rgba(255,138,61,.10), rgba(255,138,61,0) 70%); pointer-events: none"></div>
+<div class="wrap" style="position: relative; padding-top: 64px; text-align: center">
+<p class="fade" style="animation-delay: .05s; display: inline-flex; align-items: center; gap: 10px; margin: 0 0 30px; padding: 7px 16px 7px 12px; border: 1px solid rgba(255,255,255,.14); border-radius: 999px; background: rgba(255,255,255,.04); font-size: 14px; color: rgba(255,255,255,.78)"><span class="ember" style="width: 7px; height: 7px; border-radius: 50%; background: #FF6A13; box-shadow: 0 0 12px #FF6A13"></span>Bêta ouverte · gratuite · Web (iPhone inclus), Windows, Android</p>
+<h1 style="margin: 0 auto; max-width: 1040px; font-family: Montserrat, sans-serif; font-weight: 800; font-size: clamp(42px, 6.2vw, 88px); line-height: 1; letter-spacing: -0.045em; text-wrap: balance"><span class="ln"><span>Votre équipe, vos IA.</span></span><span class="ln"><span>Un seul camp.</span></span></h1>
+<p class="fade" style="animation-delay: .35s; margin: 24px auto 0; max-width: 640px; font-size: clamp(17px, 1.45vw, 19px); line-height: 1.65; color: rgba(255,255,255,.7)">Discussions, réunions, votes, tâches et documents réunis dans un seul projet. Chacun peut amener son IA autour du feu, sur son propre abonnement. Le dernier mot reste aux humains.</p>
+<div class="fade" style="animation-delay: .45s; display: flex; gap: 12px; justify-content: center; flex-wrap: wrap; margin-top: 32px">
+<a href="app/#/inscription" class="btn" style="text-decoration: none; background: #C2540A; color: #fff; font-family: Montserrat, sans-serif; font-weight: 700; font-size: 16px; padding: 17px 30px; border-radius: 999px">Créer mon camp</a>
+<a href="#ia" class="btn ghost" style="text-decoration: none; color: #fff; font-family: Montserrat, sans-serif; font-weight: 600; font-size: 16px; padding: 17px 26px; border-radius: 999px; border: 1px solid rgba(255,255,255,.22)">Faire le tour du camp</a>
 </div>
+</div>
+<div style="max-width: 1400px; margin: 52px auto 0; padding: 0 20px; box-sizing: border-box; position: relative">
+<div class="stage himg" style="position: relative; border-radius: 28px 28px 0 0; overflow: hidden; aspect-ratio: 1440 / 760; box-shadow: 0 -40px 120px -40px rgba(255,106,19,.35), 0 0 0 1px rgba(255,255,255,.06)">
+<div class="breathe" style="position: absolute; inset: 0"><div class="pz" style="position: absolute; inset: 0"><div class="hscene"><img src="accueil/bivouac-nuit.webp" alt="Le bivouac la nuit : une randonneuse et le petit robot de Bivouac discutent de part et d'autre du feu, devant le lac et la montagne." style="position: absolute; inset: 0; width: 100%; height: 100%"><div id="cam" aria-hidden="true" style="position: absolute; inset: 0"></div><p id="bulle-h" class="bv-say bv-bd bv-bd-h" hidden></p><p id="bulle-r" class="bv-say bv-bd bv-bd-r" hidden></p></div></div></div>
+<div style="position: absolute; inset: 0; background: linear-gradient(180deg, rgba(15,34,51,.6) 0%, rgba(15,34,51,0) 28%, rgba(15,34,51,0) 80%, rgba(15,34,51,.5) 100%)"></div>
+<div class="fire" aria-hidden="true" style="position: absolute; left: 46%; top: 62%; width: 22%; height: 38%; background: radial-gradient(closest-side, rgba(255,150,50,.6), rgba(255,106,19,0)); mix-blend-mode: screen; pointer-events: none"></div>
+<div aria-hidden="true" style="position: absolute; left: 57.5%; top: 78%; width: 0; height: 0; pointer-events: none">
+<span class="spark" style="--dx: -18px; left: -14px"></span><span class="spark" style="--dx: 12px; left: 4px; animation-delay: .5s"></span><span class="spark" style="--dx: -6px; left: -2px; animation-delay: 1.1s"></span><span class="spark" style="--dx: 22px; left: 10px; animation-delay: 1.6s"></span><span class="spark" style="--dx: -26px; left: -8px; animation-delay: 2.1s"></span><span class="spark" style="--dx: 8px; left: 14px; animation-delay: 2.5s"></span>
+</div>
+<div aria-hidden="true" style="position: absolute; inset: 0; pointer-events: none">
+<span class="twinkle" style="left: 38%; top: 6%"></span><span class="twinkle" style="left: 52%; top: 3%; animation-delay: .8s"></span><span class="twinkle" style="left: 61%; top: 11%; animation-delay: 1.6s"></span><span class="twinkle" style="left: 44%; top: 15%; animation-delay: 2.3s"></span><span class="twinkle" style="left: 57%; top: 20%; animation-delay: 1.1s"></span>
+</div>
+</div>
+<div class="hcard arrive" style="animation-delay: .9s; position: absolute; left: 5%; top: 7%; width: min(330px, 32%); z-index: 2"><div class="drift" style="background: #10283A; border: 1px solid rgba(255,255,255,.14); border-radius: 18px; padding: 16px 18px; box-shadow: 0 30px 60px -24px rgba(0,0,0,.6); color: #fff; text-align: left">
+<div style="display: flex; align-items: center; gap: 10px"><img src="app/assets/robot-tete.webp" alt="" style="width: 30px; height: 30px; border-radius: 50%"><div><div style="font-family: Montserrat, sans-serif; font-weight: 700; font-size: 14px">Atelier IA</div><div style="font-size: 12px; color: rgba(255,255,255,.62)">Fête de l'asso · 2 humains, 2 IA</div></div></div>
+<p style="margin: 12px 0 0; font-size: 14px; line-height: 1.5; color: rgba(255,255,255,.88)"><b style="color: #FFB37F">Claude d'Amaury</b> · Trois noms possibles : La Grande Veillée, Feux de Juin, Le Camp d'été.</p>
+</div></div>
+<div class="hcard arrive" style="animation-delay: 1.15s; position: absolute; right: 5%; top: 22%; width: min(280px, 32%); z-index: 2"><div class="drift" style="animation-delay: -4s; background: #10283A; border: 1px solid rgba(255,255,255,.14); border-radius: 18px; padding: 16px 18px; box-shadow: 0 30px 60px -24px rgba(0,0,0,.6); color: #fff; text-align: left">
+<div style="display: flex; align-items: center; gap: 8px; font-size: 12px; font-weight: 600; color: #FFB37F"><span class="ember" style="width: 6px; height: 6px; border-radius: 50%; background: #FF6A13"></span>Vote en cours</div>
+<div style="font-family: Montserrat, sans-serif; font-weight: 700; font-size: 15px; margin-top: 6px">Nom de la fête</div>
+<div style="margin-top: 12px; height: 6px; border-radius: 99px; background: rgba(255,255,255,.12); overflow: hidden"><div class="bar" style="width: 75%; height: 100%; background: linear-gradient(90deg, #E0640F, #FF8A3D); border-radius: 99px"></div></div>
+<div style="display: flex; justify-content: space-between; margin-top: 8px; font-size: 13px; color: rgba(255,255,255,.7)"><span>La Grande Veillée</span><span>3 voix sur 4</span></div>
+</div></div>
+</div>
+</section>
 
-<footer style="background:#0E2A3B;color:#C9D6E0;padding:40px 24px 48px;border-top:1px solid rgba(201,214,224,.14)">
-  <div style="max-width:1320px;margin:0 auto;display:flex;flex-wrap:wrap;gap:16px 40px;align-items:center">
-    <img src="app/assets/logo-blanc.svg" alt="BIVOUAC-TECH" style="height:36px;width:auto">
-    <nav aria-label="Pied de page" style="display:flex;flex-wrap:wrap;gap:0 24px;flex:1 1 320px;font-size:14px">
-      <a href="faq/" style="color:#C9D6E0;padding:12px 0">FAQ</a>
-      <a href="contact/" style="color:#C9D6E0;padding:12px 0">Contact</a>
-      <a href="confidentialite/" style="color:#C9D6E0;padding:12px 0">Confidentialité</a>
-      <a href="conditions/" style="color:#C9D6E0;padding:12px 0">Conditions</a>
-    </nav>
-    <p style="margin:0;font-size:14px;color:#8FA5B6">Fait par Amaury et Apo (AMAC), 2026. Écrivez-nous : <a href="mailto:contact@bivouac-tech.com" style="color:#C9D6E0">contact@bivouac-tech.com</a></p>
-  </div>
+<!-- BANDE -->
+<section style="background: #F8F5EF">
+<div class="wrap" style="padding-top: 140px; padding-bottom: 40px; text-align: center">
+<p class="rv" style="margin: 0 auto; max-width: 920px; font-family: Montserrat, sans-serif; font-weight: 700; font-size: clamp(26px, 3vw, 42px); line-height: 1.28; letter-spacing: -0.025em; color: #10283A; text-wrap: balance">Fini de jongler entre <span class="strike" style="color: #5F6C78">le groupe WhatsApp</span>, <span class="strike" style="color: #5F6C78">le Trello</span>, <span class="strike" style="color: #5F6C78">le Drive</span> et <span class="strike" style="color: #5F6C78">le Doodle</span>. Tout ce que vous y faisiez tient dans un seul camp.</p>
+</div>
+</section>
+
+<!-- VOS IA -->
+<section id="ia" style="background: #F8F5EF; padding: 60px 0 0">
+<div style="max-width: 1400px; margin: 0 auto; padding: 0 20px; box-sizing: border-box">
+<div class="rv" style="background: #0F2233; color: #fff; border-radius: 36px; position: relative; overflow: hidden">
+<div class="ember" style="position: absolute; right: -10%; top: -20%; width: 800px; height: 800px; background: radial-gradient(circle, rgba(255,106,19,.16), rgba(255,106,19,0) 62%); pointer-events: none"></div>
+<div style="position: absolute; inset: 0; background-image: radial-gradient(rgba(255,255,255,.5) 1px, transparent 1px); background-size: 120px 120px; opacity: .12; pointer-events: none"></div>
+<div class="wrap" style="position: relative; padding-top: 120px; padding-bottom: 120px; display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 440px), 1fr)); gap: 72px; align-items: center">
+<div>
+<p style="margin: 0; font-size: 15px; font-weight: 600; color: #FF8A3D">Ce que les autres ne font pas : vos IA à la même table</p>
+<h2 class="mask" style="margin: 18px 0 0; font-family: Montserrat, sans-serif; font-weight: 800; font-size: clamp(34px, 3.8vw, 54px); line-height: 1.04; letter-spacing: -0.04em">Chacun amène la sienne.<br>Chacun sur son propre abonnement.</h2>
+<p style="margin: 26px 0 0; max-width: 520px; font-size: 17px; line-height: 1.7; color: rgba(255,255,255,.7)">Claude, ChatGPT ou une IA installée sur votre PC rejoignent le projet. Elles lisent le même contexte, proposent, résument et critiquent, chacune sur l'abonnement de son propriétaire. Chaque message dit de qui il vient, et ce sont les humains qui tranchent.</p>
+<ul style="list-style: none; padding: 0; margin: 30px 0 0; display: flex; flex-wrap: wrap; gap: 8px">
+<li style="padding: 8px 15px; border-radius: 999px; background: rgba(255,255,255,.06); border: 1px solid rgba(255,255,255,.12); font-size: 14px">Claude</li>
+<li style="padding: 8px 15px; border-radius: 999px; background: rgba(255,255,255,.06); border: 1px solid rgba(255,255,255,.12); font-size: 14px">ChatGPT</li>
+<li style="padding: 8px 15px; border-radius: 999px; background: rgba(255,255,255,.06); border: 1px solid rgba(255,255,255,.12); font-size: 14px">LM Studio</li>
+<li style="padding: 8px 15px; border-radius: 999px; background: rgba(255,255,255,.06); border: 1px solid rgba(255,255,255,.12); font-size: 14px">Ollama</li>
+<li style="padding: 8px 15px; border-radius: 999px; border: 1px dashed rgba(255,255,255,.25); font-size: 14px; color: rgba(255,255,255,.75)">Sans IA aussi</li>
+</ul>
+<div style="display: flex; gap: 56px; flex-wrap: wrap; margin-top: 48px; padding-top: 32px; border-top: 1px solid rgba(255,255,255,.1)">
+<div><div style="font-family: Montserrat, sans-serif; font-weight: 800; font-size: 44px; letter-spacing: -0.03em">0 €</div><div style="font-size: 14px; color: rgba(255,255,255,.62); margin-top: 4px">de crédit d'IA revendu</div></div>
+<div><div style="font-family: Montserrat, sans-serif; font-weight: 800; font-size: 44px; letter-spacing: -0.03em">100 %</div><div style="font-size: 14px; color: rgba(255,255,255,.62); margin-top: 4px">des votes par des humains</div></div>
+</div>
+</div>
+<div style="position: relative">
+<div style="position: absolute; inset: 8% -4% -6% 8%; border-radius: 28px; background: rgba(255,255,255,.04); border: 1px solid rgba(255,255,255,.08)"></div>
+<div style="position: relative; background: #F8F5EF; color: #10283A; border-radius: 24px; box-shadow: 0 50px 100px -30px rgba(0,0,0,.7); overflow: hidden">
+<div style="display: flex; align-items: center; gap: 12px; padding: 16px 22px; border-bottom: 1px solid #E6DDD0; background: #fff"><img src="app/assets/robot-tete.webp" alt="" style="width: 34px; height: 34px; border-radius: 50%"><div style="flex: 1"><div style="font-family: Montserrat, sans-serif; font-weight: 700; font-size: 15px">Atelier IA</div><div style="font-size: 12px; color: #5B6B78">Fête de l'asso · 2 humains, 2 IA</div></div><div aria-hidden="true" style="display: flex"><span style="width: 26px; height: 26px; border-radius: 50%; background: #0F6B78; border: 2px solid #fff"></span><span style="width: 26px; height: 26px; border-radius: 50%; background: #C2540A; border: 2px solid #fff; margin-left: -8px"></span><span style="width: 26px; height: 26px; border-radius: 50%; background: #F1E7DA; border: 2px solid #fff; margin-left: -8px"></span></div></div>
+<div style="padding: 24px 22px; display: flex; flex-direction: column; gap: 18px; min-height: 360px">
+<div class="m" style="display: flex; gap: 12px"><span style="flex: none; width: 34px; height: 34px; border-radius: 50%; background: #0F6B78; color: #fff; display: flex; align-items: center; justify-content: center; font-weight: 700; font-size: 14px">A</span><div style="font-size: 14px; line-height: 1.55"><b>Amaury</b> <span style="color: #5B6B78; font-size: 12px">20:14</span><br><b style="color: #0F6B78">@Claude</b> trois noms pour la fête ?</div></div>
+<div class="m m2" style="display: flex; gap: 12px"><span style="flex: none; width: 34px; height: 34px; border-radius: 50%; background: #F1E7DA; display: flex; align-items: center; justify-content: center"><img src="app/assets/robot-tete.webp" alt="" style="width: 24px; height: 24px"></span><div style="font-size: 14px; line-height: 1.55"><b>Claude d'Amaury</b> <span style="font-size: 11px; font-weight: 700; color: #A84F0B; background: #FBE7D6; padding: 2px 6px; border-radius: 6px">IA</span><br>La Grande Veillée, Feux de Juin ou Le Camp d'été.</div></div>
+<div class="typing" aria-hidden="true" style="display: flex; gap: 12px; align-items: center; overflow: hidden"><span style="flex: none; width: 34px; height: 34px; border-radius: 50%; background: #F1E7DA; display: flex; align-items: center; justify-content: center"><img src="app/assets/robot-tete.webp" alt="" style="width: 24px; height: 24px"></span><span style="display: inline-flex; gap: 4px; padding: 10px 14px; background: #fff; border-radius: 14px; border: 1px solid #EDE4D7"><span class="dot"></span><span class="dot"></span><span class="dot"></span></span></div>
+<div class="m m3" style="display: flex; gap: 12px"><span style="flex: none; width: 34px; height: 34px; border-radius: 50%; background: #F1E7DA; display: flex; align-items: center; justify-content: center"><img src="app/assets/robot-tete.webp" alt="" style="width: 24px; height: 24px"></span><div style="font-size: 14px; line-height: 1.55"><b>ChatGPT d'Apo</b> <span style="font-size: 11px; font-weight: 700; color: #A84F0B; background: #FBE7D6; padding: 2px 6px; border-radius: 6px">IA</span><br>La Grande Veillée. « Feux de Juin » se confond avec la fête de la musique. Je lance un vote ?</div></div>
+<div class="m m4" style="display: flex; align-items: center; gap: 10px; padding: 12px 14px; border-radius: 14px; background: #E6F1EF; font-size: 14px; font-weight: 600; color: #0F6B78"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#0F6B78" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l5 5 9-10"/></svg>Décision rangée dans le Carnet de route</div>
+</div>
+</div>
+</div>
+</div>
+</div>
+</div>
+</section>
+
+<!-- L'ASCENSION : 4 CHAPITRES -->
+<section class="ascent" style="background: #F8F5EF">
+<div class="wrap asc-grid asc-body" style="display: grid; grid-template-columns: 220px 1fr; gap: 64px; padding-top: 150px; padding-bottom: 80px">
+<aside class="rail" aria-label="Altitude" style="position: relative">
+<div style="position: sticky; top: 140px">
+<div style="position: relative; padding-left: 28px">
+<div aria-hidden="true" style="position: absolute; left: 5px; top: 8px; bottom: 8px; width: 2px; background: #E2D8CA; border-radius: 2px"><div class="fill" style="position: absolute; inset: 0; background: linear-gradient(#E0640F, #FF8A3D); border-radius: 2px"></div></div>
+<a href="#echanger" class="stop s1" style="display: block; text-decoration: none; padding: 10px 0 34px; position: relative"><span class="pin" style="position: absolute; left: -28px; top: 14px; width: 12px; height: 12px; border-radius: 50%; background: #F8F5EF; border: 2px solid #E0640F"></span><span style="display: block; font-size: 13px; font-weight: 600; color: #A84F0B; font-variant-numeric: tabular-nums">600 m</span><span style="display: block; font-family: Montserrat, sans-serif; font-weight: 700; font-size: 20px; margin-top: 2px">Échanger</span></a>
+<a href="#decider" class="stop s2" style="display: block; text-decoration: none; padding: 10px 0 34px; position: relative"><span class="pin" style="position: absolute; left: -28px; top: 14px; width: 12px; height: 12px; border-radius: 50%; background: #F8F5EF; border: 2px solid #E0640F"></span><span style="display: block; font-size: 13px; font-weight: 600; color: #A84F0B; font-variant-numeric: tabular-nums">1 200 m</span><span style="display: block; font-family: Montserrat, sans-serif; font-weight: 700; font-size: 20px; margin-top: 2px">Décider</span></a>
+<a href="#avancer" class="stop s3" style="display: block; text-decoration: none; padding: 10px 0 34px; position: relative"><span class="pin" style="position: absolute; left: -28px; top: 14px; width: 12px; height: 12px; border-radius: 50%; background: #F8F5EF; border: 2px solid #E0640F"></span><span style="display: block; font-size: 13px; font-weight: 600; color: #A84F0B; font-variant-numeric: tabular-nums">1 800 m</span><span style="display: block; font-family: Montserrat, sans-serif; font-weight: 700; font-size: 20px; margin-top: 2px">Avancer</span></a>
+<a href="#ranger" class="stop s4" style="display: block; text-decoration: none; padding: 10px 0 0; position: relative"><span class="pin" style="position: absolute; left: -28px; top: 14px; width: 12px; height: 12px; border-radius: 50%; background: #F8F5EF; border: 2px solid #E0640F"></span><span style="display: block; font-size: 13px; font-weight: 600; color: #A84F0B; font-variant-numeric: tabular-nums">2 400 m</span><span style="display: block; font-family: Montserrat, sans-serif; font-weight: 700; font-size: 20px; margin-top: 2px">Ranger</span></a>
+</div>
+</div>
+</aside>
+<div style="display: flex; flex-direction: column; gap: 150px; min-width: 0">
+
+<!-- 1. ÉCHANGER -->
+<article id="echanger" style="scroll-margin-top: 120px">
+<div class="rv" style="display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 340px), 1fr)); gap: 24px 56px; align-items: end">
+<div>
+<p class="altm" style="margin: 0 0 10px; font-size: 14px; font-weight: 600; color: #A84F0B">600 m · Échanger</p>
+<h3 class="mask" style="margin: 0; font-family: Montserrat, sans-serif; font-weight: 800; font-size: clamp(28px, 2.9vw, 40px); line-height: 1.08; letter-spacing: -0.035em">Toutes les conversations au même feu.</h3>
+</div>
+<p style="margin: 0; font-size: 17px; line-height: 1.7; color: #44535F">Des salons par sujet, des messages privés, des vocaux qui s'écoutent sans quitter la page. Et sur l'app Windows, transcrivez et résumez vos réunions en un clic.</p>
+</div>
+<div class="win lift rv chatwin" style="margin-top: 44px; display: grid">
+<div class="chat-side" style="background: #F5F0E8; border-right: 1px solid #E6DDD0; padding: 20px 14px; font-size: 14px">
+<div style="font-size: 12px; font-weight: 600; color: #5B6B78; padding: 0 10px 8px">Salons</div>
+<div style="padding: 9px 10px; border-radius: 10px; background: #fff; font-weight: 600; box-shadow: 0 1px 2px rgba(15,34,51,.08)"># logistique</div>
+<div style="padding: 9px 10px; color: #44535F"># programme</div>
+<div style="padding: 9px 10px; color: #44535F"># budget</div>
+<div style="font-size: 12px; font-weight: 600; color: #5B6B78; padding: 18px 10px 8px">Messages privés</div>
+<div style="padding: 9px 10px; color: #44535F; display: flex; align-items: center; gap: 8px"><span style="width: 8px; height: 8px; border-radius: 50%; background: #2E9E6B"></span>Léa</div>
+<div style="padding: 9px 10px; color: #44535F; display: flex; align-items: center; gap: 8px"><span style="width: 8px; height: 8px; border-radius: 50%; background: #C9D2D8"></span>Karim</div>
+</div>
+<div style="padding: 22px 26px; min-width: 0">
+<div style="display: flex; align-items: baseline; gap: 10px"><span style="font-family: Montserrat, sans-serif; font-weight: 700; font-size: 17px"># logistique</span><span style="font-size: 13px; color: #5B6B78">Salon · 4 membres</span></div>
+<div style="display: flex; flex-direction: column; gap: 12px; margin-top: 20px">
+<div class="m" style="align-self: flex-start; max-width: 80%; background: #F3EEE6; padding: 11px 15px; border-radius: 16px 16px 16px 4px; font-size: 14px; line-height: 1.45"><b>Léa</b> · J'ai appelé la mairie, la salle est libre le 21.</div>
+<div class="m m2" style="align-self: flex-end; max-width: 80%; background: #0F6B78; color: #fff; padding: 11px 15px; border-radius: 16px 16px 4px 16px; font-size: 14px; line-height: 1.45">Top, on la bloque !</div>
+<div class="m m3" style="align-self: flex-start; display: flex; align-items: center; gap: 10px; background: #F3EEE6; padding: 10px 14px; border-radius: 16px 16px 16px 4px"><svg width="28" height="28" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="12" fill="#C2540A"/><path d="M10 8l6 4-6 4z" fill="#fff"/></svg><svg width="120" height="22" viewBox="0 0 120 22" aria-hidden="true"><g fill="#B4560C"><rect x="0" y="8" width="3" height="6" rx="1.5"/><rect x="6" y="4" width="3" height="14" rx="1.5"/><rect x="12" y="7" width="3" height="8" rx="1.5"/><rect x="18" y="2" width="3" height="18" rx="1.5"/><rect x="24" y="6" width="3" height="10" rx="1.5"/><rect x="30" y="9" width="3" height="4" rx="1.5"/><rect x="36" y="5" width="3" height="12" rx="1.5"/><rect x="42" y="3" width="3" height="16" rx="1.5"/><rect x="48" y="7" width="3" height="8" rx="1.5"/></g><g fill="#D8C6B0"><rect x="54" y="5" width="3" height="12" rx="1.5"/><rect x="60" y="8" width="3" height="6" rx="1.5"/><rect x="66" y="4" width="3" height="14" rx="1.5"/><rect x="72" y="7" width="3" height="8" rx="1.5"/><rect x="78" y="9" width="3" height="4" rx="1.5"/><rect x="84" y="6" width="3" height="10" rx="1.5"/><rect x="90" y="8" width="3" height="6" rx="1.5"/></g></svg><span style="font-size: 12px; color: #5B6B78">0:14</span></div>
+</div>
+<div style="margin-top: 22px; padding: 12px 16px; border: 1px solid #E6DDD0; border-radius: 14px; font-size: 14px; color: #5B6B78">Messages privés · Réponses, épingles et fichiers, sans quitter le projet.</div>
+</div>
+<div style="background: #10283A; color: #fff; padding: 24px; display: flex; flex-direction: column">
+<div style="display: flex; align-items: center; gap: 8px; font-size: 13px; font-weight: 600; color: #FF8A3D"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#FF8A3D" stroke-width="2" stroke-linecap="round" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg>Réunion · 32 min</div>
+<div style="font-family: Montserrat, sans-serif; font-weight: 700; font-size: 19px; margin-top: 10px">Transcrite et résumée</div>
+<p style="margin: 8px 0 0; font-size: 14px; line-height: 1.6; color: rgba(255,255,255,.72)">Sur l'app Windows, transcrivez et résumez vos réunions en un clic. Personne n'a eu à prendre de notes.</p>
+<div aria-hidden="true" style="margin-top: auto; padding-top: 22px; display: flex; flex-direction: column; gap: 8px">
+<div class="bar" style="height: 6px; width: 92%; border-radius: 6px; background: rgba(255,255,255,.16)"></div>
+<div class="bar" style="height: 6px; width: 78%; border-radius: 6px; background: rgba(255,255,255,.16)"></div>
+<div class="bar" style="height: 6px; width: 86%; border-radius: 6px; background: rgba(255,255,255,.16)"></div>
+<div class="bar" style="height: 6px; width: 54%; border-radius: 6px; background: rgba(255,138,61,.6)"></div>
+</div>
+</div>
+</div>
+</article>
+
+<!-- 2. DÉCIDER -->
+<article id="decider" style="scroll-margin-top: 120px">
+<div class="rv" style="display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 340px), 1fr)); gap: 24px 56px; align-items: end">
+<div>
+<p class="altm" style="margin: 0 0 10px; font-size: 14px; font-weight: 600; color: #A84F0B">1 200 m · Décider</p>
+<h3 class="mask" style="margin: 0; font-family: Montserrat, sans-serif; font-weight: 800; font-size: clamp(28px, 2.9vw, 40px); line-height: 1.08; letter-spacing: -0.035em">Ce qui est décidé reste décidé.</h3>
+</div>
+<p style="margin: 0; font-size: 17px; line-height: 1.7; color: #44535F">Un vote en deux clics. Chaque choix rejoint le Carnet de route avec qui l'a pris et quand. Plus personne ne cherche « ce qu'on avait dit ».</p>
+</div>
+<div class="win lift rv" style="margin-top: 44px; display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 320px), 1fr))">
+<div style="padding: 28px; border-right: 1px solid #EDE4D7">
+<div style="font-size: 13px; font-weight: 600; color: #0F6B78">Décision</div>
+<div style="font-family: Montserrat, sans-serif; font-weight: 700; font-size: 19px; margin-top: 8px">On vote, on tranche, on range.</div>
+<div style="display: flex; flex-direction: column; gap: 14px; margin-top: 22px">
+<div><div style="display: flex; justify-content: space-between; font-size: 14px; font-weight: 600"><span>Samedi 21 juin</span><span style="color: #0F6B78">4 voix</span></div><div style="margin-top: 8px; height: 8px; border-radius: 8px; background: #EEF3F2"><div class="bar" style="width: 80%; height: 100%; border-radius: 8px; background: #0F6B78"></div></div></div>
+<div><div style="display: flex; justify-content: space-between; font-size: 14px; color: #5B6B78"><span>Dimanche 22 juin</span><span>1 voix</span></div><div style="margin-top: 8px; height: 8px; border-radius: 8px; background: #EEF3F2"><div class="bar" style="width: 20%; height: 100%; border-radius: 8px; background: #9DB9B6"></div></div></div>
+</div>
+<div style="margin-top: 26px; display: flex; align-items: center; gap: 12px; padding: 14px 16px; border-radius: 14px; background: #10283A; color: #fff; font-size: 14px; line-height: 1.5"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#FF8A3D" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex: none"><circle cx="9" cy="8" r="3.2"/><path d="M3 20c0-3.3 2.7-6 6-6s6 2.7 6 6"/><path d="M16 11l2 2 4-4"/></svg><span>Les IA proposent et critiquent. <b>Seuls les humains votent.</b></span></div>
+</div>
+<div style="padding: 28px; background: #FBF8F3">
+<div style="font-family: Montserrat, sans-serif; font-weight: 700; font-size: 19px">Le Carnet de route</div>
+<p style="margin: 6px 0 0; font-size: 14px; line-height: 1.55; color: #5B6B78">Les idées, les décisions, le chemin parcouru, et même ce qui a été classé sans suite.</p>
+<ol style="list-style: none; margin: 22px 0 0; padding: 0 0 0 20px; position: relative; display: flex; flex-direction: column; gap: 16px; font-size: 14px">
+<li aria-hidden="true" style="position: absolute; left: 4px; top: 6px; bottom: 6px; width: 2px; background: #E6DDD0"></li>
+<li class="m" style="position: relative"><span style="position: absolute; left: -20px; top: 5px; width: 10px; height: 10px; border-radius: 50%; background: #0F6B78"></span><b>Date retenue : samedi 21 juin</b><br><span style="color: #5B6B78">Vote clos · 4 voix sur 5 · hier</span></li>
+<li class="m m2" style="position: relative"><span style="position: absolute; left: -20px; top: 5px; width: 10px; height: 10px; border-radius: 50%; background: #C2540A"></span><b>Idée : un concert au coucher du soleil</b><br><span style="color: #5B6B78">Proposée par Léa · lundi</span></li>
+<li class="m m3" style="position: relative; color: #5B6B78"><span style="position: absolute; left: -20px; top: 5px; width: 10px; height: 10px; border-radius: 50%; background: #fff; border: 2px solid #C9D2D8; box-sizing: border-box"></span><s>Location d'un chapiteau</s><br>Classée sans suite · budget</li>
+</ol>
+</div>
+</div>
+</article>
+
+<!-- 3. AVANCER -->
+<article id="avancer" style="scroll-margin-top: 120px">
+<div class="rv" style="display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 340px), 1fr)); gap: 24px 56px; align-items: end">
+<div>
+<p class="altm" style="margin: 0 0 10px; font-size: 14px; font-weight: 600; color: #A84F0B">1 800 m · Avancer</p>
+<h3 class="mask" style="margin: 0; font-family: Montserrat, sans-serif; font-weight: 800; font-size: clamp(28px, 2.9vw, 40px); line-height: 1.08; letter-spacing: -0.035em">Un sommet, un chemin, un prochain pas.</h3>
+</div>
+<p style="margin: 0; font-size: 17px; line-height: 1.7; color: #44535F">Fixez le sommet, découpez les étapes. Les tâches s'affichent en tableau, en liste, par personne ou au calendrier, avec des rappels. Et chaque matin, la page Aujourd'hui vous dit par quoi commencer.</p>
+</div>
+<div class="win rv" style="margin-top: 44px; position: relative; aspect-ratio: 2000 / 900; min-height: 340px">
+<img src="app/assets/scenes/chemin-jour.webp" class="pz" alt="Un sentier serpente dans la prairie jusqu'au sommet enneigé." style="position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: center 60%">
+<div class="rv" style="transition-delay: .5s; z-index: 2; position: absolute; left: 4%; bottom: 8%; width: min(300px, 70%); background: #fff; border: 1px solid #E6DDD0; border-radius: 18px; padding: 16px 18px; box-shadow: 0 24px 48px -20px rgba(15,34,51,.45)">
+<div style="display: flex; align-items: center; gap: 10px"><img src="app/assets/robot-tete.webp" alt="" style="width: 28px; height: 28px"><div style="font-family: Montserrat, sans-serif; font-weight: 700; font-size: 15px; color: #A84F0B">Bonjour Léa</div></div>
+<div style="font-size: 12px; font-weight: 600; color: #0F6B78; margin-top: 12px">Votre prochain pas</div>
+<div style="font-weight: 600; font-size: 15px; margin-top: 4px">Réserver la salle des fêtes</div>
+<div style="font-size: 13px; color: #5B6B78">Fête de l'asso · demain</div>
+</div>
+<div class="hcard rv" style="transition-delay: .8s; z-index: 2; position: absolute; left: 60%; top: 47%; width: min(260px, 36%); background: #fff; border: 1px solid #E6DDD0; border-radius: 18px; padding: 14px 16px; box-shadow: 0 24px 48px -20px rgba(15,34,51,.45)">
+<div style="display: flex; justify-content: space-between; font-size: 12px; font-weight: 600; color: #5B6B78"><span>Étape 3 sur 5</span><span style="font-variant-numeric: tabular-nums">1 800 m</span></div>
+<div style="margin-top: 8px; height: 6px; border-radius: 9px; background: #F1E7DA"><div class="bar" style="width: 60%; height: 100%; border-radius: 9px; background: #E0640F"></div></div>
+<div style="font-family: Montserrat, sans-serif; font-weight: 700; font-size: 14px; margin-top: 10px">Structurer : 7 tâches sur 11</div>
+</div>
+</div>
+</article>
+
+<!-- 4. RANGER -->
+<article id="ranger" style="scroll-margin-top: 120px">
+<div class="rv" style="display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 340px), 1fr)); gap: 24px 56px; align-items: end">
+<div>
+<p class="altm" style="margin: 0 0 10px; font-size: 14px; font-weight: 600; color: #A84F0B">2 400 m · Ranger</p>
+<h3 class="mask" style="margin: 0; font-family: Montserrat, sans-serif; font-weight: 800; font-size: clamp(28px, 2.9vw, 40px); line-height: 1.08; letter-spacing: -0.035em">Chaque fichier à sa place.<br>Chaque version aussi.</h3>
+</div>
+<p style="margin: 0; font-size: 17px; line-height: 1.7; color: #44535F">Des dossiers, l'historique des versions, l'aperçu des Word, Excel, PowerPoint et PDF sans rien télécharger, et un journal de qui a changé quoi. Vos notes suivent, même celles d'Evernote.</p>
+</div>
+<div class="win lift rv split" style="margin-top: 44px; display: grid">
+<div style="padding: 26px 28px; min-width: 0">
+<div style="font-size: 13px; color: #5B6B78">Documents › Fête de l'asso › Budget</div>
+<div style="margin-top: 16px; display: flex; flex-direction: column">
+<div class="m" style="display: grid; grid-template-columns: 36px 1fr auto auto; gap: 14px; align-items: center; padding: 12px 0; border-bottom: 1px solid #F0E9DE; font-size: 14px"><span style="width: 30px; height: 36px; border-radius: 6px; background: #1E7A47; color: #fff; font-size: 10px; font-weight: 700; display: flex; align-items: center; justify-content: center">XLS</span><b>Budget v3</b><span style="font-size: 12px; font-weight: 600; color: #0F6B78; background: #E6F1EF; padding: 3px 8px; border-radius: 6px">3 versions</span><span style="color: #5B6B78; font-size: 13px">Karim · hier</span></div>
+<div class="m m2" style="display: grid; grid-template-columns: 36px 1fr auto auto; gap: 14px; align-items: center; padding: 12px 0; border-bottom: 1px solid #F0E9DE; font-size: 14px"><span style="width: 30px; height: 36px; border-radius: 6px; background: #2357B5; color: #fff; font-size: 10px; font-weight: 700; display: flex; align-items: center; justify-content: center">DOC</span><b>Devis traiteur</b><span style="font-size: 12px; color: #5B6B78; padding: 3px 8px">Aperçu</span><span style="color: #5B6B78; font-size: 13px">Léa · lundi</span></div>
+<div class="m m3" style="display: grid; grid-template-columns: 36px 1fr auto auto; gap: 14px; align-items: center; padding: 12px 0; font-size: 14px"><span style="width: 30px; height: 36px; border-radius: 6px; background: #C2392B; color: #fff; font-size: 10px; font-weight: 700; display: flex; align-items: center; justify-content: center">PDF</span><b>Affiche</b><span style="font-size: 12px; color: #5B6B78; padding: 3px 8px">Aperçu</span><span style="color: #5B6B78; font-size: 13px">Apo · 12 juin</span></div>
+</div>
+</div>
+<div style="padding: 26px 28px; background: #FBF8F3; border-left: 1px solid #EDE4D7; display: flex; flex-direction: column; gap: 20px">
+<div><div style="font-family: Montserrat, sans-serif; font-weight: 700; font-size: 17px">Journal des documents</div><p style="margin: 6px 0 0; font-size: 14px; line-height: 1.55; color: #5B6B78">Karim a remplacé Budget v2 par v3, hier à 18 h 40.</p></div>
+<div style="padding: 16px 18px; border-radius: 14px; background: #10283A; color: #fff"><div style="font-family: Montserrat, sans-serif; font-weight: 700; font-size: 17px">Mes notes</div><p style="margin: 6px 0 0; font-size: 14px; line-height: 1.55; color: rgba(255,255,255,.72)">Une idée au vol, transformée plus tard en tâche ou en décision.</p></div>
+</div>
+</div>
+</article>
+
+</div>
+</div>
+</section>
+
+<!-- HISTOIRES -->
+<section id="histoires" style="background: #F8F5EF">
+<div class="wrap" style="padding-top: 120px; padding-bottom: 120px">
+<div class="rv" style="display: flex; flex-wrap: wrap; gap: 20px 64px; align-items: end; justify-content: space-between">
+<h2 class="mask" style="margin: 0; font-family: Montserrat, sans-serif; font-weight: 800; font-size: clamp(34px, 4vw, 56px); line-height: 1.04; letter-spacing: -0.04em">Et vous, vous préparez quoi ?</h2>
+<p style="margin: 0; max-width: 440px; font-size: 17px; line-height: 1.65; color: #44535F">Une fête, un anniversaire, une boutique, un mémoire : Bivouac sert à tout projet qu'on mène à plusieurs. Suivez l'équipe qui vous ressemble, de l'idée au jour J.</p>
+</div>
+<div class="rv" style="margin-top: 56px; border-bottom: 1px solid #E2D8CA">
+<a href="histoires/asso/" class="story"><span style="font-size: 14px; font-weight: 600; color: #A84F0B">Une fête de quartier</span><span style="font-family: Montserrat, sans-serif; font-weight: 700; font-size: clamp(20px, 2vw, 26px); letter-spacing: -0.02em">L'asso du Lac</span><span class="hide-s" style="font-size: 15px; color: #5B6B78">Sommet : la fête du 21 juin</span><span class="go" aria-label="Voir leur histoire"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#10283A" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span></a>
+<a href="histoires/anniversaire/" class="story"><span style="font-size: 14px; font-weight: 600; color: #A84F0B">Un anniversaire surprise</span><span style="font-family: Montserrat, sans-serif; font-weight: 700; font-size: clamp(20px, 2vw, 26px); letter-spacing: -0.02em">Les 40 ans de Marc</span><span class="hide-s" style="font-size: 15px; color: #5B6B78">Sommet : Marc ne se doute de rien</span><span class="go" aria-label="Voir leur histoire"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#10283A" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span></a>
+<a href="histoires/entreprise/" class="story"><span style="font-size: 14px; font-weight: 600; color: #A84F0B">Ouvrir une entreprise</span><span style="font-family: Montserrat, sans-serif; font-weight: 700; font-size: clamp(20px, 2vw, 26px); letter-spacing: -0.02em">Nadia et Hugo</span><span class="hide-s" style="font-size: 15px; color: #5B6B78">Sommet : l'ouverture du magasin</span><span class="go" aria-label="Voir leur histoire"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#10283A" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span></a>
+<a href="histoires/memoire/" class="story"><span style="font-size: 14px; font-weight: 600; color: #A84F0B">Un projet à rendre</span><span style="font-family: Montserrat, sans-serif; font-weight: 700; font-size: clamp(20px, 2vw, 26px); letter-spacing: -0.02em">Le mémoire de groupe</span><span class="hide-s" style="font-size: 15px; color: #5B6B78">Sommet : la soutenance</span><span class="go" aria-label="Voir leur histoire"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#10283A" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span></a>
+</div>
+</div>
+</section>
+
+<!-- FAQ -->
+<section id="faq" style="background: #F8F5EF">
+<div class="wrap" style="padding-bottom: 140px; display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 360px), 1fr)); gap: 32px 80px; align-items: start">
+<div class="rv faqh" style="position: sticky; top: 130px">
+<p style="margin: 0; font-size: 15px; font-weight: 600; color: #A84F0B">Avant de monter</p>
+<h2 class="mask" style="margin: 14px 0 0; font-family: Montserrat, sans-serif; font-weight: 800; font-size: clamp(34px, 4vw, 56px); line-height: 1.04; letter-spacing: -0.04em">Les questions qu'on nous pose.</h2>
+</div>
+<div class="rv" style="border-bottom: 1px solid #E2D8CA">
+<details class="qa" open><summary><span style="font-family: Montserrat, sans-serif; font-weight: 700; font-size: 19px; color: #10283A">Faut-il une IA pour utiliser Bivouac ?</span><span class="pl" aria-hidden="true"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#10283A" stroke-width="2.4" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></span></summary><p style="margin: -6px 0 26px; max-width: 620px; font-size: 16px; line-height: 1.65; color: #44535F">Non. Tout fonctionne sans IA : salons, votes, tâches, documents. Les IA sont un plus, que chacun branche s'il le souhaite.</p></details>
+<details class="qa"><summary><span style="font-family: Montserrat, sans-serif; font-weight: 700; font-size: 19px; color: #10283A">Combien ça coûte ?</span><span class="pl" aria-hidden="true"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#10283A" stroke-width="2.4" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></span></summary><p style="margin: -6px 0 26px; max-width: 620px; font-size: 16px; line-height: 1.65; color: #44535F">Rien pendant la bêta, sans carte bancaire. Bivouac ne revend aucun crédit d'IA : chacun utilise son propre abonnement.</p></details>
+<details class="qa"><summary><span style="font-family: Montserrat, sans-serif; font-weight: 700; font-size: 19px; color: #10283A">Qui peut voir mes projets ?</span><span class="pl" aria-hidden="true"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#10283A" stroke-width="2.4" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></span></summary><p style="margin: -6px 0 26px; max-width: 620px; font-size: 16px; line-height: 1.65; color: #44535F">Seuls les membres que vous invitez. Même l'équipe Bivouac n'y entre pas librement : tout accès d'administration est justifié et journalisé.</p></details>
+<details class="qa"><summary><span style="font-family: Montserrat, sans-serif; font-weight: 700; font-size: 19px; color: #10283A">Les IA lisent-elles tout ?</span><span class="pl" aria-hidden="true"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#10283A" stroke-width="2.4" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></span></summary><p style="margin: -6px 0 26px; max-width: 620px; font-size: 16px; line-height: 1.65; color: #44535F">Seulement les projets où leur propriétaire les amène. Chaque salon peut leur être fermé, ouvert en lecture ou en écriture.</p></details>
+<details class="qa"><summary><span style="font-family: Montserrat, sans-serif; font-weight: 700; font-size: 19px; color: #10283A">Sur quels appareils ?</span><span class="pl" aria-hidden="true"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#10283A" stroke-width="2.4" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></span></summary><p style="margin: -6px 0 26px; max-width: 620px; font-size: 16px; line-height: 1.65; color: #44535F">Navigateur web, application Windows, Android, et iPhone ou iPad en application web.</p></details>
+</div><p class="rv" style="grid-column: 1 / -1; margin: 0; text-align: right; font-size: 16px"><a href="faq/" style="color: #0F6B78; font-weight: 600">Toutes les questions</a></p>
+</div>
+</section>
+
+<!-- DERNIER APPEL -->
+<section id="camp" style="position: relative; color: #fff; background: #0F2233; overflow: hidden">
+<img class="pz" src="app/assets/scenes/chemin-nuit.webp" alt="" style="position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: center 40%; opacity: .6">
+<div style="position: absolute; inset: 0; background: linear-gradient(180deg, #0F2233 0%, rgba(15,34,51,.25) 45%, rgba(15,34,51,.9) 100%)"></div>
+<div class="wrap" style="position: relative; padding-top: 170px; padding-bottom: 170px; text-align: center">
+<h2 class="mask" style="margin: 0; font-family: Montserrat, sans-serif; font-weight: 800; font-size: clamp(44px, 6.4vw, 92px); line-height: 1; letter-spacing: -0.045em">Montez au camp.</h2>
+<p class="rv" style="margin: 24px auto 0; max-width: 560px; font-size: 18px; line-height: 1.65; color: rgba(255,255,255,.82)">Gratuit pendant la bêta, sans carte bancaire. Votre premier projet est prêt en une minute, et le guide vous fait faire le tour.</p>
+<div class="rv" style="display: flex; gap: 12px; justify-content: center; flex-wrap: wrap; margin-top: 36px">
+<a href="app/#/inscription" class="btn" style="text-decoration: none; background: #C2540A; color: #fff; font-family: Montserrat, sans-serif; font-weight: 700; font-size: 16px; padding: 17px 30px; border-radius: 999px">Créer mon camp</a>
+<a href="app/" class="btn ghost" style="text-decoration: none; color: #fff; font-family: Montserrat, sans-serif; font-weight: 600; font-size: 16px; padding: 17px 26px; border-radius: 999px; border: 1px solid rgba(255,255,255,.3); background: rgba(15,34,51,.35); backdrop-filter: blur(8px)">Se connecter</a>
+</div>
+<form id="code-form" class="rv" style="display: inline-flex; gap: 8px; justify-content: center; flex-wrap: wrap; margin-top: 34px; align-items: center; padding: 8px 8px 8px 20px; border-radius: 999px; background: rgba(15,34,51,.5); border: 1px solid rgba(255,255,255,.16); backdrop-filter: blur(10px)">
+<label for="code" style="font-size: 14px; color: rgba(255,255,255,.8)">Invité sur un projet ?</label>
+<input id="code" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="Code reçu, ex. K7QM-4TPX" style="height: 46px; width: 220px; border-radius: 999px; border: 1px solid rgba(255,255,255,.22); background: rgba(255,255,255,.08); color: #fff; padding: 0 18px; font-size: 15px; font-family: Inter, sans-serif; box-sizing: border-box">
+<button type="submit" class="btn" style="height: 46px; padding: 0 22px; border-radius: 999px; border: 0; background: #fff; color: #10283A; font-weight: 600; font-size: 15px; font-family: Inter, sans-serif">Rejoindre</button>
+</form>
+</div>
+</section>
+
+<!-- PIED DE PAGE -->
+<footer style="background: #0B1A27; color: rgba(255,255,255,.7)">
+<div class="wrap" style="padding-top: 80px; padding-bottom: 40px">
+<div class="foot" style="display: grid; gap: 40px; font-size: 14px; line-height: 2.1">
+<div><span class="logo" style="width: 254px; height: 52px"><img src="app/assets/logo-blanc.svg" alt="BIVOUAC-TECH" style="height: 101px; margin: -30px 0 0 -20px"></span><p style="margin: 16px 0 0; line-height: 1.6; max-width: 230px">Fait par Amaury et Apo (AMAC). On s'en sert pour construire Bivouac lui-même.</p></div>
+<div><div style="font-family: Montserrat, sans-serif; font-weight: 700; color: #fff; margin-bottom: 6px">Échanger</div>Salons<br>Messages privés<br>Messages vocaux<br>Réunions transcrites</div>
+<div><div style="font-family: Montserrat, sans-serif; font-weight: 700; color: #fff; margin-bottom: 6px">Décider et avancer</div>Votes et décisions<br>Carnet de route<br>Chemin et tâches<br>Calendrier et rappels</div>
+<div><div style="font-family: Montserrat, sans-serif; font-weight: 700; color: #fff; margin-bottom: 6px">Ranger</div>Documents et versions<br>Aperçu sans téléchargement<br>Notes et import Evernote<br>Journal des documents</div>
+<div><div style="font-family: Montserrat, sans-serif; font-weight: 700; color: #fff; margin-bottom: 6px">Bivouac</div><a href="faq/">FAQ</a><br><a href="contact/">Contact</a><br><a href="confidentialite/">Confidentialité</a><br><a href="conditions/">Conditions</a></div>
+</div>
+<div style="margin-top: 56px; padding-top: 24px; border-top: 1px solid rgba(255,255,255,.1); font-size: 13px; display: flex; flex-wrap: wrap; gap: 12px; justify-content: space-between"><span>© 2026 BIVOUAC-TECH</span><span>Web · Windows · Android · iPhone en web app</span></div>
+</div>
 </footer>
 </div>
 
@@ -326,14 +443,7 @@ a{color:#0B5E72;text-underline-offset:3px}a:hover{color:#12809A}
   const $ = (id) => document.getElementById(id);
   const calme = matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-  // --- Atelier IA : la conversation apparaît message par message, en boucle ---
-  const blocs = [...document.querySelectorAll('#atelier [data-s]')];
-  let step = calme ? 6 : 0;
-  const peindre = () => blocs.forEach((b) => { b.hidden = Number(b.dataset.s) > step; });
-  peindre();
-  if (!calme) setInterval(() => { step = (step + 1) % 9; peindre(); }, 1800);
-
-  // --- Le bivouac : décor animé de l'application + bulles synchronisées ---
+  // --- Le bivouac : décor animé de l'application + bulles synchronisées (repris de la vitrine d'Amaury) ---
   const TALK = [
     'On en est où, pour la fête de l\u2019asso ?', 'Deux étapes franchies. Il reste la salle à réserver.',
     'Et le nom, on l\u2019a trouvé ?', 'Le vote se termine demain soir.',
@@ -355,9 +465,7 @@ a{color:#0B5E72;text-underline-offset:3px}a:hover{color:#12809A}
   };
   montrer();
   try { if (window.BivouacCampement) cam = window.BivouacCampement.mount($('cam'), { mode: 'nuit', animated: !calme }); } catch (e) { cam = null; }
-  // Sans le décor animé : la conversation défile toute seule
   setInterval(() => { if (!cam) { line = (line + 1) % 18; speak = line % 2 ? 'r' : 'h'; montrer(); } }, 3600);
-  // Avec le décor : les bulles suivent les bouches (mêmes moments que campement.js)
   if (cam) setInterval(() => {
     const t = cam.now().temps, tour = Math.floor(t / 18) % 3, et = ((t % 18) + 18) % 18;
     const inst = et + [0, 1.36, -1.04][tour] * Math.sin(Math.PI * et / 18) ** 2;
@@ -368,59 +476,55 @@ a{color:#0B5E72;text-underline-offset:3px}a:hover{color:#12809A}
     if (s !== speak || l !== line) { speak = s; line = l; montrer(); }
   }, 150);
 
-  // --- Le chemin : cinq étapes cliquables ---
-  const DATA = [
-    ['0 m', 'Échanger', 'Tout commence par une conversation.', ['Des salons pour l\u2019équipe, des messages privés pour le reste', 'Le vocal et la visio, jusqu\u2019à six', 'Les messages vocaux et le partage d\u2019écran', 'Les réunions enregistrées, puis résumées par votre IA']],
-    ['600 m', 'Faire émerger', 'Les idées ne se perdent plus au fil des messages.', ['Une boîte à idées dans chaque projet', 'L\u2019Atelier IA : une IA propose, une autre donne un 2e avis', '« Confier à une IA » une tâche ou un message']],
-    ['1 200 m', 'Structurer', 'On trace la route jusqu\u2019au sommet.', ['Le chemin, ses étapes et son sommet', 'Les tâches en tableau, en liste, par personne ou en calendrier', 'Les documents rangés en dossiers, avec leurs versions']],
-    ['1 800 m', 'Avancer', 'Chacun sait par quoi commencer.', ['Aujourd\u2019hui : un prochain pas par projet', 'Des rappels et des messages programmés', '« Pendant votre absence » pour rattraper le fil', 'Un nouveau venu arrive avec tout l\u2019historique et un résumé']],
-    ['2 400 m', 'Concrétiser', 'Ce qui est décidé reste décidé.', ['Les votes de l\u2019équipe et les décisions gardées', 'La mémoire du projet, que toutes vos IA peuvent lire', 'Une petite fête à chaque étape franchie']]
-  ];
-  const PLACES = [[12.2, 93.5], [38.9, 75.8], [61.6, 70.2], [72.6, 50.4], [78, 11.9]];
-  const carte = $('carte'), pins = [];
-  let stage = 2;
-  DATA.forEach((d, i) => {
-    const w = document.createElement('div');
-    w.style.cssText = `left:${PLACES[i][0]}%;top:${PLACES[i][1]}%;position:absolute;display:flex;align-items:center;gap:8px;transform:translate(-23px,-50%)`;
-    const b = document.createElement('button');
-    b.type = 'button'; b.className = 'pin'; b.textContent = i + 1;
-    b.setAttribute('aria-label', 'Étape ' + (i + 1) + ' : ' + d[1]);
-    b.addEventListener('click', () => { stage = i; etape(); });
-    const c = document.createElement('span');
-    c.className = 'bv-chip'; c.textContent = d[1];
-    c.style.cssText = 'font-size:14px;font-weight:700;color:#5A4A33;background:rgba(255,246,234,.94);padding:5px 10px;border-radius:8px;white-space:nowrap';
-    w.append(b, c); carte.append(w); pins.push(b);
-  });
-  const etape = () => {
-    const d = DATA[stage];
-    $('et-n').textContent = 'Étape ' + (stage + 1) + ' sur 5, ' + d[0];
-    $('et-titre').textContent = d[1];
-    $('et-lead').textContent = d[2];
-    const ul = $('et-items'); ul.textContent = '';
-    d[3].forEach((t) => {
-      const li = document.createElement('li');
-      li.style.cssText = 'display:flex;gap:14px;align-items:baseline;padding:12px 0;border-bottom:1px solid #ECE5DA;font-size:16px;line-height:1.5';
-      const dot = document.createElement('span');
-      dot.setAttribute('aria-hidden', 'true');
-      dot.style.cssText = 'flex:none;width:8px;height:8px;border-radius:2px;background:#FF6A13;transform:translateY(-2px) rotate(45deg)';
-      li.append(dot, document.createTextNode(t)); ul.append(li);
-    });
-    pins.forEach((p, i) => p.setAttribute('aria-pressed', String(i === stage)));
-    $('et-prev').disabled = stage === 0; $('et-next').disabled = stage === 4;
-  };
-  $('et-prev').addEventListener('click', () => { stage = Math.max(0, stage - 1); etape(); });
-  $('et-next').addEventListener('click', () => { stage = Math.min(4, stage + 1); etape(); });
-  etape();
-
-  // --- Vidéos : en boucle, sans son ; à l'arrêt (avec boutons) si les animations sont réduites ---
-
   // --- Code d'invitation : ouvre l'invitation dans la version web ---
   $('code-form').addEventListener('submit', (e) => {
     e.preventDefault();
-    const code = $('bv-code').value.trim().toUpperCase().replace(/[^A-Z0-9-]/g, '');
+    const code = $('code').value.trim().toUpperCase().replace(/[^A-Z0-9-]/g, '');
     if (code) location.href = 'app/#/rejoindre/' + encodeURIComponent(code);
-    else $('bv-code').focus();
+    else $('code').focus();
   });
+
+  // --- Apparitions au défilement et jauge d'altitude ---
+  (function () {
+  const doc = document;
+  const mq = window.matchMedia ? window.matchMedia('(prefers-reduced-motion: reduce)') : null;
+  if ((mq && mq.matches) || !('IntersectionObserver' in window)) return;
+  const root = doc.querySelector('.bv-root');
+  if (!root) return;
+  root.classList.add('io');
+  const io = new IntersectionObserver((entries) => {
+    entries.forEach((e) => {
+      if (e.isIntersecting && e.intersectionRatio > 0) { e.target.classList.add('on'); io.unobserve(e.target); }
+    });
+  }, { threshold: [0, 0.18] });
+  setTimeout(() => {
+    root.querySelectorAll('.rv,.stage,.pz,.bar,.cnt').forEach((el) => io.observe(el));
+    root.querySelectorAll('.mask').forEach((el) => io.observe(el.parentElement));
+  }, 60);
+  const ids = ['echanger', 'decider', 'avancer', 'ranger'];
+  const stops = root.querySelectorAll('.stop');
+  const fill = root.querySelector('.fill');
+  const seen = {};
+  const pick = () => {
+    let best = -1, bestPx = 0;
+    ids.forEach((id, i) => { const px = seen[id] || 0; if (px > bestPx) { bestPx = px; best = i; } });
+    if (best < 0) return;
+    stops.forEach((s, i) => s.classList.toggle('act', i === best));
+    if (fill) fill.style.transform = 'scaleY(' + ((best + 1) / ids.length) + ')';
+  };
+  const th = []; for (let i = 0; i <= 20; i++) th.push(i / 20);
+  const io2 = new IntersectionObserver((entries) => {
+    entries.forEach((e) => { seen[e.target.id] = e.isIntersecting ? e.intersectionRect.height : 0; });
+    pick();
+  }, { threshold: th });
+  ids.forEach((id) => { const el = doc.getElementById(id); if (el) io2.observe(el); });
+  if (fill) fill.style.transform = 'scaleY(0.04)';
+  
+  if (mq && mq.addEventListener) {
+    window._bvMq = () => { if (mq.matches) { root.classList.remove('io'); } };
+    mq.addEventListener('change', window._bvMq);
+    window._bvMqRef = mq;
+  }})();
 })();
 </script>
 </body>
