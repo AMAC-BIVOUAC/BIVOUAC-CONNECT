@@ -1,6 +1,6 @@
 # Questions fréquentes
 
-Bêta privée · version 0.9.22 · mise à jour le 13/12/2026
+Bêta privée · version 0.9.23 · mise à jour le 19/12/2026
 
 BIVOUAC-TECH réunit au même endroit une petite équipe et ses IA : discussion, vocal, tâches, documents, décisions et objectif commun. Cette page liste tout ce qu'on peut y faire.
 
@@ -34,7 +34,7 @@ Toute personne de 15 ans et plus peut créer un compte seule. Avant 15 ans, l'in
 
 ### Comment créer mon compte ?
 
-Sur [www.bivouac-tech.com/app](https://www.bivouac-tech.com/app/) : e-mail, mot de passe, date de naissance, puis acceptation des conditions. Un e-mail de confirmation arrive ensuite.
+Sur [www.bivouac-tech.com/app](https://www.bivouac-tech.com/app/) : e-mail, mot de passe, date de naissance, acceptation des conditions, puis la case de vérification anti-robot juste au-dessus de « Créer mon compte ». Un e-mail de confirmation arrive ensuite.
 
 **Bon à savoir :** en cas d'oubli, « Mot de passe oublié ? » envoie un lien par e-mail, valable 1 heure (pensez à regarder dans les indésirables). Dans l'application Windows, la case « Rester connecté » évite de se reconnecter à chaque démarrage.
 

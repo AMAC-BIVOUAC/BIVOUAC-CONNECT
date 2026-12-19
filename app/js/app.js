@@ -75,7 +75,38 @@ $('#auth-toggle').addEventListener('click', () => {
     B.bindConsent($('#signup-fields'), 'su', (ok) => { if (signupMode) $('#auth-submit').disabled = !ok; });
   }
   $('#auth-submit').disabled = signupMode && Boolean(B.checkConsent(B.readConsent($('#signup-fields'), 'su', $('#su-birth').value)));
+  if (signupMode) mountCaptcha(); else $('#su-captcha').replaceChildren();
   loginMsg('');
+});
+
+// ---------------------------------------------------------------------
+// Vérification anti-robot de l'inscription (19/12, Apo ; ANTI-ABUS.md)
+// La page publique /verif/ (Cloudflare Turnstile) s'affiche dans un cadre : Turnstile n'accepte que notre domaine,
+// pas l'app Windows (fichier local). Elle renvoie son jeton par postMessage ; il part avec l'inscription
+// (métadonnée captcha_token) et la fonction « verif-inscription » (crochet Supabase) le vérifie avant de créer le compte.
+// États : wait (pas encore coché), ok (jeton), expired, error (Cloudflare injoignable), off (pas encore branché).
+// Seuls wait et expired bloquent l'envoi ici ; pour le reste, c'est le serveur qui décide.
+// ---------------------------------------------------------------------
+let captcha = { state: 'wait', token: null, frame: null };
+function mountCaptcha() {
+  const slot = $('#su-captcha');
+  const frame = document.createElement('iframe');
+  frame.className = 'captcha-frame';
+  frame.title = tr('Vérification anti-robot');
+  frame.src = CAPTCHA_PAGE + '?lang=' + B.lang;
+  captcha = { state: 'wait', token: null, frame };
+  slot.classList.remove('hidden');
+  slot.replaceChildren(frame);
+}
+window.addEventListener('message', (e) => {
+  const d = e.data;
+  if (e.origin !== new URL(CAPTCHA_PAGE).origin || !d || d.bivouacCaptcha !== true) return;
+  if (!captcha.frame || e.source !== captcha.frame.contentWindow) return;
+  const state = ['ok', 'expired', 'error', 'off'].includes(d.state) ? d.state : 'error';
+  captcha.state = state;
+  captcha.token = state === 'ok' && typeof d.token === 'string' ? d.token.slice(0, 4096) : null;
+  if (state === 'off') $('#su-captcha').classList.add('hidden');
+  if (state === 'ok' && $('#login-msg').classList.contains('error')) loginMsg('');
 });
 
 // Mot de passe oublié : e-mail avec un lien vers la page publique « Nouveau mot de passe »
@@ -106,12 +137,21 @@ $('#email-form').addEventListener('submit', async (e) => {
     // La base range ces cases avec la date et l'heure du serveur (handle_new_user, migration 034)
     const { birth_date, ...cases } = consent;
     personal = { ...personal, ...cases };
+    if (captcha.state === 'wait' || captcha.state === 'expired') {
+      e.submitter.disabled = false;
+      return loginMsg(errText({ message: 'captcha:manquant' }), true);
+    }
+    if (captcha.token) personal.captcha_token = captcha.token;
   }
   const { data, error } = signupMode
     ? await B.sb.auth.signUp({ email, password, options: { data: personal, emailRedirectTo: CONFIRM_PAGE } })
     : await B.sb.auth.signInWithPassword({ email, password });
   e.submitter.disabled = false;
-  if (error) return loginMsg(errText(error), true);
+  if (signupMode) captcha.token = null; // un jeton ne sert qu'une fois
+  if (error) {
+    if (signupMode) mountCaptcha(); // nouvelle case à cocher pour le prochain essai
+    return loginMsg(errText(error), true);
+  }
   if (signupMode && !data.session) {
     // Adresse déjà inscrite : Supabase répond « succès » sans rien envoyer (identities vide), il faut se connecter
     const known = Array.isArray(data.user?.identities) && data.user.identities.length === 0;

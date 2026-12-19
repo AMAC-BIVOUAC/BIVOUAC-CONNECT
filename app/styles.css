@@ -306,6 +306,9 @@ textarea { resize: vertical; }
 .login-card h1 { margin-bottom: 6px; }
 .login-card form { display: flex; flex-direction: column; margin-top: 18px; }
 .login-card form .btn { margin-top: 14px; }
+/* Vérification anti-robot de l'inscription (page /verif/ dans un cadre, Turnstile = 300 × 65 px) */
+.captcha-slot { margin-top: 14px; }
+.captcha-frame { display: block; width: 100%; max-width: 320px; height: 72px; border: 0; }
 .credits { margin-top: 40px; color: var(--muted); font-size: var(--fs-label); letter-spacing: 1px; }
 
 /* =====================================================================

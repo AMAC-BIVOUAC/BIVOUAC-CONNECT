@@ -11,7 +11,7 @@
   <link rel="icon" href="assets/icon-192.png" />
   <link rel="apple-touch-icon" href="assets/icon-192.png" />
   <meta http-equiv="Content-Security-Policy"
-        content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://*.supabase.co https://upload.wikimedia.org; font-src 'self'; connect-src blob: https://*.supabase.co wss://*.supabase.co https://api.languagetool.org https://commons.wikimedia.org https://upload.wikimedia.org; media-src 'self' blob: https://*.supabase.co; worker-src 'self'; manifest-src 'self'" />
+        content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://*.supabase.co https://upload.wikimedia.org; font-src 'self'; connect-src blob: https://*.supabase.co wss://*.supabase.co https://api.languagetool.org https://commons.wikimedia.org https://upload.wikimedia.org; media-src 'self' blob: https://*.supabase.co; frame-src 'self' https://www.bivouac-tech.com; worker-src 'self'; manifest-src 'self'" />
   <title>BIVOUAC-TECH</title>
   <link rel="stylesheet" href="styles.css" />
 </head>
@@ -87,6 +87,7 @@
             <input id="su-address" maxlength="300" autocomplete="street-address" />
             <p class="muted small">Ces informations restent privées : vous seul y avez accès. Les autres membres voient seulement votre prénom, votre nom et votre photo.</p>
             <div id="su-consent"></div>
+            <div id="su-captcha" class="captcha-slot"></div>
           </div>
           <button type="submit" class="btn primary" id="auth-submit">Se connecter</button>
           <button type="button" id="auth-toggle" class="btn link">Pas encore de compte ? Créer un compte</button>

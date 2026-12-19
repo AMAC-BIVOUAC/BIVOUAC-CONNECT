@@ -1,0 +1,66 @@
+<!doctype html>
+<!--
+  Page publique « Vérification anti-robot » — https://www.bivouac-tech.com/verif/
+  Source : dépôt BIVOUAC-TECH, dossier pages-publiques/ (19/12/2026, Apo : CAPTCHA avant la bêta ouverte). AUCUN secret ici
+  (la clé de site Turnstile est publique ; la clé secrète est dans Supabase → Edge Functions → Secrets).
+  Affichée DANS l'écran d'inscription de l'app (cadre <iframe>, version web ET Windows) : Cloudflare Turnstile n'accepte que
+  les pages servies par notre domaine, pas l'app Windows (fichier local). Quand Turnstile répond, la page envoie le jeton à
+  l'app (postMessage) ; l'app le joint à l'inscription, et la fonction « verif-inscription » (crochet Supabase « Before User
+  Created ») le vérifie auprès de Cloudflare avant de créer le compte. Voir ANTI-ABUS.md.
+  Sans clé de site (SITEKEY vide) : la page dit « off » et l'app inscrit sans vérification (rien n'est encore branché).
+-->
+<html lang="fr">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="robots" content="noindex" />
+  <meta name="referrer" content="no-referrer" />
+  <meta http-equiv="Content-Security-Policy"
+        content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline' https://challenges.cloudflare.com; frame-src https://challenges.cloudflare.com; connect-src https://challenges.cloudflare.com" />
+  <title>Vérification · BIVOUAC-TECH</title>
+  <style>
+    html, body { margin: 0; padding: 0; background: transparent; overflow: hidden; }
+    body { font-family: Montserrat, "Segoe UI", system-ui, -apple-system, Arial, sans-serif; font-size: 13px; color: #33475A; }
+    #w { min-height: 65px; }
+    #msg { margin: 4px 0 0; }
+  </style>
+</head>
+<body>
+  <div id="w"></div>
+  <p id="msg"></p>
+  <script>
+    // Clé de SITE Turnstile (publique). Cloudflare → Turnstile → widget « BIVOUAC-TECH », domaine www.bivouac-tech.com.
+    var SITEKEY = '0x4AAAAAAG3uctESUIjjAm2T';
+    // Seules l'app web (même site) et l'app Windows (fichier local) reçoivent le jeton : une autre page qui afficherait
+    // celle-ci dans un cadre ne récupère rien.
+    var ALLOWED = ['https://www.bivouac-tech.com', 'file://'];
+    var lang = /[?&]lang=en\b/.test(location.search) ? 'en' : 'fr';
+    // Chrome, Edge, Safari, Electron : ancestorOrigins. Firefox (sans ancestorOrigins) : seulement l'app web, visée par son adresse.
+    var parentOrigin = (location.ancestorOrigins && location.ancestorOrigins.length) ? location.ancestorOrigins[0] : ALLOWED[0];
+    function send(state, token) {
+      if (window.parent === window || ALLOWED.indexOf(parentOrigin) < 0) return;
+      // L'app Windows a l'origine « file:// », que postMessage ne sait pas viser : '*' seulement dans ce cas
+      window.parent.postMessage({ bivouacCaptcha: true, state: state, token: token || null }, parentOrigin === 'file://' ? '*' : parentOrigin);
+    }
+    function say(fr, en) { document.getElementById('msg').textContent = lang === 'en' ? en : fr; }
+    if (!SITEKEY) { send('off'); }
+    else {
+      window.onTurnstileLoad = function () {
+        window.turnstile.render('#w', {
+          sitekey: SITEKEY,
+          language: lang,
+          theme: 'light',
+          callback: function (t) { send('ok', t); },
+          'expired-callback': function () { send('expired'); },
+          'error-callback': function () { send('error'); say('La vérification a échoué. Rechargez la page.', 'The check failed. Reload the page.'); }
+        });
+      };
+      var s = document.createElement('script');
+      s.src = 'https://challenges.cloudflare.com/turnstile/v0/api.js?onload=onTurnstileLoad&render=explicit';
+      s.async = true;
+      s.onerror = function () { send('error'); say('Vérification impossible : connexion à Cloudflare refusée.', 'Cannot load the check (Cloudflare unreachable).'); };
+      document.head.appendChild(s);
+    }
+  </script>
+</body>
+</html>

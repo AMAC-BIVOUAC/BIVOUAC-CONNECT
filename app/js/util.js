@@ -169,6 +169,8 @@ const INVITE_PAGE = 'https://www.bivouac-tech.com/rejoindre/';
 const RESET_PAGE = 'https://www.bivouac-tech.com/mot-de-passe/';
 /** Page publique « Adresse confirmée » (lien de l'e-mail de confirmation, quand « Confirm email » est activé) */
 const CONFIRM_PAGE = 'https://www.bivouac-tech.com/confirmation/';
+/** Page publique « Vérification anti-robot » (19/12) : Cloudflare Turnstile, affichée dans un cadre de l'écran d'inscription */
+const CAPTCHA_PAGE = 'https://www.bivouac-tech.com/verif/';
 /** Page publique « Partage » (v0.8.82) : télécharge un document partagé par lien ; le jeton suit le # (jamais envoyé au site) */
 const SHARE_PAGE = 'https://www.bivouac-tech.com/partage/';
 
@@ -212,7 +214,10 @@ function errText(err) {
     'mineur:referent': "Ce projet n'a pas encore de référent adulte : un membre de moins de 18 ans ne peut le rejoindre que si le Créateur ou un Administrateur est majeur. Demandez au Créateur de nommer un adulte Administrateur.",
     'inscription:conditions': "Acceptez les conditions d'utilisation et la politique de confidentialité.",
     'inscription:age': 'Cochez « Je certifie avoir 15 ans ou plus ».',
-    'inscription:parent': "Moins de 15 ans : il faut l'accord de votre parent ou tuteur légal (case à cocher)."
+    'inscription:parent': "Moins de 15 ans : il faut l'accord de votre parent ou tuteur légal (case à cocher).",
+    // Vérification anti-robot de l'inscription (fonction verif-inscription, 19/12)
+    'captcha:manquant': "Cochez d'abord la case de vérification anti-robot, juste au-dessus du bouton.",
+    'captcha:refuse': 'La vérification anti-robot a échoué ou a expiré. Cochez de nouveau la case, puis réessayez.'
   };
   const key = Object.keys(team).find((k) => m.includes(k));
   if (key) return tr(team[key]);
