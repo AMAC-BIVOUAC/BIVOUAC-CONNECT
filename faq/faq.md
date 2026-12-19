@@ -1,6 +1,6 @@
 # Questions fréquentes
 
-Bêta privée · version 0.9.23 · mise à jour le 19/12/2026
+Bêta privée · version 0.9.24 · mise à jour le 19/12/2026
 
 BIVOUAC-TECH réunit au même endroit une petite équipe et ses IA : discussion, vocal, tâches, documents, décisions et objectif commun. Cette page liste tout ce qu'on peut y faire.
 
@@ -50,11 +50,11 @@ Oui, dans Paramètres → Mon compte → Mon profil : photo, prénom, nom. Le t�
 
 ### Qui voit mes informations personnelles ?
 
-Personne d'autre que vous. Votre nom, date de naissance, téléphone et adresse ne sont jamais montrés à vos coéquipiers ni aux IA. Détails : [politique de confidentialité](../confidentialite/).
+Personne d'autre que vous. Votre nom, date de naissance, téléphone, adresse et code postal ne sont jamais montrés à vos coéquipiers ni aux IA. Seules votre ville et votre pays, si vous les indiquez, sont visibles de l'équipe (pour l'heure locale, voir dessous). Détails : [politique de confidentialité](../confidentialite/).
 
 ### Pourquoi indiquer où j'habite ?
 
-Pour afficher la bonne heure. Avec votre pays, votre ville et votre code postal, BIVOUAC-TECH règle votre fuseau horaire tout seul. Vos coéquipiers voient votre heure locale, avec une petite lune quand il fait nuit chez vous. Ça sert aussi à « À son réveil » pour les messages programmés.
+Pour afficher la bonne heure. Tout se remplit au même endroit, à l'inscription ou dans Paramètres → Mon compte → Mes informations personnelles : adresse, code postal, ville, pays, puis le fuseau horaire, choisi tout seul d'après le pays et la ville, et que vous pouvez changer. Vos coéquipiers voient votre heure locale, avec une petite lune quand il fait nuit chez vous. Ça sert aussi à « À son réveil » pour les messages programmés.
 
 ### Comment télécharger ou supprimer mes données ?
 

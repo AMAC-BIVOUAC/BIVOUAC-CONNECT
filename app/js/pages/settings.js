@@ -32,21 +32,12 @@ B.pages.settings = async (view) => {
         </div>
         <label for="s-title">${tr("Rôle / métier (affiché dans l'équipe)")}</label>
         <input id="s-title" maxlength="60" value="${esc(me.title || '')}" placeholder="${tr('ex. Product designer, Chef de projet…')}" />
-        ${'timezone' in me ? `<h3 class="set-sub">${tr('Lieu de résidence')}</h3>
-        <p class="muted small">${tr('Visible par les membres de vos projets et par leurs IA : ils voient l’heure qu’il est chez vous. Votre adresse reste privée (Mes informations personnelles).')}</p>
-        <div class="form-row">
-          <div><label for="s-country">${tr('Pays')}</label><select id="s-country">${B.countryOptionsHtml(me.country)}</select></div>
-          <div><label for="s-city">${tr('Ville')}</label><input id="s-city" maxlength="80" autocomplete="address-level2" value="${esc(me.city || '')}" /></div>
-        </div>
-        <label for="s-tz">${tr('Fuseau horaire')}</label>
-        <select id="s-tz">${B.zoneOptionsHtml(me.country, me.timezone || B.autoTimeZone(me.country))}</select>
-        <p class="muted small" id="s-tz-hint"></p>` : ''}
         <div class="actions"><span class="msg" id="s-msg"></span><span class="spacer"></span><button class="btn primary" id="s-save">${tr('Enregistrer')}</button></div>
       </section>
 
       <section class="card" data-sec="infos" id="pp-card">
         <div class="card-head"><h2>${tr('Mes informations personnelles')}</h2></div>
-        <p class="muted small">${icon('key', 13)} ${tr('Privées : vous seul y avez accès. Ni les autres membres ni les IA n\'y ont accès.')}</p>
+        <p class="muted small">${icon('key', 13)} ${tr('Date de naissance, téléphone, adresse et code postal : vous seul y avez accès.')}</p>
         <div id="pp-body" class="loading">${tr('Chargement…')}</div>
       </section>
 
@@ -265,7 +256,7 @@ B.pages.settings = async (view) => {
           ${!B.isAndroidApp() ? `<a class="btn ${B.isAndroidBrowser() ? 'primary' : ''}" id="android-download" href="${B.ANDROID_APK_URL}" target="_blank" rel="noopener">${icon('download', 15)} ${tr("Télécharger l'application Android (APK)")}</a>` : ''}
           <button class="btn primary hidden" id="up-install">${tr('Redémarrer maintenant')}</button></div>
         <hr />
-        <div class="actions"><span class="muted small">BIVOUAC-TECH v<span id="app-version">${esc(B.update.current || '')}</span> · ${tr('une création AMAC')} (Apollonius MANDON & Amaury CHARRIER)</span><span class="spacer"></span>
+        <div class="actions"><span class="muted small">BIVOUAC-TECH v<span id="app-version">${esc(B.update.current || '')}</span> · ${tr('une création AMAC')}</span><span class="spacer"></span>
           <button class="btn danger-ghost" id="s-logout">${icon('logout', 15)} ${tr('Se déconnecter')}</button></div>
       </section>
     </div>`;
@@ -300,14 +291,15 @@ B.pages.settings = async (view) => {
     if (!box) return;
     box.classList.remove('loading');
     if (cur?.missing) { box.innerHTML = `<p class="muted small">${tr('Pas encore disponible sur le serveur (migration 020).')}</p>`; return; }
-    box.innerHTML = `${B.personalFieldsHtml('pp', cur || {})}
+    box.innerHTML = `${B.personalFieldsHtml('pp', B.personalValues(cur))}
       <div class="actions"><span class="msg" id="pp-msg"></span><span class="spacer"></span><button class="btn primary" id="pp-save">${tr('Enregistrer')}</button></div>`;
+    B.bindPlace(view, 'pp');
     $('#pp-save', view).onclick = async () => {
       const x = B.readPersonal(view, 'pp');
       const bad = B.checkPersonal(x);
       const msg = $('#pp-msg', view);
       if (bad) { msg.textContent = bad; msg.classList.add('error'); return; }
-      try { await B.savePersonal(x); msg.classList.remove('error'); msg.textContent = tr('Enregistré.'); } catch (err) { msg.classList.add('error'); msg.textContent = errText(err); }
+      try { await B.savePersonalAndPlace(view, 'pp', x); msg.classList.remove('error'); msg.textContent = tr('Enregistré.'); } catch (err) { msg.classList.add('error'); msg.textContent = errText(err); }
     };
   })();
 
@@ -367,37 +359,13 @@ B.pages.settings = async (view) => {
     };
   };
 
-  // Lieu de résidence (lieu.js, migration 046) : le fuseau suit le pays choisi, l'appareil est proposé s'il diffère
-  const tzSel = $('#s-tz', view), countrySel = $('#s-country', view);
-  const tzHint = () => {
-    const hint = $('#s-tz-hint', view), dev = B.deviceTimeZone();
-    if (!hint) return;
-    const devInList = dev && [...tzSel.options].some((o) => o.value === dev);
-    if (!dev || tzSel.value === dev || B.tzOffset(dev) === B.tzOffset(tzSel.value)) {
-      hint.textContent = tr('Correspond à l’heure de cet appareil.');
-    } else {
-      hint.innerHTML = `${esc(tr('Cet appareil est à l’heure de {city} ({offset}).', { city: B.zoneCity(dev), offset: B.tzOffsetText(dev) }))}
-        ${devInList || !countrySel.value ? `<button type="button" class="link small" id="s-tz-dev">${tr('Utiliser ce fuseau')}</button>` : ''}`;
-      $('#s-tz-dev', view)?.addEventListener('click', () => {
-        if (![...tzSel.options].some((o) => o.value === dev)) tzSel.innerHTML = B.zoneOptionsHtml(null, dev);
-        tzSel.value = dev; tzHint();
-      });
-    }
-  };
-  if (tzSel) {
-    countrySel.onchange = () => { tzSel.innerHTML = B.zoneOptionsHtml(countrySel.value, B.autoTimeZone(countrySel.value || null)); tzHint(); };
-    tzSel.onchange = tzHint;
-    tzHint();
-  }
-
   // Profil
   $('#s-save', view).onclick = async () => {
     try {
       await B.updateMe({
         display_name: $('#s-name', view).value.trim() || me.display_name,
         handle: $('#s-handle', view).value.trim().toLowerCase(),
-        title: $('#s-title', view).value.trim() || null,
-        ...(tzSel ? { country: countrySel.value || null, city: $('#s-city', view).value.trim() || null, timezone: tzSel.value || null } : {})
+        title: $('#s-title', view).value.trim() || null
       });
       B.renderSidebar();
       $('#s-msg', view).textContent = tr('Enregistré.');

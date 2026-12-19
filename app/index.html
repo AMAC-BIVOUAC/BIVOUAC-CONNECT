@@ -85,7 +85,13 @@
             <input id="su-phone" type="tel" maxlength="30" autocomplete="tel" />
             <label for="su-address">Adresse <span class="muted">(facultatif)</span></label>
             <input id="su-address" maxlength="300" autocomplete="street-address" />
-            <p class="muted small">Ces informations restent privées : vous seul y avez accès. Les autres membres voient seulement votre prénom, votre nom et votre photo.</p>
+            <div class="form-row">
+              <div><label for="su-postal">Code postal <span class="muted">(facultatif)</span></label><input id="su-postal" maxlength="12" autocomplete="postal-code" /></div>
+              <div><label for="su-city">Ville <span class="muted">(facultatif)</span></label><input id="su-city" maxlength="80" autocomplete="address-level2" /></div>
+            </div>
+            <label for="su-country">Pays <span class="muted">(facultatif)</span></label>
+            <select id="su-country" autocomplete="country"></select>
+            <p class="muted small">Ces informations restent privées : vous seul y avez accès. Les autres membres voient votre prénom, votre nom, votre photo et, si vous les indiquez, votre ville et votre pays (pour l’heure qu’il est chez vous).</p>
             <div id="su-consent"></div>
             <div id="su-captcha" class="captcha-slot"></div>
           </div>

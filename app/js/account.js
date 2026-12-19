@@ -2,7 +2,8 @@
 // account.js — compte personnel (migration 020)
 //
 // Informations personnelles : prénom, nom, date de naissance (obligatoires),
-// téléphone, adresse et code postal (facultatifs ; code postal : migration 046). Rangées dans `profile_private`, lisible
+// téléphone, adresse et code postal (facultatifs ; code postal : migration 046). Depuis la v0.9.24, le même bloc montre
+// aussi ville, pays et fuseau (profil public, lieu.js) : une seule adresse complète, plus de « Lieu de résidence » à part. Rangées dans `profile_private`, lisible
 // UNIQUEMENT par la personne elle-même (ni les autres membres, ni les IA du connecteur).
 // Les autres voient seulement le profil public : nom affiché, pseudo, photo.
 // E-mail et mot de passe : Supabase Auth.
@@ -47,13 +48,28 @@ B.personalFieldsHtml = (p, v = {}) => `
   </div>
   <label for="${p}-phone">${tr('Téléphone')} <span class="muted">${tr('(facultatif)')}</span></label>
   <input id="${p}-phone" type="tel" maxlength="30" autocomplete="tel" value="${esc(v.phone || '')}" />
+  <label for="${p}-address">${tr('Adresse')} <span class="muted">${tr('(facultatif)')}</span></label>
+  <input id="${p}-address" maxlength="300" autocomplete="street-address" placeholder="${esc(tr('ex. 12 rue des Pins'))}" value="${esc(v.address || '')}" />
   <div class="form-row">
-    <div><label for="${p}-address">${tr('Adresse')} <span class="muted">${tr('(facultatif)')}</span></label>
-      <input id="${p}-address" maxlength="300" autocomplete="street-address" placeholder="${esc(tr('ex. 12 rue des Pins'))}" value="${esc(v.address || '')}" /></div>
     <div><label for="${p}-postal">${tr('Code postal')} <span class="muted">${tr('(facultatif)')}</span></label>
       <input id="${p}-postal" maxlength="12" autocomplete="postal-code" value="${esc(v.postal_code || '')}" /></div>
+    <div><label for="${p}-city">${tr('Ville')}</label><input id="${p}-city" maxlength="80" autocomplete="address-level2" value="${esc(v.city || '')}" /></div>
   </div>
-  <p class="muted small">${tr('Votre pays et votre ville se règlent dans « Mon profil » : ils servent à afficher votre heure locale à l’équipe.')}</p>`;
+  <div class="form-row">
+    <div><label for="${p}-country">${tr('Pays')}</label><select id="${p}-country" autocomplete="country">${B.countryOptionsHtml(v.country)}</select></div>
+    <div><label for="${p}-tz">${tr('Fuseau horaire')}</label><select id="${p}-tz">${B.zoneOptionsHtml(v.country, v.timezone || B.autoTimeZone(v.country || null))}</select></div>
+  </div>
+  <p class="muted small" id="${p}-tz-hint"></p>
+  <p class="muted small">${tr('Ville, pays et fuseau horaire sont visibles par les membres de vos projets et par leurs IA, pour voir l’heure qu’il est chez vous. Le reste est privé.')}</p>`;
+
+/** Mes infos perso + ville, pays, fuseau du profil public (pour remplir le formulaire) */
+B.personalValues = (priv) => ({ ...(priv || {}), country: B.me?.country || null, city: B.me?.city || null, timezone: B.me?.timezone || null });
+
+/** Enregistre tout le formulaire : le privé dans profile_private, ville / pays / fuseau dans le profil */
+B.savePersonalAndPlace = async (root, p, x, consent = null) => {
+  await B.savePersonal(x, consent);
+  if (B.me && 'country' in B.me) await B.updateMe(B.readPlace(root, p));
+};
 
 // ---------------------------------------------------------------------
 // Âge déclaré et conditions (migration 034, document « Conditions inscription et accès mineurs »)
@@ -173,12 +189,13 @@ B.ensurePersonal = async () => {
       <h1>${cur ? tr('Nouvelles conditions d’utilisation') : tr('Complétez votre compte')}</h1>
       <p class="muted">${cur ? tr('Pour continuer, confirmez votre âge et acceptez les conditions d’utilisation. Rien d’autre ne change.')
         : tr('Votre compte BIVOUAC-TECH est un compte personnel. Ces informations restent privées : vous seul y avez accès.')}</p>
-      <form id="cp-form">${B.personalFieldsHtml('cp', cur || { first_name: first || '', last_name: rest.join(' ') })}${B.consentFieldsHtml('cp')}
+      <form id="cp-form">${B.personalFieldsHtml('cp', B.personalValues(cur || { first_name: first || '', last_name: rest.join(' ') }))}${B.consentFieldsHtml('cp')}
         <p class="msg" id="cp-msg"></p>
         <div class="actions"><button type="button" class="btn link" id="cp-out">${tr('Se déconnecter')}</button><span class="spacer"></span>
           <button class="btn primary">${tr('Continuer')}</button></div></form></div>`;
     document.body.appendChild(screen);
     $('#cp-birth', screen).focus();
+    B.bindPlace(screen, 'cp');
     B.bindConsent(screen, 'cp', (ok) => { $('#cp-form button.primary', screen).disabled = !ok; });
     $('#cp-out', screen).onclick = async () => { screen.remove(); resolve(); await B.sb.auth.signOut(); };
     $('#cp-form', screen).onsubmit = async (e) => {
@@ -188,7 +205,7 @@ B.ensurePersonal = async () => {
       const bad = B.checkPersonal(x) || B.checkConsent(consent);
       if (bad) return ($('#cp-msg', screen).textContent = bad);
       try {
-        await B.savePersonal(x, consent);
+        await B.savePersonalAndPlace(screen, 'cp', x, consent);
         screen.remove();
         resolve();
       } catch (err) { $('#cp-msg', screen).textContent = errText(err); }

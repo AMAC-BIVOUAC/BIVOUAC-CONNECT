@@ -157,3 +157,82 @@ B.autoFillTimeZone = async () => {
   if (!B.zoneOk(tz)) return;
   try { await B.updateMe({ timezone: tz }); } catch { /* sans gravité : réessayé à la prochaine connexion */ }
 };
+
+// ---------------------------------------------------------------------
+// Adresse complète en un seul bloc (v0.9.24, 19/12, Apo : « pourquoi faire un doublon ? »)
+// Inscription, « Complétez votre compte » et Paramètres → Mes informations personnelles montrent ensemble
+// adresse, code postal, ville, pays puis fuseau horaire. Les données restent rangées comme avant : adresse et code
+// postal PRIVÉS (profile_private, account.js) ; ville, pays et fuseau PUBLICS (profiles), pour l'heure locale.
+// ---------------------------------------------------------------------
+
+/** Lit ville, pays et fuseau (fuseau absent du formulaire = non renvoyé) */
+B.readPlace = (root, p) => {
+  const tz = $(`#${p}-tz`, root);
+  const country = $(`#${p}-country`, root)?.value || null;
+  return {
+    country: /^[A-Z]{2}$/.test(country || '') ? country : null,
+    city: $(`#${p}-city`, root)?.value.trim().slice(0, 80) || null,
+    ...(tz ? { timezone: tz.value || null } : {})
+  };
+};
+
+/** Fuseau d'une ville du pays quand son nom est celui d'un fuseau (« Chicago », « Los Angeles ») ; sinon null */
+B.zoneOfCity = (country, city) => {
+  const norm = (s) => String(s || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z]/g, '');
+  const c = norm(city);
+  if (!c) return null;
+  return ((country && B.TZ_BY_COUNTRY?.[country]) || []).find((z) => norm(B.zoneCity(z)) === c) || null;
+};
+
+/** Le fuseau suit le pays (puis la ville si elle porte un nom de fuseau) ; l'appareil est proposé s'il diffère */
+B.bindPlace = (root, p) => {
+  const tzSel = $(`#${p}-tz`, root), countrySel = $(`#${p}-country`, root), cityIn = $(`#${p}-city`, root);
+  if (!tzSel || !countrySel) return;
+  const hint = () => {
+    const el = $(`#${p}-tz-hint`, root), dev = B.deviceTimeZone();
+    if (!el) return;
+    const devInList = dev && [...tzSel.options].some((o) => o.value === dev);
+    if (!dev || tzSel.value === dev || B.tzOffset(dev) === B.tzOffset(tzSel.value)) {
+      el.textContent = tr('Correspond à l’heure de cet appareil.');
+    } else {
+      el.innerHTML = `${esc(tr('Cet appareil est à l’heure de {city} ({offset}).', { city: B.zoneCity(dev), offset: B.tzOffsetText(dev) }))}
+        ${devInList || !countrySel.value ? `<button type="button" class="link small" id="${p}-tz-dev">${tr('Utiliser ce fuseau')}</button>` : ''}`;
+      $(`#${p}-tz-dev`, root)?.addEventListener('click', () => {
+        if (![...tzSel.options].some((o) => o.value === dev)) tzSel.innerHTML = B.zoneOptionsHtml(null, dev);
+        tzSel.value = dev; hint();
+      });
+    }
+  };
+  const fromCity = () => {
+    const z = B.zoneOfCity(countrySel.value, cityIn?.value);
+    if (z && tzSel.value !== z) { tzSel.value = z; hint(); }
+  };
+  countrySel.addEventListener('change', () => {
+    tzSel.innerHTML = B.zoneOptionsHtml(countrySel.value, B.autoTimeZone(countrySel.value || null));
+    fromCity(); hint();
+  });
+  cityIn?.addEventListener('change', fromCity);
+  tzSel.addEventListener('change', hint);
+  hint();
+};
+
+/**
+ * Inscription : ville, pays et code postal partent dans les métadonnées du compte (la base ne range à la création
+ * que les champs de profile_private qu'elle connaît). À la première connexion, on les recopie là où ils vont,
+ * seulement dans les cases encore vides, puis le fuseau se remplit d'après le pays (B.autoFillTimeZone).
+ */
+B.placeFromSignup = async () => {
+  if (!B.me || !('country' in B.me)) return;
+  const meta = (await B.sb.auth.getSession())?.data?.session?.user?.user_metadata || {};
+  const country = /^[A-Z]{2}$/.test(meta.country || '') ? meta.country : null;
+  const city = typeof meta.city === 'string' ? meta.city.trim().slice(0, 80) : '';
+  const postal = typeof meta.postal_code === 'string' ? meta.postal_code.trim().toUpperCase() : '';
+  const pub = {};
+  if (country && !B.me.country) pub.country = country;
+  if (city && !B.me.city) pub.city = city;
+  if (pub.country && !B.me.timezone) pub.timezone = B.zoneOfCity(country, city) || B.autoTimeZone(country);
+  try { if (Object.keys(pub).length) await B.updateMe(pub); } catch { /* sans gravité : modifiable dans Paramètres */ }
+  if (postal && /^[0-9A-Z][0-9A-Z \-]{1,11}$/.test(postal)) {
+    try { await B.sb.from('profile_private').update({ postal_code: postal }).eq('id', B.me.id).is('postal_code', null); } catch { /* idem */ }
+  }
+};

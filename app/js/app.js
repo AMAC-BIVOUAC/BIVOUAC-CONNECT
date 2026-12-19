@@ -76,6 +76,8 @@ $('#auth-toggle').addEventListener('click', () => {
   }
   $('#auth-submit').disabled = signupMode && Boolean(B.checkConsent(B.readConsent($('#signup-fields'), 'su', $('#su-birth').value)));
   if (signupMode) mountCaptcha(); else $('#su-captcha').replaceChildren();
+  const suCountry = $('#su-country'); // menu des pays rempli au premier passage en inscription (lieu.js)
+  if (signupMode && suCountry && !suCountry.options.length) suCountry.innerHTML = B.countryOptionsHtml(null);
   loginMsg('');
 });
 
@@ -131,6 +133,7 @@ $('#email-form').addEventListener('submit', async (e) => {
   let personal = null;
   if (signupMode) {
     personal = B.readPersonal($('#signup-fields'), 'su');
+    { const pl = B.readPlace($('#signup-fields'), 'su'); if (pl.country) personal.country = pl.country; if (pl.city) personal.city = pl.city; }
     const consent = B.readConsent($('#signup-fields'), 'su', personal.birth_date);
     const bad = B.checkPersonal(personal) || B.checkConsent(consent) || (password !== $('#pass2-input').value ? tr('Les deux mots de passe ne sont pas identiques.') : '');
     if (bad) { e.submitter.disabled = false; return loginMsg(bad, true); }
@@ -286,6 +289,7 @@ async function onSession(session) {
     store.set('awaiting-confirm', null); // connecté : l'adresse est confirmée
     await B.loadMe(uid);
     await B.ensurePersonal(); // anciens comptes : prénom, nom, date de naissance à compléter
+    await B.placeFromSignup?.().catch(() => {}); // ville, pays, code postal donnés à l'inscription (lieu.js)
     B.autoFillTimeZone?.(); // fuseau horaire vide : rempli d'après l'appareil (lieu.js, migration 046)
     if (sessionUser !== uid) return;
     showScreen('app');
