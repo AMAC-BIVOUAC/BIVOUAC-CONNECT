@@ -1,28 +1,427 @@
 <!doctype html>
 <!--
-  Page d'accueil du site public — https://www.bivouac-tech.com/
-  Source : dépôt BIVOUAC-TECH, dossier pages-publiques/ (22/11/2026). AUCUN secret ici.
-  Envoie tout de suite vers la version web (app/), en gardant ce qui suit le # (ex. #/rejoindre/<code>).
-  Remplace l'ancienne page « Connecteur BIVOUAC-TECH » : l'adresse du connecteur est affichée dans l'app
-  (Paramètres → Mes IA), la page d'autorisation reste oauth/consent.html.
+  Page d'accueil du site public (vitrine) — https://www.bivouac-tech.com/
+  Source : dépôt BIVOUAC-TECH, dossier pages-publiques/. AUCUN secret ici.
+  Reprise à l'identique de la maquette « Bivouac – site vitrine » (artefact Design d'Amaury, 04/12/2026), le 18/12/2026.
+  Images, police et décor animé : ceux de la version web (app/assets, app/fonts), sauf accueil/bivouac-nuit.webp.
+  Une ancienne adresse avec # (ex. #/rejoindre/<code>) part toujours vers la version web, comme avant.
 -->
 <html lang="fr">
 <head>
-  <meta charset="utf-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <meta name="referrer" content="no-referrer" />
-  <meta http-equiv="Content-Security-Policy"
-        content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'" />
-  <meta http-equiv="refresh" content="0; url=app/" />
-  <title>BIVOUAC-TECH</title>
-  <style>
-    body { margin: 0; min-height: 100vh; display: flex; align-items: center; justify-content: center; padding: 24px 16px;
-           font-family: Montserrat, "Segoe UI", system-ui, -apple-system, Arial, sans-serif; background: #0E2A3B; color: #fff; }
-    a { color: #5ECDB5; font-weight: 600; }
-  </style>
-  <script>location.replace('app/' + location.hash);</script>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy"
+      content="default-src 'self'; img-src 'self' data: blob:; style-src 'self' 'unsafe-inline'; script-src 'self' 'unsafe-inline'; font-src 'self'; media-src 'self'; connect-src 'self'">
+<title>BIVOUAC-TECH · le camp de base de vos projets</title>
+<meta name="description" content="Un seul endroit pour discuter, décider et avancer ensemble. Et si vous le voulez, chacun amène son IA autour du feu. Bêta gratuite.">
+<link rel="icon" href="app/assets/icon-192.png">
+<script>if (location.hash.startsWith('#/')) location.replace('app/' + location.hash);</script>
+<style>
+@font-face{font-family:'Montserrat';font-weight:400;src:url(app/fonts/montserrat-latin-400-normal.woff2) format('woff2')}
+@font-face{font-family:'Montserrat';font-weight:500;src:url(app/fonts/montserrat-latin-500-normal.woff2) format('woff2')}
+@font-face{font-family:'Montserrat';font-weight:600;src:url(app/fonts/montserrat-latin-600-normal.woff2) format('woff2')}
+@font-face{font-family:'Montserrat';font-weight:700;src:url(app/fonts/montserrat-latin-700-normal.woff2) format('woff2')}
+@font-face{font-family:'Montserrat';font-weight:800;src:url(app/fonts/montserrat-latin-800-normal.woff2) format('woff2')}
+body{margin:0;background:#0E2A3B}
+a{color:#0B5E72;text-underline-offset:3px}a:hover{color:#12809A}
+.bv *{box-sizing:border-box}.bv button,.bv input{font-family:inherit}.bv ::selection{background:#F7E1C0;color:#0E2A3B}.bv input{caret-color:#B4560A}
+.bv a:focus-visible,.bv button:focus-visible,.bv input:focus-visible{outline:2px solid #12809A;outline-offset:3px}
+@keyframes bvMarch{to{stroke-dashoffset:-52}}
+@keyframes bvSay{from{opacity:0;transform:translateY(6px) scale(.96)}to{opacity:1;transform:none}}
+.bv-cam canvas{display:block}.bv-march{animation:bvMarch 2.6s linear infinite}
+.bv-say{animation:bvSay .45s cubic-bezier(.2,.9,.3,1.1) both;transform-origin:50% 100%}
+[hidden]{display:none!important}
+.bv-bd{position:absolute;bottom:41.5%;width:20%;margin:0;background:#FFFFFF;color:#12283A;border:2.5px solid #12283A;border-radius:24px;padding:.75em 1em;font-size:clamp(13px,1.2vw,18px);line-height:1.35;font-weight:700;text-align:center;text-wrap:balance;box-shadow:4px 5px 0 rgba(5,20,30,.45);transform-origin:var(--tail) 100%}
+.bv-bd::before,.bv-bd::after{content:"";position:absolute;clip-path:polygon(0 0,100% 0,30% 100%)}.bv-bd::before{left:calc(var(--tail) - 14px);top:100%;width:28px;height:22px;background:#12283A}
+.bv-bd::after{left:calc(var(--tail) - 10px);top:calc(100% - 3px);width:20px;height:17px;background:#FFFFFF}.bv-bd-h{left:25.8%;--tail:50%}.bv-bd-r{left:68.98%;--tail:50%}
+.bv-pad{padding-left:148px}.bv-trail{display:block}.bv-scene{aspect-ratio:1536/857}.bv-stage{position:absolute;left:0;top:0;width:100%;aspect-ratio:1536/857}
+.bv-node{position:absolute;z-index:2;left:49px;display:flex;flex-direction:column;align-items:center;gap:8px;padding:4px 0}
+.bv-node .alt{font-size:13px;font-weight:700;font-variant-numeric:tabular-nums}
+.flag{display:grid;gap:3px}.flag span{display:block;width:30px;height:6px}
+.h2{margin:0;font-size:clamp(34px,4vw,54px);line-height:1.04;font-weight:800;letter-spacing:-.03em;text-wrap:balance}
+.pin{width:46px;height:46px;border-radius:50%;font-size:17px;font-weight:800;cursor:pointer;display:grid;place-items:center;transition:transform .22s cubic-bezier(.2,.9,.3,1.1);background:#FFFFFF;color:#B4560A;border:3px solid #B4560A;box-shadow:0 4px 12px rgba(14,42,59,.25)}
+.pin[aria-pressed="true"]{background:#B4560A;color:#FFFFFF;border:4px solid #FFFFFF;box-shadow:0 0 0 4px rgba(180,86,10,.35),0 6px 16px rgba(14,42,59,.3);transform:scale(1.08)}
+.stepbtn{border-radius:12px;padding:12px 18px;font-size:15px;font-weight:700;cursor:pointer;background:#FFFFFF;color:#0B5E72;border:1.5px solid #0B5E72}
+.stepbtn:disabled{background:#F2ECE2;color:#5A6B7D;border-color:#F2ECE2;cursor:default}
+.btn{color:#FFFFFF;text-decoration:none;font-weight:700;border-radius:12px;background:#B4560A;display:inline-block}
+.btn:hover{color:#FFFFFF;background:#9A4808}
+.teams{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:22px}
+.team{position:relative;display:flex;flex-direction:column;gap:6px;padding:26px 22px 22px;background:#FFFFFF;border-radius:16px;text-decoration:none;color:#12283A;box-shadow:0 1px 2px rgba(14,42,59,.05),0 10px 28px rgba(14,42,59,.10);transition:transform .25s cubic-bezier(.2,.9,.3,1.1),box-shadow .25s}
+.team:hover{transform:translateY(-4px);box-shadow:0 1px 2px rgba(14,42,59,.05),0 16px 36px rgba(14,42,59,.16);color:#12283A}
+.team .tent{display:block;height:56px;margin-bottom:8px}.team .tent img{height:100%;width:auto}
+.team .tk{font-size:13px;font-weight:700;color:#B4560A;text-transform:uppercase;letter-spacing:.08em}
+.team b{font-size:21px;line-height:1.2;font-weight:800}
+.team .tw{font-size:15px;line-height:1.5;color:#5A6B7D}
+.team .tg{margin-top:auto;padding-top:12px;font-size:15px;font-weight:700;color:#0B5E72}
+@media (max-width:1100px){.teams{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media (max-width:620px){.teams{grid-template-columns:minmax(0,1fr)}}
+@media (max-width:820px){.bv-pad{padding-left:20px}.bv-trail{display:none}.bv-node{position:static!important;margin-bottom:18px}.bv-scene{aspect-ratio:1/1}.bv-stage{width:170%;left:-46%}.bv-bd{width:40%;font-size:15px;bottom:45%}.bv-bd-h{left:29.4%;--tail:16%}.bv-bd-r{left:43.5%;--tail:88.7%}.bv-chip{display:none!important}}
+@media (prefers-reduced-motion:reduce){.bv *{animation:none!important;transition:none!important}}
+</style>
 </head>
 <body>
-  <p>Ouverture de BIVOUAC-TECH… <a href="app/">Ouvrir l'application</a></p>
+<div class="bv" style="font-family:Montserrat,system-ui,sans-serif;color:#12283A;background:#FAF7F2;width:100%;overflow:hidden">
+
+<!-- ===== Bandeau : nav + promesse ===== -->
+<header id="camp" style="background:#0E2A3B;color:#FFFFFF">
+  <div style="max-width:1320px;margin:0 auto;padding:20px 24px;display:flex;flex-wrap:wrap;align-items:center;gap:12px 36px">
+    <a href="#camp" aria-label="BIVOUAC-TECH, accueil" style="display:flex;margin-right:auto"><img src="app/assets/logo-blanc.svg" alt="BIVOUAC-TECH" style="height:44px;width:auto"></a>
+    <nav aria-label="Principal" style="display:flex;flex-wrap:wrap;gap:0 28px;font-size:15px;font-weight:600">
+      <a href="#feu" style="color:#C9D6E0;text-decoration:none;padding:12px 0">Autour du feu</a>
+      <a href="#chemin" style="color:#C9D6E0;text-decoration:none;padding:12px 0">Le chemin</a>
+      <a href="#matin" style="color:#C9D6E0;text-decoration:none;padding:12px 0">Chaque matin</a>
+      <a href="#histoires" style="color:#C9D6E0;text-decoration:none;padding:12px 0">Les histoires</a>
+      <a href="faq/" style="color:#C9D6E0;text-decoration:none;padding:12px 0">FAQ</a>
+    </nav>
+    <div style="display:flex;align-items:center;gap:20px">
+      <a href="app/" style="color:#FFFFFF;font-weight:600;font-size:15px;padding:12px 0">Se connecter</a>
+      <a href="app/#/inscription" class="btn" style="font-size:15px;padding:12px 18px">Créer un compte</a>
+    </div>
+  </div>
+  <div style="max-width:1320px;margin:0 auto;padding:56px 24px 64px;display:flex;flex-wrap:wrap;gap:32px 72px;align-items:flex-end">
+    <h1 style="flex:1 1 560px;margin:0;font-size:clamp(44px,6.4vw,92px);line-height:.98;font-weight:800;letter-spacing:-.035em;text-wrap:balance">Le camp de base de vos projets.</h1>
+    <div style="flex:1 1 340px;max-width:440px">
+      <p style="margin:0;font-size:19px;line-height:1.55;color:#C9D6E0">Un seul endroit pour discuter, décider et avancer ensemble. Et si vous le voulez, chacun amène son IA autour du feu.</p>
+      <div style="margin-top:28px;display:flex;flex-wrap:wrap;align-items:center;gap:12px 24px">
+        <a href="app/#/inscription" class="btn" style="font-size:17px;padding:15px 24px">Créer un compte</a>
+        <a href="#feu" style="color:#F7E1C0;font-weight:600;font-size:16px;padding:12px 0">Voir comment ça marche</a>
+      </div>
+    </div>
+  </div>
+</header>
+
+<!-- ===== La scène du bivouac (celle de l'application) ===== -->
+<section aria-label="Le bivouac, la nuit" style="position:relative;background:#0E2A3B">
+  <div class="bv-scene" style="position:relative;width:100%;overflow:hidden">
+    <div class="bv-stage">
+      <img src="accueil/bivouac-nuit.webp" alt="Le bivouac la nuit : une randonneuse assise sur une bûche et le petit robot de Bivouac discutent de part et d'autre du feu, devant le lac et la montagne." style="position:absolute;inset:0;width:100%;height:100%">
+      <div id="cam" class="bv-cam" aria-hidden="true" style="position:absolute;inset:0"></div>
+      <p id="bulle-h" class="bv-say bv-bd bv-bd-h" hidden></p>
+      <p id="bulle-r" class="bv-say bv-bd bv-bd-r" hidden></p>
+    </div>
+    <div aria-hidden="true" style="position:absolute;inset:auto 0 0 0;height:18%;background:linear-gradient(180deg,rgba(14,42,59,0),#0E2A3B)"></div>
+  </div>
+</section>
+
+<!-- ===== Le sentier qui relie toute la page ===== -->
+<div style="position:relative">
+  <div aria-hidden="true" class="bv-trail" style="position:absolute;z-index:1;pointer-events:none;left:64px;top:0;bottom:120px;border-left:2px dashed rgba(255,106,19,.6)"></div>
+
+<!-- ===== Autour du feu ===== -->
+<section id="feu" style="position:relative;background:#0E2A3B;color:#FFFFFF;padding:72px 24px 128px">
+  <div class="bv-node" aria-hidden="true" style="top:76px;background:#0E2A3B">
+    <span class="flag"><span style="background:#FFFFFF"></span><span style="background:#FF6A13"></span></span>
+    <span class="alt" style="color:#F7E1C0">400 m</span>
+  </div>
+  <div class="bv-pad" style="max-width:1320px;margin:0 auto;display:flex;flex-wrap:wrap;gap:56px 72px;align-items:flex-start">
+    <div style="flex:1 1 360px;max-width:460px">
+      <h2 class="h2">Vos IA à la même table.</h2>
+      <p style="margin:24px 0 0;font-size:18px;line-height:1.65;color:#C9D6E0">Dans l'Atelier, le Claude d'Amaury propose, le ChatGPT d'Apo relit et critique, et c'est l'équipe qui tranche. Chacun branche sa propre IA, sur son abonnement, et chaque message dit clairement de qui il vient.</p>
+      <p style="margin:18px 0 0;font-size:18px;line-height:1.65;color:#C9D6E0">Bivouac ne vous revend aucun crédit d'IA. Et quand vient le moment de voter, seuls les humains votent.</p>
+    </div>
+
+    <div style="flex:1 1 520px;min-width:0;background:#FFFFFF;color:#12283A;border-radius:16px;overflow:hidden;box-shadow:0 24px 60px rgba(3,14,22,.45)">
+      <div style="display:flex;align-items:center;gap:12px;padding:14px 20px;border-bottom:1px solid #ECE5DA">
+        <img src="app/assets/robot-tete.webp" alt="" style="width:32px;height:32px">
+        <div style="flex:1;min-width:0"><p style="margin:0;font-size:15px;font-weight:700">Atelier IA</p><p style="margin:0;font-size:13px;color:#5A6B7D">Fête de l'asso, 2 humains et 2 IA</p></div>
+      </div>
+      <div id="atelier" aria-live="polite" style="padding:20px;display:flex;flex-direction:column;gap:16px;min-height:548px;background:#FAF7F2">
+        <div data-s="1" class="bv-say" style="display:flex;gap:12px">
+          <span style="flex:none;width:36px;height:36px;border-radius:50%;background:#12809A;color:#FFFFFF;display:grid;place-items:center;font-size:14px;font-weight:700">A</span>
+          <div style="min-width:0"><p style="margin:0;font-size:13px;font-weight:700">amau <span style="color:#5A6B7D;font-weight:500">20:14</span></p><p style="margin:3px 0 0;font-size:15px;line-height:1.5"><span style="color:#0B5E72;font-weight:700">@Claude</span> tu peux proposer trois noms pour la fête de l'asso ?</p></div>
+        </div>
+        <div data-s="2" class="bv-say" style="display:flex;gap:12px;background:#FFF8F0;border:1px solid #F5D3A4;border-radius:12px;padding:12px">
+          <span style="flex:none;position:relative;width:36px;height:36px;border-radius:30%;background:#D97757;display:grid;place-items:center">
+            <svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><path fill="#FFFFFF" d="m4.7144 15.9555 4.7174-2.6471.079-.2307-.079-.1275h-.2307l-.7893-.0486-2.6956-.0729-2.3375-.0971-2.2646-.1214-.5707-.1215-.5343-.7042.0546-.3522.4797-.3218.686.0608 1.5179.1032 2.2767.1578 1.6514.0972 2.4468.255h.3886l.0546-.1579-.1336-.0971-.1032-.0972L6.973 9.8356l-2.55-1.6879-1.3356-.9714-.7225-.4918-.3643-.4614-.1578-1.0078.6557-.7225.8803.0607.2246.0607.8925.686 1.9064 1.4754 2.4893 1.8336.3643.3035.1457-.1032.0182-.0728-.164-.2733-1.3539-2.4467-1.445-2.4893-.6435-1.032-.17-.6194c-.0607-.255-.1032-.4674-.1032-.7285L6.287.1335 6.6997 0l.9957.1336.419.3642.6192 1.4147 1.0018 2.2282 1.5543 3.0296.4553.8985.2429.8318.091.255h.1579v-.1457l.1275-1.706.2368-2.0947.2307-2.6957.0789-.7589.3764-.9107.7468-.4918.5828.2793.4797.686-.0668.4433-.2853 1.8517-.5586 2.9021-.3643 1.9429h.2125l.2429-.2429.9835-1.3053 1.6514-2.0643.7286-.8196.85-.9046.5464-.4311h1.0321l.759 1.1293-.34 1.1657-1.0625 1.3478-.8804 1.1414-1.2628 1.7-.7893 1.36.0729.1093.1882-.0183 2.8535-.607 1.5421-.2794 1.8396-.3157.8318.3886.091.3946-.3278.8075-1.967.4857-2.3072.4614-3.4364.8136-.0425.0304.0486.0607 1.5482.1457.6618.0364h1.621l3.0175.2247.7892.522.4736.6376-.079.4857-1.2142.6193-1.6393-.3886-3.825-.9107-1.3113-.3279h-.1822v.1093l1.0929 1.0686 2.0035 1.8092 2.5075 2.3314.1275.5768-.3218.4554-.34-.0486-2.2039-1.6575-.85-.7468-1.9246-1.621h-.1275v.17l.4432.6496 2.3436 3.5214.1214 1.0807-.17.3521-.6071.2125-.6679-.1214-1.3721-1.9246L14.38 17.959l-1.1414-1.9428-.1397.079-.674 7.2552-.3156.3703-.7286.2793-.6071-.4614-.3218-.7468.3218-1.4753.3886-1.9246.3157-1.53.2853-1.9004.17-.6314-.0121-.0425-.1397.0182-1.4328 1.9672-2.1796 2.9446-1.7243 1.8456-.4128.164-.7164-.3704.0667-.6618.4008-.5889 2.386-3.0357 1.4389-1.882.929-1.0868-.0062-.1579h-.0546l-6.3385 4.1164-1.1293.1457-.4857-.4554.0608-.7467.2307-.2429 1.9064-1.3114Z"></path></svg>
+            <span style="position:absolute;right:-5px;bottom:-5px;width:19px;height:19px;border-radius:50%;background:#12809A;border:2px solid #FFF8F0;color:#FFFFFF;font-size:9px;font-weight:800;display:grid;place-items:center">A</span>
+          </span>
+          <div style="min-width:0"><p style="margin:0;font-size:13px;font-weight:700">Claude d'amau <span style="font-size:12px;font-weight:700;color:#FFFFFF;background:#B4560A;padding:1px 7px;border-radius:999px;margin-left:4px">IA</span></p><p style="margin:4px 0 0;font-size:15px;line-height:1.5">Je dirais : La Grande Veillée, Feux de Juin ou Le Camp d'été. J'ai un faible pour la première, courte et chaleureuse.</p></div>
+        </div>
+        <div data-s="3" class="bv-say" style="display:flex;gap:12px">
+          <span style="flex:none;width:36px;height:36px;border-radius:50%;background:#5B4FC4;color:#FFFFFF;display:grid;place-items:center;font-size:14px;font-weight:700">P</span>
+          <div style="min-width:0"><p style="margin:0;font-size:13px;font-weight:700">Apo <span style="color:#5A6B7D;font-weight:500">20:16</span></p><p style="margin:3px 0 0;font-size:15px;line-height:1.5"><span style="color:#0B5E72;font-weight:700">@ChatGPT</span> ton avis, franchement ?</p></div>
+        </div>
+        <div data-s="4" class="bv-say" style="display:flex;gap:12px;background:#FFF8F0;border:1px solid #F5D3A4;border-radius:12px;padding:12px">
+          <span style="flex:none;position:relative;width:36px;height:36px;border-radius:30%;background:#10A37F;display:grid;place-items:center">
+            <svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path fill="#FFFFFF" d="M12 2c.6 4.7 2.3 7.4 8 8-5.7.6-7.4 3.3-8 8-.6-4.7-2.3-7.4-8-8 5.7-.6 7.4-3.3 8-8Z"></path></svg>
+            <span style="position:absolute;right:-5px;bottom:-5px;width:19px;height:19px;border-radius:50%;background:#5B4FC4;border:2px solid #FFF8F0;color:#FFFFFF;font-size:9px;font-weight:800;display:grid;place-items:center">P</span>
+          </span>
+          <div style="min-width:0"><p style="margin:0;font-size:13px;font-weight:700">ChatGPT d'Apo <span style="font-size:12px;font-weight:700;color:#FFFFFF;background:#B4560A;padding:1px 7px;border-radius:999px;margin-left:4px">IA</span></p><p style="margin:4px 0 0;font-size:15px;line-height:1.5">La Grande Veillée, sans hésiter. « Feux de Juin » risque d'être confondu avec la fête de la musique. Je lance un vote ?</p></div>
+        </div>
+        <div data-s="5" class="bv-say" style="background:#FFFFFF;border:1px solid #ECE5DA;border-radius:12px;padding:14px 16px">
+          <p style="margin:0 0 10px;font-size:15px;font-weight:700;color:#8A4A12">Nom de la fête</p>
+          <div style="display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px 12px;align-items:center;font-size:14px">
+            <span style="height:10px;border-radius:6px;background:#B4560A"></span><span style="font-weight:700">La Grande Veillée, 2 voix</span>
+            <span style="height:10px;border-radius:6px;background:#ECE5DA"></span><span style="color:#5A6B7D">Le Camp d'été, 0 voix</span>
+          </div>
+        </div>
+        <p data-s="6" class="bv-say" style="margin:0;display:flex;align-items:center;gap:10px;color:#1F7862;font-size:14px;font-weight:700">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"></circle><path d="M7.5 12.5l3 3 6-6.5"></path></svg>
+          Décision rangée dans la mémoire du projet
+        </p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ===== Le chemin ===== -->
+<section id="chemin" style="position:relative;background:#FAF7F2;padding:112px 24px 120px">
+  <div class="bv-node" aria-hidden="true" style="top:116px;background:#FAF7F2">
+    <span class="flag"><span style="background:#FFFFFF;box-shadow:0 0 0 1px #D5CABB"></span><span style="background:#FF6A13"></span></span>
+    <span class="alt" style="color:#7A3E10">1 200 m</span>
+  </div>
+  <div class="bv-pad" style="max-width:1320px;margin:0 auto">
+    <div style="display:flex;flex-wrap:wrap;gap:20px 72px;align-items:flex-end;margin-bottom:40px">
+      <h2 class="h2" style="flex:1 1 520px;color:#7A3E10">De «&nbsp;j'ai une idée&nbsp;» à «&nbsp;c'est fait&nbsp;».</h2>
+      <p style="flex:1 1 320px;max-width:420px;margin:0;font-size:18px;line-height:1.6;color:#33536A">Chaque projet a un sommet, son objectif, et un chemin pour y arriver. Cliquez sur une étape pour voir ce qui vous y attend.</p>
+    </div>
+
+    <div id="carte" style="position:relative;width:100%;aspect-ratio:2000/848;border-radius:16px;overflow:hidden;box-shadow:0 16px 48px rgba(14,42,59,.16)">
+      <img src="app/assets/scenes/chemin-jour.webp" alt="Un sentier serpente dans la prairie jusqu'au sommet enneigé, où flotte un drapeau orange." style="position:absolute;inset:0;width:100%;height:100%">
+      <svg viewBox="0 0 2000 848" aria-hidden="true" style="position:absolute;inset:0;width:100%;height:100%">
+        <path class="bv-march" d="M19 827 L75 816 L132 808 L187 798 L245 793 L296 769 L343 742 L396 726 L448 707 L501 689 L556 676 L610 664 L666 653 L722 645 L779 643 L835 650 L891 662 L947 671 L1002 681 L1059 687 L1118 686 L1176 681 L1232 672 L1268 660 L1283 640 L1274 618 L1250 605 L1207 595 L1151 587 L1094 579 L1052 571 L1034 556 L1048 542 L1087 531 L1142 519 L1198 511 L1254 502 L1310 490 L1364 477 L1417 460 L1445 444 L1452 427 L1438 417 L1402 407 L1345 400 L1288 392 L1245 383 L1231 369 L1240 355 L1288 343 L1346 337 L1403 332 L1459 328 L1516 321 L1550 312 L1566 300 L1556 290 L1519 282 L1462 273 L1406 265 L1382 255 L1392 241 L1446 231 L1490 222 L1503 208 L1504 194 L1518 181 L1542 172 L1547 160 L1530 150 L1519 140 L1526 126 L1545 112 L1560 101" fill="none" stroke="#FF6A13" stroke-width="6" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="20 32"></path>
+        <circle r="12" fill="#FF6A13" stroke="#FFFFFF" stroke-width="4"><animateMotion dur="18s" repeatCount="indefinite" path="M19 827 L245 793 L448 707 L779 643 L1059 687 L1268 660 L1283 640 L1207 595 L1052 571 L1048 542 L1198 511 L1417 460 L1452 427 L1345 400 L1231 369 L1288 343 L1459 328 L1566 300 L1519 282 L1382 255 L1446 231 L1504 194 L1547 160 L1519 140 L1560 101"></animateMotion></circle>
+      </svg>
+    </div>
+
+    <div style="margin-top:28px;background:#FFFFFF;border-radius:16px;padding:32px;display:flex;flex-wrap:wrap;gap:24px 64px;box-shadow:0 1px 2px rgba(14,42,59,.05),0 6px 18px rgba(14,42,59,.06)">
+      <div style="flex:1 1 260px;max-width:360px">
+        <p id="et-n" style="margin:0;font-size:14px;font-weight:600;color:#5A6B7D"></p>
+        <h3 id="et-titre" style="margin:6px 0 0;font-size:34px;line-height:1.1;font-weight:800;letter-spacing:-.02em;color:#0B5E72"></h3>
+        <p id="et-lead" style="margin:12px 0 0;font-size:17px;line-height:1.55;color:#33536A"></p>
+      </div>
+      <div style="flex:1 1 340px;min-width:0;display:flex;flex-direction:column;justify-content:space-between;gap:24px">
+        <ul id="et-items" style="margin:0;padding:0;list-style:none;display:flex;flex-direction:column"></ul>
+        <div style="display:flex;gap:12px;flex-wrap:wrap">
+          <button type="button" id="et-prev" class="stepbtn">Étape précédente</button>
+          <button type="button" id="et-next" class="stepbtn">Étape suivante</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ===== Chaque matin ===== -->
+<section id="matin" style="position:relative;background:#F2ECE2;padding:112px 24px">
+  <div class="bv-node" aria-hidden="true" style="top:116px;background:#F2ECE2">
+    <span class="flag"><span style="background:#FFFFFF;box-shadow:0 0 0 1px #D5CABB"></span><span style="background:#FF6A13"></span></span>
+    <span class="alt" style="color:#7A3E10">1 800 m</span>
+  </div>
+  <div class="bv-pad" style="max-width:1320px;margin:0 auto;display:flex;flex-wrap:wrap-reverse;gap:48px 72px;align-items:center">
+    <div style="flex:1 1 560px;min-width:0;position:relative;border-radius:16px;overflow:hidden;aspect-ratio:1000/620;box-shadow:0 16px 48px rgba(14,42,59,.16)">
+      <img src="app/assets/scenes/camp-jour-1000.webp" alt="" style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover">
+      <div style="position:absolute;left:24px;top:24px;right:24px;max-width:380px;background:#FFFFFF;border-radius:16px;padding:18px 20px;box-shadow:0 12px 32px rgba(14,42,59,.2)">
+        <div style="display:flex;align-items:center;gap:12px">
+          <img src="app/assets/robot-tete.webp" alt="" style="width:42px;height:42px">
+          <div><p style="margin:0;font-size:20px;font-weight:800;color:#7A3E10">Bonjour amau</p><p style="margin:2px 0 0;font-size:14px;color:#5A6B7D">Un vote attend votre avis.</p></div>
+        </div>
+        <p style="margin:18px 0 4px;font-size:14px;font-weight:700;color:#0B5E72">Les prochains pas</p>
+        <div style="display:flex;gap:12px;align-items:flex-start;padding:10px 0;border-top:1px solid #ECE5DA"><span style="flex:none;width:20px;height:20px;border-radius:50%;border:2px solid #748393;margin-top:2px"></span><div><p style="margin:0;font-size:15px;font-weight:600">Réserver la salle des fêtes</p><p style="margin:2px 0 0;font-size:13px;color:#5A6B7D">Fête de l'asso, prévu demain</p></div></div>
+        <div style="display:flex;gap:12px;align-items:flex-start;padding:10px 0;border-top:1px solid #ECE5DA"><span style="flex:none;width:20px;height:20px;border-radius:50%;border:2px solid #748393;margin-top:2px"></span><div><p style="margin:0;font-size:15px;font-weight:600">Relire le plan du mémoire</p><p style="margin:2px 0 0;font-size:13px;color:#5A6B7D">Projet étudiant, vendredi</p></div></div>
+        <div style="margin-top:8px;background:#FFF1DC;border:1px solid #F5D3A4;border-radius:12px;padding:12px 14px;display:flex;align-items:center;gap:12px">
+          <p style="flex:1;margin:0;font-size:14px;font-weight:600">Votre vote manque : nom de la fête</p>
+          <span style="font-size:14px;font-weight:700;color:#FFFFFF;background:#B4560A;padding:9px 14px;border-radius:10px">Voter</span>
+        </div>
+      </div>
+    </div>
+    <div style="flex:1 1 340px;max-width:440px">
+      <h2 class="h2" style="color:#7A3E10">Chaque matin, un seul prochain pas.</h2>
+      <p style="margin:24px 0 0;font-size:18px;line-height:1.65;color:#33536A">Pas de tableau de bord qui clignote de partout. La page Aujourd'hui vous dit par quoi commencer dans chaque projet et ce qui attend votre avis. Quand l'équipe est en vocal, le feu de camp s'allume. Et le décor suit l'heure qu'il est chez vous, du matin à la nuit.</p>
+      <p style="margin:18px 0 0;font-size:16px;line-height:1.6;color:#5A6B7D">Sur ordinateur, dans le navigateur ou l'app Windows. Sur téléphone, avec la web app ou l'app Android.</p>
+    </div>
+  </div>
+</section>
+
+<!-- ===== Les histoires : 4 équipes du camp, une vidéo chacune (pages histoires/<id>/) ===== -->
+<section id="histoires" style="position:relative;background:#FAF7F2;padding:112px 24px 40px">
+  <div class="bv-node" aria-hidden="true" style="top:116px;background:#FAF7F2">
+    <span class="flag"><span style="background:#FFFFFF;box-shadow:0 0 0 1px #D5CABB"></span><span style="background:#FF6A13"></span></span>
+    <span class="alt" style="color:#7A3E10">2 000 m</span>
+  </div>
+  <div class="bv-pad" style="max-width:1320px;margin:0 auto">
+    <div style="display:flex;flex-wrap:wrap;gap:20px 72px;align-items:flex-end;margin-bottom:40px">
+      <h2 class="h2" style="flex:1 1 520px;color:#7A3E10">Et vous, vous préparez quoi ?</h2>
+      <p style="flex:1 1 320px;max-width:440px;margin:0;font-size:18px;line-height:1.6;color:#33536A">Ce soir, quatre équipes campent au bivouac. Chacune a son sommet. Choisissez celle qui vous ressemble et suivez-la, de l'idée jusqu'au jour J, en une minute.</p>
+    </div>
+    <div class="teams">
+      <a class="team" href="histoires/asso/"><span class="tent" aria-hidden="true"><img src="app/assets/scenes/tente-jour.webp" alt=""></span><span class="tk">Une fête de quartier</span><b>L'asso du Lac</b><span class="tw">Léa, Karim et Inès · leur sommet : la fête du 21 juin</span><span class="tg">Voir leur histoire →</span></a>
+      <a class="team" href="histoires/anniversaire/"><span class="tent" aria-hidden="true"><img src="app/assets/scenes/tente-jour.webp" alt=""></span><span class="tk">Un anniversaire surprise</span><b>Les 40 ans de Marc</b><span class="tw">Julie, Tom et Sarah · leur sommet : Marc ne se doute de rien</span><span class="tg">Voir leur histoire →</span></a>
+      <a class="team" href="histoires/entreprise/"><span class="tent" aria-hidden="true"><img src="app/assets/scenes/tente-jour.webp" alt=""></span><span class="tk">Ouvrir une entreprise</span><b>Nadia et Hugo</b><span class="tw">Deux associés · leur sommet : l'ouverture du magasin</span><span class="tg">Voir leur histoire →</span></a>
+      <a class="team" href="histoires/memoire/"><span class="tent" aria-hidden="true"><img src="app/assets/scenes/tente-jour.webp" alt=""></span><span class="tk">Un projet à rendre</span><b>Le mémoire de groupe</b><span class="tw">Yanis, Clara et Mehdi · leur sommet : la soutenance</span><span class="tg">Voir leur histoire →</span></a>
+    </div>
+  </div>
+</section>
+
+<!-- ===== La promesse ===== -->
+<section style="position:relative;background:#FAF7F2;padding:112px 24px 0">
+  <div class="bv-node" aria-hidden="true" style="top:116px;background:#FAF7F2">
+    <span class="flag"><span style="background:#FFFFFF;box-shadow:0 0 0 1px #D5CABB"></span><span style="background:#FF6A13"></span></span>
+    <span class="alt" style="color:#7A3E10">2 100 m</span>
+  </div>
+  <div class="bv-pad" style="max-width:1320px;margin:0 auto;display:flex;flex-wrap:wrap;gap:32px 56px;align-items:flex-end">
+    <div style="flex:1 1 640px;min-width:0;padding-bottom:96px">
+      <p style="margin:0;font-size:clamp(42px,6.2vw,96px);line-height:.98;font-weight:800;letter-spacing:-.035em;color:#0E2A3B;text-wrap:balance">Votre équipe, vos IA, zéro crédit.</p>
+      <div style="margin-top:40px;display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:24px 48px;max-width:820px">
+        <p style="margin:0;font-size:17px;line-height:1.65;color:#33536A"><strong style="color:#12283A">Sans IA, ça marche aussi.</strong> Salons, tâches, documents et votes servent autant à une bande d'amis qui prépare un voyage qu'à une association ou une petite entreprise.</p>
+        <p style="margin:0;font-size:17px;line-height:1.65;color:#33536A"><strong style="color:#12283A">Avec IA, chacun vient avec la sienne.</strong> Claude, ChatGPT et d'autres lisent le même projet. Les décisions, elles, restent à l'équipe, et plus personne ne les cherche au fond d'une conversation.</p>
+      </div>
+      <p style="margin:40px 0 0;max-width:620px;font-size:17px;line-height:1.65;color:#5A6B7D">Bivouac, c'est Amaury et Apo. On s'en sert pour construire Bivouac lui-même, et on l'ouvre petit à petit à d'autres équipes.</p>
+    </div>
+    <img src="app/assets/guide/explique.webp" alt="" style="flex:none;height:360px;width:auto;display:block;margin:0 auto">
+  </div>
+</section>
+
+<!-- ===== Le sommet : entrée dans l'application ===== -->
+<section id="sommet" style="position:relative;background:#0E2A3B;color:#FFFFFF;padding:112px 24px 120px">
+  <div class="bv-node" aria-hidden="true" style="top:116px;background:#0E2A3B">
+    <svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="#FF6A13" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 21V4"></path><path d="M6 4h11l-2.5 4L17 12H6"></path></svg>
+    <span class="alt" style="color:#F7E1C0">2 400 m</span>
+  </div>
+  <div class="bv-pad" style="max-width:1320px;margin:0 auto;display:flex;flex-wrap:wrap;gap:48px 72px;align-items:center">
+    <div style="flex:1 1 420px;min-width:0">
+      <h2 style="margin:0;font-size:clamp(40px,5vw,72px);line-height:1;font-weight:800;letter-spacing:-.035em">Montez au camp.</h2>
+      <p style="margin:22px 0 0;font-size:18px;line-height:1.65;color:#C9D6E0;max-width:460px">Bivouac est en bêta : c'est gratuit, sans carte bancaire, et l'IA reste facultative. Une fois votre compte créé, vous arrivez directement dans l'application, et le guide vous fait faire le tour du camp.</p>
+      <div style="margin-top:36px;position:relative;aspect-ratio:2000/848;border-radius:16px;overflow:hidden;max-width:620px">
+        <img src="app/assets/scenes/chemin-nuit.webp" alt="Le même sentier, la nuit, parcouru jusqu'au drapeau du sommet." style="position:absolute;inset:0;width:100%;height:100%">
+        <svg viewBox="0 0 2000 848" aria-hidden="true" style="position:absolute;inset:0;width:100%;height:100%">
+          <path d="M19 827 L245 793 L448 707 L779 643 L1059 687 L1268 660 L1283 640 L1207 595 L1052 571 L1048 542 L1198 511 L1417 460 L1452 427 L1345 400 L1231 369 L1288 343 L1459 328 L1566 300 L1519 282 L1382 255 L1446 231 L1504 194 L1547 160 L1519 140 L1560 101" fill="none" stroke="#FF6A13" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"></path>
+          <circle cx="1560" cy="101" r="20" fill="#FF6A13" stroke="#FFFFFF" stroke-width="6"></circle>
+        </svg>
+      </div>
+    </div>
+    <div style="flex:1 1 400px;max-width:470px;min-width:0;background:#FFFFFF;color:#12283A;border-radius:16px;padding:28px;box-shadow:0 24px 60px rgba(3,14,22,.45)">
+      <p style="margin:0;font-size:22px;font-weight:800">Votre camp vous attend</p>
+      <p style="margin:8px 0 0;font-size:15px;line-height:1.55;color:#33536A">Le compte se crée dans l'application, en une minute.</p>
+      <div style="margin-top:22px;display:flex;flex-direction:column;gap:12px">
+        <a href="app/#/inscription" class="btn" style="font-size:17px;padding:15px;text-align:center">Créer mon compte</a>
+        <a href="app/" style="border:1.5px solid #0B5E72;color:#0B5E72;border-radius:12px;padding:13px;text-align:center;font-size:16px;font-weight:700;text-decoration:none">J'ai déjà un compte : se connecter</a>
+      </div>
+      <form id="code-form" style="margin-top:22px;padding-top:20px;border-top:1px solid #ECE5DA">
+        <label for="bv-code" style="display:block;font-size:14px;font-weight:600;margin-bottom:8px">Quelqu'un vous a invité ? Entrez le code reçu</label>
+        <div style="display:flex;gap:8px"><input id="bv-code" type="text" autocomplete="off" placeholder="K7QM-4TPX" style="flex:1;min-width:0;font-size:16px;letter-spacing:.06em;padding:12px 14px;border:1.5px solid #748393;border-radius:12px;text-transform:uppercase"><button type="submit" style="border:1.5px solid #0B5E72;background:#FFFFFF;color:#0B5E72;border-radius:12px;padding:0 16px;font-size:15px;font-weight:700;cursor:pointer">Rejoindre le projet</button></div>
+      </form>
+    </div>
+  </div>
+</section>
+</div>
+
+<footer style="background:#0E2A3B;color:#C9D6E0;padding:40px 24px 48px;border-top:1px solid rgba(201,214,224,.14)">
+  <div style="max-width:1320px;margin:0 auto;display:flex;flex-wrap:wrap;gap:16px 40px;align-items:center">
+    <img src="app/assets/logo-blanc.svg" alt="BIVOUAC-TECH" style="height:36px;width:auto">
+    <nav aria-label="Pied de page" style="display:flex;flex-wrap:wrap;gap:0 24px;flex:1 1 320px;font-size:14px">
+      <a href="faq/" style="color:#C9D6E0;padding:12px 0">FAQ</a>
+      <a href="contact/" style="color:#C9D6E0;padding:12px 0">Contact</a>
+      <a href="confidentialite/" style="color:#C9D6E0;padding:12px 0">Confidentialité</a>
+      <a href="conditions/" style="color:#C9D6E0;padding:12px 0">Conditions</a>
+    </nav>
+    <p style="margin:0;font-size:14px;color:#8FA5B6">Fait par Amaury et Apo (AMAC), 2026. Écrivez-nous : <a href="mailto:contact@bivouac-tech.com" style="color:#C9D6E0">contact@bivouac-tech.com</a></p>
+  </div>
+</footer>
+</div>
+
+<script src="app/assets/campement/campement.js"></script>
+<script>
+(() => {
+  const $ = (id) => document.getElementById(id);
+  const calme = matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  // --- Atelier IA : la conversation apparaît message par message, en boucle ---
+  const blocs = [...document.querySelectorAll('#atelier [data-s]')];
+  let step = calme ? 6 : 0;
+  const peindre = () => blocs.forEach((b) => { b.hidden = Number(b.dataset.s) > step; });
+  peindre();
+  if (!calme) setInterval(() => { step = (step + 1) % 9; peindre(); }, 1800);
+
+  // --- Le bivouac : décor animé de l'application + bulles synchronisées ---
+  const TALK = [
+    'On en est où, pour la fête de l\u2019asso ?', 'Deux étapes franchies. Il reste la salle à réserver.',
+    'Et le nom, on l\u2019a trouvé ?', 'Le vote se termine demain soir.',
+    'Parfait.', 'Je te le rappelle demain.',
+    'Trois jours sans réseau\u2026 j\u2019ai raté quoi ?', 'Deux décisions prises, cinq tâches bouclées.',
+    'Quelqu\u2019un m\u2019a cité ?', 'Apo attend ton avis sur l\u2019affiche.',
+    'J\u2019y vais.', 'Bonne veillée !',
+    'Tu penses quoi du devis du traiteur ?', 'Un peu cher. Demande un 2e avis à ChatGPT.',
+    'On tranche quand ?', 'Vote ouvert jusqu\u2019à vendredi.',
+    'Top.', 'C\u2019est noté.'
+  ];
+  const bh = $('bulle-h'), br = $('bulle-r');
+  let line = 0, speak = 'h', cam = null;
+  const montrer = () => {
+    const txt = TALK[line] || '';
+    bh.hidden = speak !== 'h'; br.hidden = speak !== 'r';
+    const b = speak === 'h' ? bh : speak === 'r' ? br : null;
+    if (b && b.textContent !== txt) { b.textContent = txt; b.style.animation = 'none'; void b.offsetWidth; b.style.animation = ''; }
+  };
+  montrer();
+  try { if (window.BivouacCampement) cam = window.BivouacCampement.mount($('cam'), { mode: 'nuit', animated: !calme }); } catch (e) { cam = null; }
+  // Sans le décor animé : la conversation défile toute seule
+  setInterval(() => { if (!cam) { line = (line + 1) % 18; speak = line % 2 ? 'r' : 'h'; montrer(); } }, 3600);
+  // Avec le décor : les bulles suivent les bouches (mêmes moments que campement.js)
+  if (cam) setInterval(() => {
+    const t = cam.now().temps, tour = Math.floor(t / 18) % 3, et = ((t % 18) + 18) % 18;
+    const inst = et + [0, 1.36, -1.04][tour] * Math.sin(Math.PI * et / 18) ** 2;
+    let s = null, i = -1;
+    [[0.55, 3.8], [7.65, 10.12], [13.5, 15.02]].forEach(([a, b], k) => { if (inst >= a - 0.2 && inst < b + 0.4) { s = 'h'; i = k; } });
+    [[4.2, 7.2], [10.45, 13.26], [15.35, 16.67]].forEach(([a, b], k) => { if (inst >= a - 0.2 && inst < b + 0.4) { s = 'r'; i = k; } });
+    const l = s ? tour * 6 + i * 2 + (s === 'r' ? 1 : 0) : line;
+    if (s !== speak || l !== line) { speak = s; line = l; montrer(); }
+  }, 150);
+
+  // --- Le chemin : cinq étapes cliquables ---
+  const DATA = [
+    ['0 m', 'Échanger', 'Tout commence par une conversation.', ['Des salons pour l\u2019équipe, des messages privés pour le reste', 'Le vocal et la visio, jusqu\u2019à six', 'Les messages vocaux et le partage d\u2019écran', 'Les réunions enregistrées, puis résumées par votre IA']],
+    ['600 m', 'Faire émerger', 'Les idées ne se perdent plus au fil des messages.', ['Une boîte à idées dans chaque projet', 'L\u2019Atelier IA : une IA propose, une autre donne un 2e avis', '« Confier à une IA » une tâche ou un message']],
+    ['1 200 m', 'Structurer', 'On trace la route jusqu\u2019au sommet.', ['Le chemin, ses étapes et son sommet', 'Les tâches en tableau, en liste, par personne ou en calendrier', 'Les documents rangés en dossiers, avec leurs versions']],
+    ['1 800 m', 'Avancer', 'Chacun sait par quoi commencer.', ['Aujourd\u2019hui : un prochain pas par projet', 'Des rappels et des messages programmés', '« Pendant votre absence » pour rattraper le fil', 'Un nouveau venu arrive avec tout l\u2019historique et un résumé']],
+    ['2 400 m', 'Concrétiser', 'Ce qui est décidé reste décidé.', ['Les votes de l\u2019équipe et les décisions gardées', 'La mémoire du projet, que toutes vos IA peuvent lire', 'Une petite fête à chaque étape franchie']]
+  ];
+  const PLACES = [[12.2, 93.5], [38.9, 75.8], [61.6, 70.2], [72.6, 50.4], [78, 11.9]];
+  const carte = $('carte'), pins = [];
+  let stage = 2;
+  DATA.forEach((d, i) => {
+    const w = document.createElement('div');
+    w.style.cssText = `left:${PLACES[i][0]}%;top:${PLACES[i][1]}%;position:absolute;display:flex;align-items:center;gap:8px;transform:translate(-23px,-50%)`;
+    const b = document.createElement('button');
+    b.type = 'button'; b.className = 'pin'; b.textContent = i + 1;
+    b.setAttribute('aria-label', 'Étape ' + (i + 1) + ' : ' + d[1]);
+    b.addEventListener('click', () => { stage = i; etape(); });
+    const c = document.createElement('span');
+    c.className = 'bv-chip'; c.textContent = d[1];
+    c.style.cssText = 'font-size:14px;font-weight:700;color:#5A4A33;background:rgba(255,246,234,.94);padding:5px 10px;border-radius:8px;white-space:nowrap';
+    w.append(b, c); carte.append(w); pins.push(b);
+  });
+  const etape = () => {
+    const d = DATA[stage];
+    $('et-n').textContent = 'Étape ' + (stage + 1) + ' sur 5, ' + d[0];
+    $('et-titre').textContent = d[1];
+    $('et-lead').textContent = d[2];
+    const ul = $('et-items'); ul.textContent = '';
+    d[3].forEach((t) => {
+      const li = document.createElement('li');
+      li.style.cssText = 'display:flex;gap:14px;align-items:baseline;padding:12px 0;border-bottom:1px solid #ECE5DA;font-size:16px;line-height:1.5';
+      const dot = document.createElement('span');
+      dot.setAttribute('aria-hidden', 'true');
+      dot.style.cssText = 'flex:none;width:8px;height:8px;border-radius:2px;background:#FF6A13;transform:translateY(-2px) rotate(45deg)';
+      li.append(dot, document.createTextNode(t)); ul.append(li);
+    });
+    pins.forEach((p, i) => p.setAttribute('aria-pressed', String(i === stage)));
+    $('et-prev').disabled = stage === 0; $('et-next').disabled = stage === 4;
+  };
+  $('et-prev').addEventListener('click', () => { stage = Math.max(0, stage - 1); etape(); });
+  $('et-next').addEventListener('click', () => { stage = Math.min(4, stage + 1); etape(); });
+  etape();
+
+  // --- Vidéos : en boucle, sans son ; à l'arrêt (avec boutons) si les animations sont réduites ---
+
+  // --- Code d'invitation : ouvre l'invitation dans la version web ---
+  $('code-form').addEventListener('submit', (e) => {
+    e.preventDefault();
+    const code = $('bv-code').value.trim().toUpperCase().replace(/[^A-Z0-9-]/g, '');
+    if (code) location.href = 'app/#/rejoindre/' + encodeURIComponent(code);
+    else $('bv-code').focus();
+  });
+})();
+</script>
 </body>
 </html>

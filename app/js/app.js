@@ -49,6 +49,10 @@ window.addEventListener('hashchange', B.route);
 // ---------------------------------------------------------------------
 
 let signupMode = false;
+// Vitrine (www.bivouac-tech.com) : « Créer un compte » ouvre l'app directement sur l'inscription (app/#/inscription, 19/12).
+// L'adresse est aussitôt nettoyée : #/inscription n'est pas une page de l'app.
+const wantsSignup = location.hash === '#/inscription';
+if (wantsSignup) history.replaceState(null, '', location.pathname + location.search);
 $('#remember-input').checked = B.rememberMe();
 $('#auth-toggle').addEventListener('click', () => {
   signupMode = !signupMode;
@@ -168,7 +172,7 @@ function showInviteBanner() {
     if (!$('#email-input').value) $('#email-input').value = created.email;
     return;
   }
-  if (B.pendingInvite && !signupMode) $('#auth-toggle').click(); // la plupart des invités n'ont pas encore de compte
+  if ((B.pendingInvite || wantsSignup) && !signupMode) $('#auth-toggle').click(); // la plupart des invités n'ont pas encore de compte
 }
 
 /**
