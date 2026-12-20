@@ -1,18 +1,33 @@
 <!doctype html>
 <html lang="fr">
 <!-- Vitrine de bivouac-tech.com : page autonome (aucune ressource externe). Images, police et campement.js viennent de la
-     version web (app/…) : renommer ou déplacer ces fichiers casse cette page. Refonte « premium » du 19/12/2026 (Apo). -->
+     version web (app/…) : renommer ou déplacer ces fichiers casse cette page. Refonte « premium » du 19/12/2026 (Apo).
+     Lancement de la bêta ouverte (v0.9.27, 20/12, Apo) : jusqu'au 6 janvier 2027 à 9 h (Paris), compte à rebours et
+     « Prévenez-moi au lancement » (éléments .avant) ; ensuite, inscription ouverte (éléments .apres). La bascule se fait
+     dans le navigateur, à l'heure dite, même page ouverte (classe « lance » sur <html>). Aperçu : ?lancement=apres ou
+     ?lancement=avant. L'heure est la même que platform_settings 'launch' (migration 063) : la changer aux deux endroits
+     (ici, contact/ et la base). Seule ressource externe : la case anti-robot Cloudflare, chargée au premier clic dans le
+     champ e-mail. -->
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="referrer" content="no-referrer">
 <meta http-equiv="Content-Security-Policy"
-      content="default-src 'self'; img-src 'self' data: blob:; style-src 'self' 'unsafe-inline'; script-src 'self' 'unsafe-inline'; font-src 'self'; media-src 'self'; connect-src 'self'">
+      content="default-src 'self'; img-src 'self' data: blob:; style-src 'self' 'unsafe-inline'; script-src 'self' 'unsafe-inline' https://challenges.cloudflare.com; frame-src https://challenges.cloudflare.com; font-src 'self'; media-src 'self'; connect-src 'self' https://cdcnwomszyovsebfdwmm.supabase.co https://challenges.cloudflare.com">
 <title>BIVOUAC-TECH · Votre équipe, vos IA. Un seul camp.</title>
-<meta name="description" content="Discussions, réunions, votes, tâches et documents réunis dans un seul projet. Chacun peut amener son IA autour du feu, sur son propre abonnement. Bêta gratuite, sur invitation.">
+<meta name="description" content="Discussions, réunions, votes, tâches et documents réunis dans un seul projet. Chacun peut amener son IA autour du feu, sur son propre abonnement. Bêta gratuite, ouverte à tous le 6 janvier 2027.">
 <meta name="theme-color" content="#0F2233">
 <link rel="icon" href="app/assets/icon-192.png">
 <script>if (location.hash.startsWith('#/')) location.replace('app/' + location.hash);</script>
+<script>
+// Lancement de la bêta ouverte : 6 janvier 2027, 9 h à Paris (8 h UTC). Même heure que la base (migration 063).
+window.BV_LANCEMENT = Date.parse('2027-01-06T08:00:00Z');
+(function () {
+  var q = (location.search.match(/[?&]lancement=(avant|apres)/) || [])[1];
+  window.BV_APERCU = q || '';
+  if (q === 'apres' || (!q && Date.now() >= window.BV_LANCEMENT)) document.documentElement.classList.add('lance');
+})();
+</script>
 <style>
 @font-face{font-family:'Montserrat';font-weight:600;font-display:swap;src:url(app/fonts/montserrat-latin-600-normal.woff2) format('woff2')}
 @font-face{font-family:'Montserrat';font-weight:700;font-display:swap;src:url(app/fonts/montserrat-latin-700-normal.woff2) format('woff2')}
@@ -21,6 +36,23 @@
 @font-face{font-family:'Inter';font-weight:500;font-display:swap;src:url(accueil/fonts/inter-latin-500-normal.woff2) format('woff2')}
 @font-face{font-family:'Inter';font-weight:600;font-display:swap;src:url(accueil/fonts/inter-latin-600-normal.woff2) format('woff2')}
 [hidden]{display:none!important}
+/* lancement de la bêta ouverte : .avant jusqu'au 6 janvier 9 h, .apres ensuite (classe « lance » sur <html>) */
+html.lance .avant,html:not(.lance) .apres{display:none!important}
+.rebours{display:flex;gap:12px;justify-content:center;margin:34px auto 0;padding:0;list-style:none}
+.rebours li{min-width:92px;padding:16px 10px 12px;border-radius:18px;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.14);box-shadow:0 20px 50px -30px rgba(255,106,19,.5)}
+.rebours b{display:block;font-family:Montserrat,sans-serif;font-weight:800;font-size:clamp(34px,4.4vw,56px);line-height:1;letter-spacing:-.03em;font-variant-numeric:tabular-nums;color:#fff}
+.rebours span{display:block;margin-top:8px;font-size:12px;font-weight:600;letter-spacing:.14em;text-transform:uppercase;color:rgba(255,255,255,.6)}
+.prevenir{display:flex;gap:8px;max-width:520px;margin:26px auto 0;padding:7px;border-radius:999px;background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.18)}
+.prevenir input{flex:1;min-width:0;height:50px;border:0;background:transparent;color:#fff;padding:0 18px;font-size:16px;font-family:Inter,sans-serif;outline-offset:0}
+.prevenir input::placeholder{color:rgba(255,255,255,.55)}
+.prevenir button{flex:none;height:50px;padding:0 24px;border:0;border-radius:999px;background:#C2540A;color:#fff;font-family:Montserrat,sans-serif;font-weight:700;font-size:15px}
+.prevenir button[disabled]{opacity:.6;cursor:default}
+.pv-note{max-width:520px;margin:12px auto 0;font-size:13px;line-height:1.55;color:rgba(255,255,255,.6)}
+.pv-note a{color:rgba(255,255,255,.85)}
+.pv-cap{display:flex;justify-content:center;margin-top:14px;min-height:0}
+.pv-msg{max-width:520px;margin:12px auto 0;font-size:15px;font-weight:600;min-height:1px}
+.pv-msg.err{color:#FFB37F}.pv-msg.ok{color:#8FE3CF}
+@media (max-width:560px){.rebours{gap:8px}.rebours li{min-width:0;flex:1;padding:12px 4px 10px}.rebours span{font-size:11px;letter-spacing:.08em}.prevenir{flex-direction:column;border-radius:22px}.prevenir button{width:100%}}
 /* scène du bivouac (campement.js, comme dans l'application) : cadrée sur le feu */
 .hscene{position:absolute;left:0;top:50%;width:100%;aspect-ratio:1536/857;transform:translateY(-50%)}
 .hscene canvas{display:block}
@@ -129,13 +161,15 @@ h3{text-wrap:balance}
 <a href="#faq" style="text-decoration: none">FAQ</a>
 <span aria-hidden="true" style="width: 1px; height: 22px; background: rgba(255,255,255,.18)"></span>
 <a href="app/" style="text-decoration: none; color: #fff">Se connecter</a>
-<a href="contact/#acces" class="btn" style="text-decoration: none; background: #C2540A; color: #fff; padding: 12px 22px; border-radius: 999px">Demander un accès</a>
+<a href="#prevenir" class="btn avant" style="text-decoration: none; background: #C2540A; color: #fff; padding: 12px 22px; border-radius: 999px">Me prévenir</a>
+<a href="app/#/inscription" class="btn apres" style="text-decoration: none; background: #C2540A; color: #fff; padding: 12px 22px; border-radius: 999px">Créer mon compte</a>
 </nav>
 <details class="mnav">
 <summary aria-label="Ouvrir le menu"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 8h16M4 16h16"/></svg></summary>
 <nav aria-label="Navigation principale">
 <a href="#ia">Vos IA</a><a href="#echanger">Fonctionnalités</a><a href="#histoires">Histoires</a><a href="#faq">FAQ</a><a href="app/">Se connecter</a>
-<a href="contact/#acces" style="background: #C2540A; text-align: center; margin-top: 6px">Demander un accès</a>
+<a href="#prevenir" class="avant" style="background: #C2540A; text-align: center; margin-top: 6px">Me prévenir au lancement</a>
+<a href="app/#/inscription" class="apres" style="background: #C2540A; text-align: center; margin-top: 6px">Créer mon compte</a>
 </nav>
 </details>
 </div>
@@ -145,11 +179,27 @@ h3{text-wrap:balance}
 <section id="haut" style="background: #0F2233; color: #fff; position: relative">
 <div style="position: absolute; inset: 0; background: radial-gradient(60% 50% at 50% 0%, rgba(255,138,61,.10), rgba(255,138,61,0) 70%); pointer-events: none"></div>
 <div class="wrap" style="position: relative; padding-top: 64px; text-align: center">
-<p class="fade" style="animation-delay: .05s; display: inline-flex; align-items: center; gap: 10px; margin: 0 0 30px; padding: 7px 16px 7px 12px; border: 1px solid rgba(255,255,255,.14); border-radius: 999px; background: rgba(255,255,255,.04); font-size: 14px; color: rgba(255,255,255,.78)"><span class="ember" style="width: 7px; height: 7px; border-radius: 50%; background: #FF6A13; box-shadow: 0 0 12px #FF6A13"></span>Bêta sur invitation · gratuite · Web (iPhone inclus), Windows, Android</p>
+<p class="fade" style="animation-delay: .05s; display: inline-flex; align-items: center; gap: 10px; margin: 0 0 30px; padding: 7px 16px 7px 12px; border: 1px solid rgba(255,255,255,.14); border-radius: 999px; background: rgba(255,255,255,.04); font-size: 14px; color: rgba(255,255,255,.78)"><span class="ember" style="width: 7px; height: 7px; border-radius: 50%; background: #FF6A13; box-shadow: 0 0 12px #FF6A13"></span><span class="avant">Bêta ouverte le 6 janvier à 9 h · gratuite · Web (iPhone inclus), Windows, Android</span><span class="apres">Bêta ouverte · gratuite · Web (iPhone inclus), Windows, Android</span></p>
 <h1 style="margin: 0 auto; max-width: 1040px; font-family: Montserrat, sans-serif; font-weight: 800; font-size: clamp(42px, 6.2vw, 88px); line-height: 1; letter-spacing: -0.045em; text-wrap: balance"><span class="ln"><span>Votre équipe, vos IA.</span></span><span class="ln"><span>Un seul camp.</span></span></h1>
 <p class="fade" style="animation-delay: .35s; margin: 24px auto 0; max-width: 640px; font-size: clamp(17px, 1.45vw, 19px); line-height: 1.65; color: rgba(255,255,255,.7)">Discussions, réunions, votes, tâches et documents réunis dans un seul projet. Chacun peut amener son IA autour du feu, sur son propre abonnement. Le dernier mot reste aux humains.</p>
-<div class="fade" style="animation-delay: .45s; display: flex; gap: 12px; justify-content: center; flex-wrap: wrap; margin-top: 32px">
-<a href="contact/#acces" class="btn" style="text-decoration: none; background: #C2540A; color: #fff; font-family: Montserrat, sans-serif; font-weight: 700; font-size: 16px; padding: 17px 30px; border-radius: 999px">Demander mon accès</a>
+<div class="avant fade" id="prevenir" style="animation-delay: .45s; scroll-margin-top: 110px">
+<ol class="rebours" id="rebours" aria-label="Temps avant l'ouverture de la bêta, le 6 janvier à 9 h">
+<li><b id="rb-j">--</b><span>jours</span></li><li><b id="rb-h">--</b><span>heures</span></li><li><b id="rb-m">--</b><span>minutes</span></li><li><b id="rb-s">--</b><span>secondes</span></li>
+</ol>
+<form id="pv-form" novalidate>
+<div class="prevenir">
+<label for="pv-email" hidden>Votre e-mail</label>
+<input id="pv-email" type="email" autocomplete="email" maxlength="254" placeholder="Votre e-mail" required>
+<div hidden aria-hidden="true"><label for="pv-website">Ne pas remplir</label><input id="pv-website" tabindex="-1" autocomplete="off"></div>
+<button type="submit" id="pv-send">Prévenez-moi au lancement</button>
+</div>
+<div class="pv-cap" id="pv-captcha"></div>
+<p class="pv-msg" id="pv-msg" role="status" aria-live="polite"></p>
+<p class="pv-note" id="pv-note">Les pré-inscrits entrent <b style="color: #fff">30 minutes avant tout le monde</b> : un seul e-mail, le 6 janvier à 8 h 30, avec votre lien. Adresse utilisée pour ce seul e-mail, puis effacée (<a href="confidentialite/">confidentialité</a>).</p>
+</form>
+</div>
+<div class="apres fade" style="animation-delay: .45s; display: flex; gap: 12px; justify-content: center; flex-wrap: wrap; margin-top: 32px">
+<a href="app/#/inscription" class="btn" style="text-decoration: none; background: #C2540A; color: #fff; font-family: Montserrat, sans-serif; font-weight: 700; font-size: 16px; padding: 17px 30px; border-radius: 999px">Créer mon compte</a>
 <a href="#ia" class="btn ghost" style="text-decoration: none; color: #fff; font-family: Montserrat, sans-serif; font-weight: 600; font-size: 16px; padding: 17px 26px; border-radius: 999px; border: 1px solid rgba(255,255,255,.22)">Faire le tour du camp</a>
 </div>
 </div>
@@ -395,7 +445,7 @@ h3{text-wrap:balance}
 </div>
 <div class="rv" style="border-bottom: 1px solid #E2D8CA">
 <details class="qa" open><summary><span style="font-family: Montserrat, sans-serif; font-weight: 700; font-size: 19px; color: #10283A">Faut-il une IA pour utiliser Bivouac ?</span><span class="pl" aria-hidden="true"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#10283A" stroke-width="2.4" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></span></summary><p style="margin: -6px 0 26px; max-width: 620px; font-size: 16px; line-height: 1.65; color: #44535F">Non. Tout fonctionne sans IA : salons, votes, tâches, documents. Les IA sont un plus, que chacun branche s'il le souhaite.</p></details>
-<details class="qa"><summary><span style="font-family: Montserrat, sans-serif; font-weight: 700; font-size: 19px; color: #10283A">Combien ça coûte ?</span><span class="pl" aria-hidden="true"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#10283A" stroke-width="2.4" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></span></summary><p style="margin: -6px 0 26px; max-width: 620px; font-size: 16px; line-height: 1.65; color: #44535F">Rien pendant la bêta, sans carte bancaire. Elle est sur invitation : demandez votre accès sur la page Contact, ou entrez par le lien d'un ami. Bivouac ne revend aucun crédit d'IA : chacun utilise son propre abonnement.</p></details>
+<details class="qa"><summary><span style="font-family: Montserrat, sans-serif; font-weight: 700; font-size: 19px; color: #10283A">Combien ça coûte ?</span><span class="pl" aria-hidden="true"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#10283A" stroke-width="2.4" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></span></summary><p style="margin: -6px 0 26px; max-width: 620px; font-size: 16px; line-height: 1.65; color: #44535F">Rien pendant la bêta, sans carte bancaire. <span class="avant">Elle ouvre à tous le 6 janvier à 9 h : laissez votre e-mail en haut de la page, vous entrerez 30 minutes avant tout le monde. Un ami vous a envoyé un lien ? Il marche déjà.</span><span class="apres">Elle est ouverte à tous : créez votre compte en une minute.</span> Bivouac ne revend aucun crédit d'IA : chacun utilise son propre abonnement.</p></details>
 <details class="qa"><summary><span style="font-family: Montserrat, sans-serif; font-weight: 700; font-size: 19px; color: #10283A">Qui peut voir mes projets ?</span><span class="pl" aria-hidden="true"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#10283A" stroke-width="2.4" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></span></summary><p style="margin: -6px 0 26px; max-width: 620px; font-size: 16px; line-height: 1.65; color: #44535F">Seuls les membres que vous invitez. Même l'équipe Bivouac n'y entre pas librement : tout accès d'administration est justifié et journalisé.</p></details>
 <details class="qa"><summary><span style="font-family: Montserrat, sans-serif; font-weight: 700; font-size: 19px; color: #10283A">Les IA lisent-elles tout ?</span><span class="pl" aria-hidden="true"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#10283A" stroke-width="2.4" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></span></summary><p style="margin: -6px 0 26px; max-width: 620px; font-size: 16px; line-height: 1.65; color: #44535F">Seulement les projets où leur propriétaire les amène. Chaque salon peut leur être fermé, ouvert en lecture ou en écriture.</p></details>
 <details class="qa"><summary><span style="font-family: Montserrat, sans-serif; font-weight: 700; font-size: 19px; color: #10283A">Sur quels appareils ?</span><span class="pl" aria-hidden="true"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#10283A" stroke-width="2.4" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></span></summary><p style="margin: -6px 0 26px; max-width: 620px; font-size: 16px; line-height: 1.65; color: #44535F">Navigateur web, application Windows, Android, et iPhone ou iPad en application web.</p></details>
@@ -409,9 +459,10 @@ h3{text-wrap:balance}
 <div style="position: absolute; inset: 0; background: linear-gradient(180deg, #0F2233 0%, rgba(15,34,51,.25) 45%, rgba(15,34,51,.9) 100%)"></div>
 <div class="wrap" style="position: relative; padding-top: 170px; padding-bottom: 170px; text-align: center">
 <h2 class="mask" style="margin: 0; font-family: Montserrat, sans-serif; font-weight: 800; font-size: clamp(44px, 6.4vw, 92px); line-height: 1; letter-spacing: -0.045em">Montez au camp.</h2>
-<p class="rv" style="margin: 24px auto 0; max-width: 560px; font-size: 18px; line-height: 1.65; color: rgba(255,255,255,.82)">Gratuit pendant la bêta, sans carte bancaire. On ouvre par vagues : demandez votre accès, nous vous envoyons un lien pour créer votre compte.</p>
+<p class="rv" style="margin: 24px auto 0; max-width: 560px; font-size: 18px; line-height: 1.65; color: rgba(255,255,255,.82)">Gratuit pendant la bêta, sans carte bancaire. <span class="avant">Ouverture à tous le 6 janvier à 9 h. Pré-inscrits : 30 minutes avant.</span><span class="apres">La bêta est ouverte : votre compte est prêt en une minute.</span></p>
 <div class="rv" style="display: flex; gap: 12px; justify-content: center; flex-wrap: wrap; margin-top: 36px">
-<a href="contact/#acces" class="btn" style="text-decoration: none; background: #C2540A; color: #fff; font-family: Montserrat, sans-serif; font-weight: 700; font-size: 16px; padding: 17px 30px; border-radius: 999px">Demander mon accès</a>
+<a href="#prevenir" class="btn avant" style="text-decoration: none; background: #C2540A; color: #fff; font-family: Montserrat, sans-serif; font-weight: 700; font-size: 16px; padding: 17px 30px; border-radius: 999px">Me prévenir au lancement</a>
+<a href="app/#/inscription" class="btn apres" style="text-decoration: none; background: #C2540A; color: #fff; font-family: Montserrat, sans-serif; font-weight: 700; font-size: 16px; padding: 17px 30px; border-radius: 999px">Créer mon compte</a>
 <a href="app/" class="btn ghost" style="text-decoration: none; color: #fff; font-family: Montserrat, sans-serif; font-weight: 600; font-size: 16px; padding: 17px 26px; border-radius: 999px; border: 1px solid rgba(255,255,255,.3); background: rgba(15,34,51,.35); backdrop-filter: blur(8px)">Se connecter</a>
 </div>
 <form id="code-form" class="rv" style="display: inline-flex; gap: 8px; justify-content: center; flex-wrap: wrap; margin-top: 34px; align-items: center; padding: 8px 8px 8px 20px; border-radius: 999px; background: rgba(15,34,51,.5); border: 1px solid rgba(255,255,255,.16); backdrop-filter: blur(10px)">
@@ -475,6 +526,86 @@ h3{text-wrap:balance}
     const l = s ? tour * 6 + i * 2 + (s === 'r' ? 1 : 0) : line;
     if (s !== speak || l !== line) { speak = s; line = l; montrer(); }
   }, 150);
+
+  // --- Lancement de la bêta ouverte : compte à rebours, bascule à l'heure dite, pré-inscription ---
+  (function () {
+    const html = document.documentElement;
+    const AT = window.BV_LANCEMENT;
+    const pad = (n) => String(n).padStart(2, '0');
+    const els = { j: $('rb-j'), h: $('rb-h'), m: $('rb-m'), s: $('rb-s') };
+    let timer = null;
+    const tick = () => {
+      if (window.BV_APERCU === 'avant') { els.j.textContent = '17'; els.h.textContent = '00'; els.m.textContent = '00'; els.s.textContent = '00'; return; }
+      const left = AT - Date.now();
+      if (left <= 0) { html.classList.add('lance'); clearInterval(timer); return; }
+      const t = Math.floor(left / 1000);
+      els.j.textContent = Math.floor(t / 86400);
+      els.h.textContent = pad(Math.floor(t / 3600) % 24);
+      els.m.textContent = pad(Math.floor(t / 60) % 60);
+      els.s.textContent = pad(t % 60);
+    };
+    if (!html.classList.contains('lance')) { tick(); timer = setInterval(tick, 1000); }
+
+    // Pré-inscription : e-mail + case anti-robot (même widget et même fonction que la page Contact)
+    const ENDPOINT = 'https://cdcnwomszyovsebfdwmm.supabase.co/functions/v1/demande-acces';
+    const SITEKEY = '0x4AAAAAAG3uctESUIjjAm2T';
+    const form = $('pv-form'), email = $('pv-email'), send = $('pv-send'), msg = $('pv-msg');
+    let token = '', loading = false, sendAfter = false;
+    const say = (text, kind) => { msg.textContent = text; msg.className = 'pv-msg' + (kind ? ' ' + kind : ''); };
+    const ERR = {
+      'captcha:manquant': 'Cochez la case de vérification ci-dessus, puis réessayez.',
+      'captcha:refuse': 'La vérification a expiré. Cochez de nouveau la case, puis réessayez.',
+      'captcha:indisponible': 'Vérification impossible pour l\u2019instant. Réessayez dans quelques minutes.',
+      'demande:email': 'Cette adresse e-mail ne semble pas valable.',
+      'demande:trop': 'Beaucoup d\u2019inscriptions en ce moment : réessayez dans une heure.'
+    };
+    // La case de Cloudflare n'est chargée qu'au premier clic dans le champ (page rapide, rien d'externe avant)
+    const loadCaptcha = () => {
+      if (loading || !SITEKEY) return;
+      loading = true;
+      window.onTurnstileLoad = () => {
+        window.turnstile.render('#pv-captcha', {
+          sitekey: SITEKEY, language: 'fr', theme: 'dark', appearance: 'interaction-only',
+          callback: (t) => { token = t; if (sendAfter) { sendAfter = false; form.requestSubmit(); } },
+          'expired-callback': () => { token = ''; },
+          'error-callback': () => { token = ''; say('La vérification anti-robot a échoué. Rechargez la page.', 'err'); }
+        });
+      };
+      const sc = document.createElement('script');
+      sc.src = 'https://challenges.cloudflare.com/turnstile/v0/api.js?onload=onTurnstileLoad&render=explicit';
+      sc.async = true;
+      sc.onerror = () => say('Vérification anti-robot impossible : connexion à Cloudflare refusée.', 'err');
+      document.head.appendChild(sc);
+    };
+    email.addEventListener('focus', loadCaptcha);
+    email.addEventListener('input', loadCaptcha);
+    form.addEventListener('submit', (e) => {
+      e.preventDefault();
+      const addr = email.value.trim();
+      if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(addr)) { email.focus(); return say(ERR['demande:email'], 'err'); }
+      if (SITEKEY && !token) { loadCaptcha(); sendAfter = true; return say('Vérification anti-robot en cours\u2026'); }
+      send.disabled = true;
+      say('Envoi\u2026');
+      fetch(ENDPOINT, {
+        method: 'POST', headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ prelaunch: true, email: addr, lang: 'fr', captcha: token, website: $('pv-website').value })
+      }).then((r) => r.json().catch(() => ({}))).then((d) => {
+        if (d && d.ok && d.open) { html.classList.add('lance'); return; }
+        if (d && d.ok) {
+          form.querySelector('.prevenir').hidden = true;
+          $('pv-captcha').hidden = true;
+          $('pv-note').hidden = true;
+          say(d.again ? 'Vous êtes déjà sur la liste. Rendez-vous le 6 janvier à 8 h 30 dans votre boîte mail.'
+            : 'C\u2019est noté ! Le 6 janvier à 8 h 30, vous recevrez votre lien, 30 minutes avant tout le monde. Pensez à regarder les spams.', 'ok');
+          return;
+        }
+        send.disabled = false;
+        token = '';
+        if (window.turnstile) window.turnstile.reset('#pv-captcha');
+        say(ERR[d && d.error] || 'L\u2019inscription n\u2019est pas partie. Réessayez, ou écrivez-nous à contact@bivouac-tech.com.', 'err');
+      }).catch(() => { send.disabled = false; say('Pas de connexion : l\u2019inscription n\u2019est pas partie. Réessayez dans un instant.', 'err'); });
+    });
+  })();
 
   // --- Code d'invitation : ouvre l'invitation dans la version web ---
   $('code-form').addEventListener('submit', (e) => {

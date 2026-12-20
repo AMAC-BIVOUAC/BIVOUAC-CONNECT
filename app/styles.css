@@ -2720,6 +2720,11 @@ input[type="checkbox"], input[type="radio"] { accent-color: var(--teal); }
 /* Demandes d'accès à la bêta (v0.9.25, migration 062) */
 .admin-signup { display: flex; flex-wrap: wrap; align-items: center; gap: var(--s-3); margin-bottom: var(--s-3); }
 .admin-signup .seg { flex: none; }
+/* Lancement de la bêta ouverte (v0.9.27) : pré-inscrits et e-mails de lancement */
+.admin-launch { margin-bottom: var(--s-3); }
+.admin-launch .report-text { display: flex; flex-direction: column; gap: var(--s-2); }
+.admin-launch .btn.small { margin-left: var(--s-2); }
+.admin-mails { max-height: 320px; overflow: auto; padding-left: var(--s-4); margin: 0; }
 .admin-all { display: inline-flex; align-items: center; gap: var(--s-1); margin: 0; }
 .req-row > input[type=checkbox] { flex: none; margin-top: 3px; }
 .req-row .report-quote { white-space: pre-line; }

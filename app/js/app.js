@@ -80,12 +80,12 @@ $('#remember-input').checked = B.rememberMe();
 // ---------------------------------------------------------------------
 B.signupOpen = null; // null = pas encore su
 const signupClosed = () => B.signupOpen === false && !B.pendingInvite;
-const signupToggleText = () => signupClosed() ? tr('Pas encore de compte ? Demander un accès') : tr('Pas encore de compte ? Créer un compte');
+const signupToggleText = () => signupClosed() ? tr('Pas encore de compte ? Être prévenu de l’ouverture') : tr('Pas encore de compte ? Créer un compte');
 function paintSignupGate() {
   if (signupMode && signupClosed()) $('#auth-toggle').click(); // retour à « Se connecter »
   if (!signupMode) $('#auth-toggle').textContent = signupToggleText();
   if (signupClosed() && wantsSignup) {
-    loginMsg(tr('BIVOUAC-TECH est en bêta sur invitation. Demandez votre accès : nous vous enverrons un lien pour créer votre compte.'));
+    loginMsg(tr('Les inscriptions ne sont pas encore ouvertes. Laissez votre e-mail sur le site : nous vous prévenons dès l’ouverture.'));
   }
 }
 B.sb?.rpc('signup_open').then(({ data, error }) => {

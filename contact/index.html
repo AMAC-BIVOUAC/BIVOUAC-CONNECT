@@ -6,6 +6,10 @@
      fonction Supabase demande-acces (case anti-robot Cloudflare Turnstile, même widget que /verif/, clé de site publique) ;
      les admins répondent dans l'app (Administration → Demandes) et « Accepter » envoie le lien d'inscription par e-mail.
      Les vitrines (accueil, histoires) mènent ici (contact/#acces).
+  1 bis. Lancement de la bêta ouverte (v0.9.27, 20/12, Apo) : jusqu'au 6 janvier 2027 à 9 h (Paris), #acces montre la
+     pré-inscription « Prévenez-moi au lancement » (e-mail seul, même fonction demande-acces avec prelaunch: true) ; ensuite,
+     « La bêta est ouverte » + « Créer mon compte ». Le formulaire de demande d'accès est gardé mais masqué (à réafficher si on
+     repasse sur invitation). Même heure que la vitrine et la base (migration 063). Aperçu : ?lancement=apres|avant.
   2. « Nous écrire » : un bouton qui ouvre la messagerie de la personne (pas de formulaire d'envoi pour le reste).
   Adresse : contact@bivouac-tech.com (boîte ou redirection à créer chez l'hébergeur du domaine, voir EMAILS.md).
 -->
@@ -16,8 +20,15 @@
   <meta name="referrer" content="no-referrer" />
   <meta http-equiv="Content-Security-Policy"
         content="default-src 'none'; style-src 'unsafe-inline'; img-src 'self'; script-src 'unsafe-inline' https://challenges.cloudflare.com; frame-src https://challenges.cloudflare.com; connect-src https://cdcnwomszyovsebfdwmm.supabase.co https://challenges.cloudflare.com" />
-  <title>Demander un accès · Contact · BIVOUAC-TECH</title>
-  <meta name="description" content="BIVOUAC-TECH est en bêta sur invitation : demandez votre accès, l'équipe vous envoie un lien pour créer votre compte." />
+  <title>Contact · BIVOUAC-TECH</title>
+  <meta name="description" content="BIVOUAC-TECH ouvre sa bêta à tous le 6 janvier 2027 à 9 h. Laissez votre e-mail pour être prévenu, ou écrivez à l'équipe." />
+  <script>
+    window.BV_LANCEMENT = Date.parse('2027-01-06T08:00:00Z');
+    (function () {
+      var q = (location.search.match(/[?&]lancement=(avant|apres)/) || [])[1];
+      if (q === 'apres' || (!q && Date.now() >= window.BV_LANCEMENT)) document.documentElement.classList.add('lance');
+    })();
+  </script>
   <style>
     :root { --night: #0E2A3B; --link: #0B5E72; --orange: #F28C28; --action: #B4560A; --sand: #F7E1C0; --muted: #5B6B78; --text: #33536A; }
     * { box-sizing: border-box; }
@@ -57,14 +68,45 @@
     .done { background: #E6F5EF; border-radius: 12px; padding: 16px 18px; margin-top: 16px; }
     .done p { margin: 0; color: #1F5A45; }
     .hidden { display: none; }
+    html.lance .avant, html:not(.lance) .apres { display: none !important; }
+    .row { display: flex; gap: 8px; flex-wrap: wrap; }
+    .row input { flex: 1 1 240px; }
+    .row .btn { margin: 0; }
     hr { border: 0; border-top: 1px solid #E3E8EC; margin: 34px 0 0; }
   </style>
 </head>
 <body>
 <main>
   <a class="brand" href="../app/"><img src="../emails/logo-192.png" alt="" /><span class="word">BIVOUAC<small>— TECH —</small></span></a>
-  <span class="pill">Bêta sur invitation · gratuite</span>
-  <h1 id="acces">Demander un accès à la bêta</h1>
+  <section class="avant">
+  <span class="pill">Bêta ouverte le 6 janvier à 9 h · gratuite</span>
+  <h1 id="acces">Soyez prévenu du lancement</h1>
+  <p>La bêta de BIVOUAC-TECH ouvre à tous le <strong>6 janvier 2027 à 9 h</strong>. Laissez votre e-mail : vous recevrez
+    votre lien le 6 janvier à 8 h 30, <strong>30 minutes avant tout le monde</strong>. Un seul e-mail, puis votre adresse est effacée.</p>
+  <form id="pv-form" novalidate>
+    <label for="pv-email">E-mail</label>
+    <div class="row">
+      <input id="pv-email" type="email" autocomplete="email" maxlength="254" required />
+      <button class="btn" type="submit" id="pv-send">Prévenez-moi</button>
+    </div>
+    <div class="trap" aria-hidden="true"><label for="pv-website">Ne pas remplir</label><input id="pv-website" tabindex="-1" autocomplete="off" /></div>
+    <div id="pv-captcha"></div>
+    <p class="msg" id="pv-msg" role="status" aria-live="polite"></p>
+    <p class="muted">Adresse utilisée seulement pour cet e-mail, effacée 30 jours après (voir la
+      <a href="../confidentialite/">politique de confidentialité</a>). Un ami vous a envoyé un lien d'invitation ? Il marche déjà.</p>
+  </form>
+  <div class="done hidden" id="pv-done" role="status"><p id="pv-done-text"></p></div>
+  </section>
+  <section class="apres">
+  <span class="pill">Bêta ouverte · gratuite</span>
+  <h1 id="ouvert">La bêta est ouverte</h1>
+  <p>Créez votre compte en une minute, gratuitement, sans carte bancaire.</p>
+  <p><a class="btn" href="../app/#/inscription">Créer mon compte</a></p>
+  </section>
+  <!-- Demande d'accès (bêta sur invitation, v0.9.25) : masquée depuis la pré-inscription (v0.9.27). La retirer de hidden pour
+       la réafficher si les inscriptions repassent sur invitation. -->
+  <section hidden>
+  <h2>Demander un accès à la bêta</h2>
   <p>BIVOUAC-TECH s'ouvre par vagues, pour bien accueillir chaque équipe. Dites-nous qui vous êtes et ce que vous voulez en
     faire : nous vous envoyons un lien par e-mail pour créer votre compte.</p>
 
@@ -90,6 +132,7 @@
     <p><strong>Merci, votre demande est bien arrivée.</strong> Nous vous répondons par e-mail (pensez à regarder les spams).
       Vous avez déjà reçu un lien d'invitation d'un ami ? Il suffit pour créer votre compte.</p>
   </div>
+  </section>
   <p class="muted">Déjà un compte ? <a href="../app/">Se connecter</a></p>
 
   <hr />
@@ -133,9 +176,17 @@
       'demande:usage': 'Dites-nous en quelques mots ce que vous voulez en faire (5 caractères au moins).',
       'demande:trop': 'Beaucoup de demandes en ce moment : réessayez dans une heure, ou écrivez-nous.'
     };
-    if (SITEKEY) {
+    // Pré-inscription (avant le lancement) ou demande d'accès (formulaire masqué) : une seule case anti-robot, dans le
+    // formulaire visible
+    var pre = !document.documentElement.classList.contains('lance');
+    if (pre) {
+      form = document.getElementById('pv-form');
+      msg = document.getElementById('pv-msg');
+      send = document.getElementById('pv-send');
+    }
+    if (SITEKEY && (pre || !form.closest('[hidden]'))) {
       window.onTurnstileLoad = function () {
-        window.turnstile.render('#captcha', {
+        window.turnstile.render(pre ? '#pv-captcha' : '#captcha', {
           sitekey: SITEKEY, language: lang, theme: 'light',
           callback: function (t) { token = t; if (msg.classList.contains('err')) say(''); },
           'expired-callback': function () { token = ''; },
@@ -148,7 +199,37 @@
       sc.onerror = function () { say('Vérification anti-robot impossible : connexion à Cloudflare refusée.', true); };
       document.head.appendChild(sc);
     }
-    form.addEventListener('submit', function (e) {
+    var reset = function () { token = ''; if (window.turnstile) window.turnstile.reset(pre ? '#pv-captcha' : '#captcha'); };
+    if (pre) form.addEventListener('submit', function (e) {
+      e.preventDefault();
+      var addr = document.getElementById('pv-email').value.trim();
+      if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(addr)) { document.getElementById('pv-email').focus(); return say(ERRORS['demande:email'], true); }
+      if (SITEKEY && !token) return say(ERRORS['captcha:manquant'], true);
+      send.disabled = true;
+      say('Envoi…');
+      fetch(ENDPOINT, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ prelaunch: true, email: addr, lang: lang, captcha: token, website: document.getElementById('pv-website').value })
+      }).then(function (r) { return r.json().catch(function () { return {}; }); }).then(function (d) {
+        if (d && d.ok && d.open) { document.documentElement.classList.add('lance'); return; }
+        if (d && d.ok) {
+          form.classList.add('hidden');
+          document.getElementById('pv-done-text').textContent = d.again
+            ? 'Vous êtes déjà sur la liste. Rendez-vous le 6 janvier à 8 h 30 dans votre boîte mail.'
+            : 'C\u2019est noté ! Le 6 janvier à 8 h 30, vous recevrez votre lien, 30 minutes avant tout le monde. Pensez à regarder les spams.';
+          document.getElementById('pv-done').classList.remove('hidden');
+          return;
+        }
+        send.disabled = false;
+        reset();
+        say(ERRORS[d && d.error] || 'L\u2019inscription n\u2019est pas partie. Réessayez, ou écrivez-nous à contact@bivouac-tech.com.', true);
+      }).catch(function () {
+        send.disabled = false;
+        say('Pas de connexion : l\u2019inscription n\u2019est pas partie. Réessayez dans un instant.', true);
+      });
+    });
+    else form.addEventListener('submit', function (e) {
       e.preventDefault();
       var v = function (id) { return document.getElementById(id).value.trim(); };
       var name = v('f-name'), email = v('f-email'), usage = v('f-usage');

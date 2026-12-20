@@ -37,7 +37,7 @@ const ACTIONS = () => ({ voir_signalement: tr('a examiné un signalement'), trai
   transferer_projet: tr('a transféré un projet'), role: tr('a changé un rôle'),
   reinitialiser_double_auth: tr('a réinitialisé une double authentification'), verifier_ia: tr('a lancé une vérification des IA'),
   supprimer_compte: tr('a supprimé un compte'), accepter_acces: tr('a accepté une demande d’accès'), refuser_acces: tr('a refusé une demande d’accès'),
-  inscriptions: tr('a changé le réglage des inscriptions') });
+  inscriptions: tr('a changé le réglage des inscriptions'), lancement: tr('a changé le plafond des e-mails de lancement') });
 const when = (iso) => iso ? `${fmtDate(iso)} ${fmtTime(iso)}` : '';
 const statusTag = (u) => u.banned_at ? `<span class="tag danger-tag">${tr('Compte fermé')}</span>`
   : u.suspended_until && new Date(u.suspended_until) > new Date() ? `<span class="tag late">${tr('Suspendu jusqu’au {date}', { date: when(u.suspended_until) })}</span>` : '';
@@ -413,11 +413,55 @@ async function acceptRequest(id) {
   try { await serverAction({ access: id }, 'invite-email'); return true; } catch (err) { B.error(err); return false; }
 }
 
+/** Carte « Lancement de la bêta ouverte » (migration 063) : pré-inscrits, e-mails de lancement, plafond par jour */
+function launchCard(L) {
+  const s = L?.launch;
+  if (!s?.at) return '';
+  const at = new Date(s.at), early = new Date(at.getTime() - (s.early_minutes || 30) * 60000);
+  const c = L.counts || {}, items = L.items || [];
+  const when = (d) => d.toLocaleString(B.locale(), { weekday: 'long', day: 'numeric', month: 'long', hour: '2-digit', minute: '2-digit' });
+  const before = Date.now() < early.getTime();
+  return `<section class="card admin-launch">
+      <div class="report-text"><b>${tr('Lancement de la bêta ouverte')}</b>
+        <span class="small">${tr('Ouverture à tous : {when}. Les pré-inscrits reçoivent leur lien {early}.',
+          { when: when(at), early: when(early) })}</span>
+        <span class="small"><b>${tr(c.total > 1 ? '{n} pré-inscrits' : '{n} pré-inscrit', { n: c.total || 0 })}</b>
+          · ${tr('{n} ces dernières 24 h', { n: c.today || 0 })}
+          ${before ? '' : ` · ${tr('{n} e-mails partis', { n: c.sent || 0 })} · ${tr('{n} en attente', { n: c.waiting || 0 })}`}
+          ${c.skipped ? ` · ${tr('{n} avaient déjà un compte', { n: c.skipped })}` : ''}${c.failed ? ` · <b>${tr('{n} en échec', { n: c.failed })}</b>` : ''}</span>
+        <span class="small">${tr('Au plus {n} e-mails de lancement par jour (Brevo gratuit : 300 e-mails par jour, tout compris). Au-delà, la suite part le lendemain.', { n: s.daily_cap || 250 })}
+          <button class="btn small" id="ln-cap">${tr('Changer')}</button></span>
+        ${items.length ? `<details class="small"><summary>${tr('Voir les adresses')}</summary>
+          <p><button class="btn small" id="ln-copy">${tr('Copier les adresses')}</button></p>
+          <ul class="admin-mails">${items.map((r) => `<li translate="no">${esc(r.email)} <span class="muted">· ${fmtDate(r.created_at)}${
+            r.skipped ? ` · ${tr('déjà un compte')}` : r.notified_at ? ` · ${tr('e-mail parti')}` : ''}</span></li>`).join('')}</ul></details>` : ''}
+      </div></section>`;
+}
+
+function bindLaunchCard(box, L, again) {
+  const cap = $('#ln-cap', box);
+  if (cap) cap.onclick = async () => {
+    const a = await ask({ title: tr('E-mails de lancement par jour'),
+      intro: tr('Brevo gratuit envoie 300 e-mails par jour, connexions et invitations comprises. Avec une offre payante, vous pouvez monter.'),
+      label: tr('Nombre par jour'), min: 1, ok: tr('Enregistrer') });
+    const n = parseInt(a?.text, 10);
+    if (!a) return;
+    if (!(n > 0)) return B.toast(tr('Écrivez un nombre.'), { type: 'error' });
+    try { await rpc('admin_set_launch_cap', { p_cap: n }); again(); } catch (err) { B.error(err); }
+  };
+  const copy = $('#ln-copy', box);
+  if (copy) copy.onclick = async () => {
+    try { await navigator.clipboard.writeText((L.items || []).map((r) => r.email).join('\n')); B.toast(tr('Adresses copiées.'), { type: 'success' }); }
+    catch (err) { B.error(err); }
+  };
+}
+
 async function tabRequests(box, status = 'pending') {
-  const d = await rpc('admin_access_requests', { p_status: status, p_limit: 300 });
+  const [d, L] = await Promise.all([rpc('admin_access_requests', { p_status: status, p_limit: 300 }),
+    rpc('admin_prelaunch', { p_limit: 2000 }).catch(() => null)]);
   const list = d.items || [];
   const n = d.counts || {};
-  box.innerHTML = `<section class="card admin-signup">
+  box.innerHTML = `${launchCard(L)}<section class="card admin-signup">
       <div class="report-text"><b>${tr('Inscriptions')}</b>
         <span class="small">${d.signup_open ? tr('Ouvertes à tous : n’importe qui peut créer un compte depuis le site.')
           : tr('Sur invitation : on crée un compte seulement avec un lien (projet, « Faire découvrir Bivouac » ou demande acceptée ici).')}</span></div>
@@ -446,6 +490,7 @@ async function tabRequests(box, status = 'pending') {
       : `<p class="muted">${status === 'pending' ? tr('Aucune demande à traiter.') : tr('Rien pour l’instant.')}</p>`}`;
   paintIcons(box);
   const again = () => tabRequests(box, status).catch(B.error);
+  bindLaunchCard(box, L, again);
   $$('[data-st]', box).forEach((b) => (b.onclick = () => tabRequests(box, b.dataset.st).catch(B.error)));
   $$('[data-open]', box).forEach((b) => (b.onclick = async () => {
     const open = b.dataset.open === '1';
