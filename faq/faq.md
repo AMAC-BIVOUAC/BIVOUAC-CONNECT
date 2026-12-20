@@ -1,6 +1,6 @@
 # Questions fréquentes
 
-Bêta · version 0.9.28 · mise à jour le 20/12/2026
+Bêta · version 0.9.30 · mise à jour le 20/12/2026
 
 BIVOUAC-TECH réunit au même endroit une petite équipe et ses IA : discussion, vocal, tâches, documents, décisions et objectif commun. Cette page liste tout ce qu'on peut y faire.
 
@@ -426,6 +426,10 @@ Oui, dans le Camp de base : tâches de l'équipe à faire et tâches non attribu
 ### Y a-t-il un calendrier ?
 
 Oui, dans chaque projet (onglet Tâches → Calendrier, en mode « J'ai l'habitude »). Il réunit les événements (réunions, rendez-vous), les tâches qui ont une échéance et les étapes du chemin, en vue mois ou semaine. On déplace une carte en la glissant.
+
+### Peut-on masquer le samedi ou le dimanche dans le calendrier ?
+
+Oui. En haut du calendrier, les boutons « Sam. » et « Dim. » (sur téléphone : « Filtres » → Week-end) masquent ou réaffichent chacun de ces jours, en vue mois comme en vue semaine. Le choix est retenu pour ce projet sur cet appareil. Quand un jour masqué contient quelque chose, son bouton affiche le nombre d'éléments cachés.
 
 ### Puis-je prendre des notes pour moi seul ?
 

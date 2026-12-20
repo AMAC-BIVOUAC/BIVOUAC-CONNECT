@@ -220,6 +220,9 @@ B.openAddOnDay = (projectId, day, after, { eventsReady = true } = {}) => {
 //   • glisser-déposer à la souris ET au doigt (appui long), sans glisser-déposer HTML ;
 //   • téléphone : petit mois avec des points + liste du jour choisi, ou semaine en agenda.
 // Pas de tâche sur plusieurs jours : décision d'Apo du 23/11 (pas de date de début, pas de migration).
+// Calendrier « premium » (v0.9.30, 20/12, Apo) : boutons « Samedi » / « Dimanche » pour masquer ces jours
+// (`cal-hide-sat:<pid>`, `cal-hide-sun:<pid>`, partout : mois, semaine, petit mois et agenda du téléphone ; le bouton
+// compte ce qui est caché), titre « mois + année », passage d'un mois à l'autre en glissé, colonne du jour marquée.
 // ---------------------------------------------------------------------
 
 const addDays = (iso, n) => { const d = new Date(iso + 'T00:00:00'); d.setDate(d.getDate() + n); return isoDay(d); };
@@ -263,6 +266,11 @@ B.pages.calendar = async (el, p) => {
   let kinds = store.get(`cal-kinds:${pid}`, ['task', 'event', 'milestone']);
   if (!Array.isArray(kinds)) kinds = ['task', 'event', 'milestone'];
   let sideOpen = store.get(`cal-nodate:${pid}`, false) === true;
+  // Week-end masqué (v0.9.30) : un réglage par jour et par projet, sur l'appareil
+  const hide = { sat: store.get(`cal-hide-sat:${pid}`, false) === true, sun: store.get(`cal-hide-sun:${pid}`, false) === true };
+  const dowOf = (iso) => (new Date(iso + 'T00:00:00').getDay() + 6) % 7; // 0 = lundi … 6 = dimanche
+  const visible = (iso) => !((hide.sat && dowOf(iso) === 5) || (hide.sun && dowOf(iso) === 6));
+  let slide = '';              // 'next' | 'prev' : la grille glisse au prochain affichage (changement de mois / semaine)
   let filtersOpen = false;     // filtres derrière le bouton « Filtres » (ordinateur et téléphone)
   let quick = null;            // création rapide en cours : { day, value }
   let items = [];              // tout, y compris les tâches sans date (day = null)
@@ -271,6 +279,12 @@ B.pages.calendar = async (el, p) => {
   const members = B.projectMembers(pid).sort((a, b) => (a.id === B.me.id ? -1 : b.id === B.me.id ? 1 : a.display_name.localeCompare(b.display_name)));
   const KINDS = [['task', 'Tâches'], ['event', 'Événements'], ['milestone', 'Étapes']];
   const STATES = [['all', 'Tous les états'], ['open', 'À faire et en cours'], ['todo', 'À faire'], ['doing', 'En cours'], ['done', 'Terminé']];
+
+  /** Les deux boutons « Samedi » / « Dimanche » (barre sur ordinateur, panneau des filtres sur téléphone) */
+  function wkendHtml(cls) {
+    return `<div class="seg cal-wkend ${cls}" role="group" aria-label="${tr('Week-end')}">
+      <button type="button" data-hide-day="sat"></button><button type="button" data-hide-day="sun"></button></div>`;
+  }
 
   el.innerHTML = `
     <div class="cal2 ${phone ? 'is-phone' : ''}">
@@ -285,6 +299,7 @@ B.pages.calendar = async (el, p) => {
           <div class="seg cal-views" role="group" aria-label="${tr('Vue')}">
             <button data-cv="month">${tr('Mois')}</button><button data-cv="week">${tr('Semaine')}</button>
           </div>
+          ${wkendHtml('cal-wkend-bar')}
           <button class="btn small cal-filter-btn" aria-expanded="false">${icon('filter', 15)} ${tr('Filtres')}<small class="cal-count"></small></button>
           <button class="btn small cal-nodate-btn" aria-expanded="false">${tr('Sans date')}<small class="cal-count"></small></button>
           <button class="btn small cal-add">${icon('plus', 15)} ${tr('Ajouter')}</button>
@@ -299,6 +314,7 @@ B.pages.calendar = async (el, p) => {
         <div class="cal-kinds" role="group" aria-label="${tr('Afficher')}">
           ${KINDS.map(([k, l]) => `<button class="cal-kind ${k}" data-k="${k}"><i></i>${tr(l)}</button>`).join('')}
         </div>
+        <div class="cal-wkend-row"><span>${tr('Week-end')}</span>${wkendHtml('')}</div>
         <button class="link cal-reset" type="button">${tr('Réinitialiser')}</button>
       </div>
       <div class="cal-warning"></div>
@@ -348,26 +364,55 @@ B.pages.calendar = async (el, p) => {
   const dows = [...Array(7)].map((_, i) => dayName(addDays('2024-01-01', i), { weekday: 'short' })); // 2024-01-01 = un lundi
 
   function title() {
-    if (view === 'month') return dayName(cursor, { month: 'long', year: 'numeric' });
+    if (view === 'month') return `<span class="cal-month-name">${esc(dayName(cursor, { month: 'long' }))}</span> <span class="cal-year">${esc(dayName(cursor, { year: 'numeric' }))}</span>`;
     const a = mondayOf(cursor), b = addDays(a, 6);
     const sameMonth = a.slice(0, 7) === b.slice(0, 7);
-    return `${dayName(a, sameMonth ? { day: 'numeric' } : { day: 'numeric', month: 'short' })} – ${dayName(b, { day: 'numeric', month: 'short', year: 'numeric' })}`;
+    return esc(`${dayName(a, sameMonth ? { day: 'numeric' } : { day: 'numeric', month: 'short' })} – ${dayName(b, { day: 'numeric', month: 'short', year: 'numeric' })}`);
   }
 
   /** Une case de jour (ordinateur) : numéro, « + Nouveau », cartes, création rapide */
-  function cell(iso, list, { other = false, limit = Infinity, week = false } = {}) {
-    const dow = (new Date(iso + 'T00:00:00').getDay() + 6) % 7;
+  function cell(iso, list, { other = false, limit = Infinity, week = false, first = false, end = false } = {}) {
+    const dow = dowOf(iso);
     const n = +iso.slice(8);
     const label = week ? `<span class="cal-dow-name">${esc(dows[dow])}</span><span class="cal-day">${n}</span>`
-      : `<span class="cal-day">${n === 1 ? esc(dayName(iso, { day: 'numeric', month: 'short' })) : n}</span>`;
+      : `<span class="cal-day">${first ? esc(dayName(iso, { day: 'numeric', month: 'short' })) : n}</span>`;
     const cards = list.slice(0, limit).map((d) => calCard(d)).join('');
     const more = list.length > limit ? `<button class="cal-more" data-more="${iso}">${tr('+{n} autres', { n: list.length - limit })}</button>` : '';
     const q = quick && quick.day === iso ? `<form class="cal-quick" data-quick="${iso}">
         <input maxlength="200" placeholder="${tr('Nouvelle tâche…')}" aria-label="${tr('Titre de la nouvelle tâche')}" value="${esc(quick.value)}" />
         <button type="button" class="link cal-other" data-other="${iso}">${tr('Événement ou étape ?')}</button></form>` : '';
-    return `<div class="cal-cell ${week ? 'week' : ''} ${other ? 'other' : ''} ${iso === today ? 'today' : ''} ${iso < today ? 'past' : ''} ${dow >= 5 ? 'weekend' : ''}" data-day="${iso}">
+    return `<div class="cal-cell ${week ? 'week' : ''} ${other ? 'other' : ''} ${iso === today ? 'today' : ''} ${iso < today ? 'past' : ''} ${dow >= 5 ? 'weekend' : ''} ${end ? 'end' : ''}" data-day="${iso}">
       <div class="cal-cell-head">${label}<button class="cal-new" data-new="${iso}" title="${tr('Nouvelle tâche ce jour-là')}">${icon('plus', 13)}<span>${tr('Nouveau')}</span></button></div>
       <div class="cal-items">${cards}${more}${q}</div></div>`;
+  }
+
+  /** Tous les jours de la période affichée (mois complet en semaines entières, ou la semaine) */
+  function periodDays() {
+    if (view === 'week') { const a = mondayOf(cursor); return [...Array(7)].map((_, i) => addDays(a, i)); }
+    const first = cursor.slice(0, 8) + '01';
+    const last = addDays(addDays(first.slice(0, 8) + '28', 4).slice(0, 8) + '01', -1); // dernier jour du mois
+    const end = addDays(mondayOf(last), 6);
+    const days = [];
+    for (let d = mondayOf(first); d <= end; d = addDays(d, 1)) days.push(d);
+    return days;
+  }
+
+  /** Boutons « Samedi » / « Dimanche » : œil ouvert ou barré, et le nombre d'éléments cachés dans la période */
+  function paintWeekend(period, of) {
+    const TIPS = {
+      sat: [tr('Masquer le samedi'), tr('Afficher le samedi'), (n) => tr(n > 1 ? 'Afficher le samedi ({n} éléments cachés)' : 'Afficher le samedi ({n} élément caché)', { n })],
+      sun: [tr('Masquer le dimanche'), tr('Afficher le dimanche'), (n) => tr(n > 1 ? 'Afficher le dimanche ({n} éléments cachés)' : 'Afficher le dimanche ({n} élément caché)', { n })]
+    };
+    for (const [k, dow, name, short] of [['sat', 5, tr('Samedi'), tr('Sam.')], ['sun', 6, tr('Dimanche'), tr('Dim.')]]) {
+      const n = hide[k] ? period.filter((d) => dowOf(d) === dow).reduce((t, d) => t + of(d).length, 0) : 0;
+      const tip = !hide[k] ? TIPS[k][0] : n ? TIPS[k][2](n) : TIPS[k][1];
+      $$(`[data-hide-day="${k}"]`, el).forEach((b) => {
+        b.innerHTML = `${icon(hide[k] ? 'eyeoff' : 'eye', 15)}<span class="wk-full">${esc(name)}</span><span class="wk-short">${esc(short)}</span>${n ? `<small class="cal-hidden-n">${n}</small>` : ''}`;
+        b.classList.toggle('off', hide[k]);
+        b.setAttribute('aria-pressed', String(hide[k]));
+        b.title = tip;
+      });
+    }
   }
 
   function render() {
@@ -377,7 +422,7 @@ B.pages.calendar = async (el, p) => {
     for (const l of byDay.values()) l.sort(calSort);
     const of = (iso) => byDay.get(iso) || [];
 
-    $('.cal-title', el).textContent = title();
+    $('.cal-title', el).innerHTML = title();
     $('.cal-prev', el).title = view === 'month' ? tr('Mois précédent') : tr('Semaine précédente');
     $('.cal-next', el).title = view === 'month' ? tr('Mois suivant') : tr('Semaine suivante');
     $$('.cal-views button', el).forEach((b) => { b.classList.toggle('on', b.dataset.cv === view); b.setAttribute('aria-pressed', String(b.dataset.cv === view)); });
@@ -400,28 +445,39 @@ B.pages.calendar = async (el, p) => {
     $('.cal-nodate-list', el).innerHTML = undated.map((d) => calCard(d, { big: phone })).join('')
       || `<p class="muted small">${tr('Toutes les tâches ont une date.')}</p>`;
 
-    if (phone) return renderPhone(of);
-    if (view === 'week') {
-      const a = mondayOf(cursor);
+    // Jours de la période affichée, puis ceux qui restent visibles (week-end masqué ou non)
+    const period = periodDays();
+    const shownDays = period.filter(visible);
+    const cols = [0, 1, 2, 3, 4, 5, 6].filter((i) => !((hide.sat && i === 5) || (hide.sun && i === 6)));
+    paintWeekend(period, of);
+    grid.style.setProperty('--cal-cols', String(cols.length));
+
+    if (phone) renderPhone(of, shownDays, cols);
+    else if (view === 'week') {
       grid.className = 'cal-grid cal-week';
-      grid.innerHTML = [...Array(7)].map((_, i) => cell(addDays(a, i), of(addDays(a, i)), { week: true })).join('');
+      grid.innerHTML = shownDays.map((d, i) => cell(d, of(d), { week: true, end: i === shownDays.length - 1 })).join('');
     } else {
-      const first = cursor.slice(0, 8) + '01';
-      const start = mondayOf(first);
-      const last = addDays(addDays(first.slice(0, 8) + '28', 4).slice(0, 8) + '01', -1); // dernier jour du mois
-      const end = addDays(mondayOf(last), 6);
-      const days = [];
-      for (let d = start; d <= end; d = addDays(d, 1)) days.push(d);
+      const month = cursor.slice(0, 7);
+      const firstShown = shownDays.find((d) => d.slice(0, 7) === month);
       grid.className = 'cal-grid cal-month';
-      grid.innerHTML = dows.map((x) => `<div class="cal-dow">${esc(x)}</div>`).join('')
-        + days.map((d) => cell(d, of(d), { other: d.slice(0, 7) !== first.slice(0, 7), limit: 4 })).join('');
+      grid.innerHTML = cols.map((i, k) => `<div class="cal-dow ${i >= 5 ? 'weekend' : ''} ${k === cols.length - 1 ? 'end' : ''}">${esc(dows[i])}</div>`).join('')
+        + shownDays.map((d) => cell(d, of(d), { other: d.slice(0, 7) !== month, limit: 4, first: d === firstShown || +d.slice(8) === 1,
+          end: dowOf(d) === cols[cols.length - 1] })).join('');
     }
+    // Changement de mois / semaine : la grille glisse dans le sens du déplacement (coupé par .no-anim et reduced-motion)
+    if (slide) {
+      grid.classList.remove('cal-in-next', 'cal-in-prev');
+      void grid.offsetWidth;
+      grid.classList.add(`cal-in-${slide}`);
+      slide = '';
+    }
+    if (phone) return;
     const input = $('.cal-quick input', grid);
     if (input) { input.focus(); input.setSelectionRange(input.value.length, input.value.length); }
   }
 
   /** Téléphone : petit mois + liste du jour choisi, ou semaine en agenda */
-  function renderPhone(of) {
+  function renderPhone(of, shownDays, cols) {
     const dayTitle = (iso) => (iso === today ? `${tr("Aujourd'hui")} · ` : '') + dayName(iso, { weekday: 'long', day: 'numeric', month: 'long' });
     // Semaine (agenda) : un « + » discret à côté de chaque jour ; Mois : un vrai bouton sous le jour choisi
     const dayBlock = (iso, list, compact = false) => `<section class="cal-agenda-day ${iso === today ? 'today' : ''}" data-day="${iso}">
@@ -430,22 +486,18 @@ B.pages.calendar = async (el, p) => {
         ${compact ? '' : `<button class="cal-add-day" data-new="${iso}">${icon('plus', 15)} ${tr('Ajouter ce jour-là')}</button>`}
       </section>`;
     if (view === 'week') {
-      const a = mondayOf(cursor);
       grid.className = 'cal-grid cal-agenda';
-      grid.innerHTML = [...Array(7)].map((_, i) => dayBlock(addDays(a, i), of(addDays(a, i)), true)).join('');
+      grid.innerHTML = shownDays.map((d) => dayBlock(d, of(d), true)).join('');
       return;
     }
-    const first = cursor.slice(0, 8) + '01';
-    const start = mondayOf(first);
-    const days = [];
-    for (let d = start; days.length < 42; d = addDays(d, 1)) { if (days.length % 7 === 0 && days.length && d.slice(0, 7) !== first.slice(0, 7)) break; days.push(d); }
+    const month = cursor.slice(0, 7);
     grid.className = 'cal-grid cal-phone-month';
-    grid.innerHTML = `<div class="cal-mini">${dows.map((x) => `<span class="cal-dow">${esc(x.slice(0, 1).toUpperCase())}</span>`).join('')}
-      ${days.map((d) => {
+    grid.innerHTML = `<div class="cal-mini">${cols.map((i) => `<span class="cal-dow">${esc(dows[i].slice(0, 1).toUpperCase())}</span>`).join('')}
+      ${shownDays.map((d) => {
         const list = of(d);
         const dots = [...new Set(list.map((x) => (x.late ? 'late' : x.kind)))].slice(0, 3).map((k) => `<i class="${k}"></i>`).join('');
         const label = dayName(d, { weekday: 'long', day: 'numeric', month: 'long' }) + (list.length ? ` · ${tr(list.length > 1 ? '{n} éléments' : '{n} élément', { n: list.length })}` : '');
-        return `<button class="cal-mday ${d.slice(0, 7) !== first.slice(0, 7) ? 'other' : ''} ${d === today ? 'today' : ''} ${d === selected ? 'sel' : ''}"
+        return `<button class="cal-mday ${d.slice(0, 7) !== month ? 'other' : ''} ${d === today ? 'today' : ''} ${d === selected ? 'sel' : ''}"
           data-pick="${d}" data-day="${d}" aria-label="${esc(label)}" aria-pressed="${d === selected}">${+d.slice(8)}<span class="cal-dots">${dots}</span></button>`;
       }).join('')}</div>
       ${dayBlock(selected, of(selected))}`;
@@ -457,11 +509,22 @@ B.pages.calendar = async (el, p) => {
     else { const d = new Date(cursor.slice(0, 8) + '01T00:00:00'); d.setMonth(d.getMonth() + n); cursor = isoDay(d); }
     if (phone && view === 'month') selected = cursor.slice(0, 7) === today.slice(0, 7) ? today : cursor;
     quick = null;
+    slide = n > 0 ? 'next' : 'prev';
     render();
   };
   $('.cal-prev', el).onclick = () => shift(-1);
   $('.cal-next', el).onclick = () => shift(1);
-  $('.cal-today', el).onclick = () => { cursor = selected = today; quick = null; render(); };
+  $('.cal-today', el).onclick = () => {
+    if (cursor !== today) slide = cursor < today ? 'next' : 'prev';
+    cursor = selected = today; quick = null; render();
+  };
+  // Samedi / Dimanche : masquer ou réafficher (retenu par projet sur l'appareil)
+  $$('[data-hide-day]', el).forEach((b) => (b.onclick = () => {
+    const k = b.dataset.hideDay;
+    hide[k] = !hide[k];
+    store.set(`cal-hide-${k}:${pid}`, hide[k]);
+    quick = null; render();
+  }));
   $$('.cal-views button', el).forEach((b) => (b.onclick = () => {
     view = b.dataset.cv; store.set(`cal-view:${pid}`, view);
     if (phone) cursor = selected;

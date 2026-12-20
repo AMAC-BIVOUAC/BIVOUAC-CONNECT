@@ -63,6 +63,9 @@
   --done-text: #1F7862;
   --late-bg: #FFE6B8;         /* « prévu hier » : jamais de rouge pour un retard */
   --late-text: #7A4E00;
+  --cal-head: #F8F4EF;        /* calendrier : en-tête des jours (v0.9.30) */
+  --cal-weekend: #FBF9F6;     /* calendrier : samedi, dimanche, tâche terminée */
+  --cal-other: #F9F6F1;       /* calendrier : jours d'un autre mois */
   --danger: #B9403C;          /* supprimer, erreur (blanc dessus = 5,6) */
   --danger-hover: #A33733;
   --danger-soft: #FCE8E7;
@@ -1124,10 +1127,10 @@ details.advanced[open] summary { margin-bottom: 10px; }
 .cal-nodate-list { display: flex; flex-direction: column; gap: var(--s-1); }
 
 /* Grille du mois et colonnes de la semaine */
-.cal-month, .cal-week { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); background: var(--card); border: 1px solid var(--line); border-radius: var(--r-lg); overflow: clip; }
+.cal-month, .cal-week { display: grid; grid-template-columns: repeat(var(--cal-cols, 7), minmax(0, 1fr)); background: var(--card); border: 1px solid var(--line); border-radius: var(--r-lg); overflow: clip; }
 .cal-dow { font-size: var(--fs-label); font-weight: var(--fw-label); color: var(--muted); padding: var(--s-2) var(--s-2) 6px; text-transform: uppercase; letter-spacing: .05em; border-bottom: 1px solid var(--line); }
 .cal-cell { container-type: inline-size; position: relative; min-height: 100px; padding: 6px; border-right: 1px solid var(--line); border-bottom: 1px solid var(--line); min-width: 0; cursor: pointer; transition: background .12s; }
-.cal-month .cal-cell:nth-child(7n), .cal-week .cal-cell:nth-child(7n) { border-right: 0; }
+.cal-month .cal-cell.end, .cal-week .cal-cell.end { border-right: 0; } /* dernière colonne affichée (le week-end peut être masqué, v0.9.30) */
 .cal-cell.weekend { background: var(--bg); }
 .cal-cell.other { background: var(--bg); }
 .cal-cell.other .cal-day { color: var(--muted); font-weight: var(--fw-text); }
@@ -1199,7 +1202,7 @@ details.advanced[open] summary { margin-bottom: 10px; }
 .cal2.is-phone .cal-filters select { flex: 1; max-width: 70%; }
 .cal2.is-phone .cal-main, .cal2.is-phone.side-open .cal-main { grid-template-columns: minmax(0, 1fr); }
 .cal2.is-phone .cal-nodate { position: static; order: -1; }
-.cal-mini { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 2px; background: var(--card); border: 1px solid var(--line); border-radius: var(--r-lg); padding: 6px; }
+.cal-mini { display: grid; grid-template-columns: repeat(var(--cal-cols, 7), minmax(0, 1fr)); gap: 2px; background: var(--card); border: 1px solid var(--line); border-radius: var(--r-lg); padding: 6px; }
 .cal-mini .cal-dow { border: 0; text-align: center; padding: 4px 0; }
 .cal-mday { font: inherit; font-size: var(--fs-text); font-weight: var(--fw-strong); color: var(--text); background: none; border: 0; border-radius: var(--r-md);
   height: 46px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; cursor: pointer; min-width: 0; padding: 0; }
@@ -1220,6 +1223,104 @@ details.advanced[open] summary { margin-bottom: 10px; }
   border-radius: var(--r-md); min-height: var(--touch); display: flex; align-items: center; justify-content: center; gap: 6px; cursor: pointer; }
 .cal-agenda-day header { display: flex; align-items: center; justify-content: space-between; gap: var(--s-2); }
 .cal-agenda .cal-add-day { width: var(--touch); flex: none; border-color: transparent; }
+
+/* ---------- Calendrier premium (v0.9.30, 20/12, Apo : « un calendrier ultra premium » + masquer samedi / dimanche) ----------
+   Titre « Mois année » en grand, flèches rondes, grille en carte avec en-tête des jours teinté, week-end légèrement grisé,
+   jour d'aujourd'hui marqué (case teintée + trait orange dessiné en haut + rond plein), cartes typées par un liseré de couleur
+   (tâche violet, événement pétrole, étape orange), survol qui soulève la carte, mois suivant qui glisse. Tout en jetons. */
+.cal-bar { margin-bottom: var(--s-4); }
+.cal-title { font-size: var(--fs-title); font-weight: var(--fw-title); color: var(--title-page); letter-spacing: var(--ls-title); min-width: 0; white-space: nowrap; margin: 0 var(--s-3) 0 var(--s-2); }
+.cal-title .cal-month-name { display: inline-block; }
+.cal-title .cal-month-name::first-letter { text-transform: uppercase; }
+.cal-title .cal-year { color: var(--muted); font-weight: var(--fw-strong); }
+.cal-prev, .cal-next { width: 36px; height: 36px; border-radius: var(--r-round); background: var(--card); border: 1px solid var(--line); box-shadow: var(--shadow-xs); color: var(--title-info); }
+.cal-prev:hover, .cal-next:hover { border-color: var(--line-strong); color: var(--text); }
+.cal-today { border-radius: var(--r-round); }
+.cal-tools .seg { min-height: 36px; }
+/* Samedi / Dimanche : œil ouvert = affiché, œil barré = masqué (le compteur dit ce qui est caché dans la période) */
+.cal-wkend button { gap: 6px; padding: 6px 12px; }
+.cal-wkend button .ico { display: inline-block; }
+.cal-wkend button.off { color: var(--muted); background: var(--bg); }
+.cal-wkend button.off span { text-decoration: line-through; text-decoration-thickness: 1px; }
+.cal-wkend button:not(.off) { color: var(--title-info); }
+.cal-hidden-n { font-size: var(--fs-label); font-weight: var(--fw-title); min-width: 18px; height: 18px; padding: 0 5px; border-radius: var(--r-round);
+  background: var(--action); color: var(--card); display: inline-grid; place-items: center; font-variant-numeric: tabular-nums; }
+.cal-wkend-row { display: none; }
+.cal-wkend .wk-short { display: none; }
+/* Pas la place pour « Samedi » / « Dimanche » en entier : « Sam. » / « Dim. » (le titre du bouton dit tout) */
+@media (max-width: 1700px) { .cal-wkend .wk-full { display: none; } .cal-wkend .wk-short { display: inline; } }
+
+/* Grille */
+.cal-month, .cal-week { border-color: var(--line); box-shadow: var(--shadow); }
+.cal-dow { font-family: var(--font); letter-spacing: var(--ls-label); padding: 10px var(--s-3) 9px; background: var(--cal-head); border-right: 1px solid var(--line); }
+.cal-dow.end { border-right: 0; }
+.cal-dow.weekend { color: var(--muted); }
+.cal-cell { min-height: 116px; padding: var(--s-2); transition: background-color var(--dur-fast) var(--ease-out), box-shadow var(--dur-quick) var(--ease-out); }
+.cal-cell.weekend { background: var(--cal-weekend); }
+.cal-cell.other { background: var(--cal-other); }
+.cal-cell.other .cal-items { opacity: .8; }
+.cal-cell:hover { background: var(--tint); }
+.cal-cell.today { background: var(--tint); box-shadow: inset 0 3px 0 var(--orange); }
+.cal-cell-head { min-height: 28px; margin-bottom: var(--s-1); }
+.cal-day { font-family: var(--font); font-variant-numeric: tabular-nums; min-width: 28px; height: 28px; font-size: var(--fs-small); }
+.cal-cell.past:not(.today) .cal-day { color: var(--muted); font-weight: var(--fw-strong); }
+.cal-cell.today .cal-day { box-shadow: var(--btn-sheen), var(--btn-shadow); }
+.cal-week .cal-cell.week { min-height: 460px; padding: var(--s-3) var(--s-2); }
+.cal-week .cal-cell-head { flex-direction: column; align-items: center; gap: 2px; min-height: 0; margin-bottom: var(--s-3); padding: 0 var(--s-1); }
+.cal-week .cal-day { font-size: var(--fs-title-sm); min-width: 40px; height: 40px; }
+.cal-week .cal-cell.today .cal-dow-name { color: var(--title-decide); }
+/* « + Nouveau » : une pastille pétrole douce qui apparaît au survol de la case */
+.cal-new { top: var(--s-2); right: var(--s-2); border: 0; background: var(--teal-soft); border-radius: var(--r-round); padding: 3px 9px 3px 6px; transform: translateY(-2px);
+  transition: opacity var(--dur-fast) var(--ease-out), transform var(--dur-quick) var(--ease-spring); }
+.cal-cell:hover .cal-new, .cal-new:focus-visible { transform: none; }
+.cal-week .cal-new { top: var(--s-3); }
+.cal-items { gap: 5px; }
+.cal-more { border-radius: var(--r-sm); padding: 3px 6px; }
+.cal-more:hover { background: var(--teal-soft); }
+
+/* Cartes : liseré de couleur selon le type, ombre légère, soulevées au survol */
+.cal-card { border-radius: var(--r-sm); padding: 6px 8px 6px 10px; gap: 7px; box-shadow: inset 3px 0 0 var(--task), var(--shadow-xs);
+  transition: transform var(--dur-quick) var(--ease-spring), box-shadow var(--dur-quick) var(--ease-out), border-color var(--dur-fast) var(--ease-out); }
+.cal-card.event { border-left: 1px solid var(--line); box-shadow: inset 3px 0 0 var(--teal), var(--shadow-xs); }
+.cal-card.milestone { border-left: 1px solid var(--wait-line); box-shadow: inset 3px 0 0 var(--orange), var(--shadow-xs); }
+.cal-card.done { box-shadow: inset 3px 0 0 var(--done); background: var(--cal-weekend); }
+.cal-card.late { box-shadow: inset 3px 0 0 var(--late-text), var(--shadow-xs); }
+@media (hover: hover) and (pointer: fine) {
+  .cal-card:hover { transform: translateY(-1px); border-color: var(--line-strong); box-shadow: inset 3px 0 0 var(--task), var(--shadow-hover); }
+  .cal-card.event:hover { box-shadow: inset 3px 0 0 var(--teal), var(--shadow-hover); }
+  .cal-card.milestone:hover { box-shadow: inset 3px 0 0 var(--orange), var(--shadow-hover); }
+  .cal-card.done:hover { box-shadow: inset 3px 0 0 var(--done), var(--shadow-hover); }
+  .cal-card.late:hover { box-shadow: inset 3px 0 0 var(--late-text), var(--shadow-hover); }
+}
+.cal-card-t b { display: inline-block; font-variant-numeric: tabular-nums; background: var(--teal-soft); border-radius: var(--r-sm); padding: 0 4px; margin-right: 2px; }
+.cal-card.big { padding: 10px 12px 10px 14px; }
+.cal-ghost { transform-origin: top left; }
+.cal-card.dragging { transform: none; }
+
+/* Sans date : même carte que la grille */
+.cal-nodate { box-shadow: var(--shadow); border-color: var(--line); padding: var(--s-4); }
+.cal-nodate h4 { font-size: var(--fs-strong); }
+
+/* Le mois (ou la semaine) suivant glisse depuis la droite, le précédent depuis la gauche */
+@keyframes cal-in-next { from { opacity: 0; transform: translateX(18px); } }
+@keyframes cal-in-prev { from { opacity: 0; transform: translateX(-18px); } }
+.cal-grid.cal-in-next { animation: cal-in-next var(--dur-page) var(--ease-out) backwards; }
+.cal-grid.cal-in-prev { animation: cal-in-prev var(--dur-page) var(--ease-out) backwards; }
+.no-anim .cal-grid, .no-anim .cal-card, .no-anim .cal-new { animation: none; transition: none; }
+.no-anim .cal-card:hover { transform: none; }
+@media (prefers-reduced-motion: reduce) { .cal-grid { animation: none; } .cal-card:hover { transform: none; } }
+
+/* Téléphone : titre plus petit, Samedi / Dimanche dans le panneau des filtres */
+.cal2.is-phone .cal-title { font-size: var(--fs-strong); min-width: 0; }
+.cal2.is-phone .cal-mini .cal-dow { background: none; border: 0; padding: 4px 0; }
+.cal2.is-phone .cal-prev, .cal2.is-phone .cal-next { width: var(--touch); height: var(--touch); }
+.cal2.is-phone .cal-wkend-bar { display: none; }
+.cal2.is-phone .cal-wkend-row { white-space: nowrap; display: flex; align-items: center; justify-content: space-between; gap: var(--s-2); font-size: var(--fs-small); color: var(--muted); font-weight: var(--fw-strong); }
+.cal2.is-phone .cal-wkend-row .seg { flex: none; }
+.cal2.is-phone .cal-wkend button { min-height: var(--touch); }
+.cal2.is-phone .cal-mini { box-shadow: var(--shadow); }
+.cal-mday { font-variant-numeric: tabular-nums; }
+.cal-agenda-day.today h4 { color: var(--title-decide); }
 
 /* Pastilles « À venir » (Aujourd'hui) */
 .cal-chip { display: flex; align-items: center; gap: 4px; width: 100%; font: inherit; font-size: var(--fs-label); text-align: left; border: 0; border-left: 3px solid; border-radius: var(--r-sm); padding: 3px 6px; margin-top: 3px; cursor: pointer; white-space: nowrap; overflow: hidden; min-width: 0; }
