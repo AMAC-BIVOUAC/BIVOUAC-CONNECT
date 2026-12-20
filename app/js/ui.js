@@ -153,10 +153,12 @@ B.toast = (text, { type = 'info', actions = null, timeout = 5000 } = {}) => {
     t.appendChild(row);
   }
   const close = h(`<button class="toast-close">${icon('x', 14)}</button>`);
-  close.onclick = () => t.remove();
+  // Sortie en glissant (passe premium, 20/12) ; retiré pour de bon après l'animation
+  const bye = () => { if (!t.isConnected || t.classList.contains('pm-out')) return; t.classList.add('pm-out'); setTimeout(() => t.remove(), 200); };
+  close.onclick = bye;
   t.appendChild(close);
   $('#toasts').appendChild(t);
-  if (timeout) setTimeout(() => t.remove(), timeout);
+  if (timeout) setTimeout(bye, timeout);
   return t;
 };
 B.error = (err) => {

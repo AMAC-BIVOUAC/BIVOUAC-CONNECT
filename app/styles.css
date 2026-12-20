@@ -9,6 +9,11 @@
 @font-face { font-family: 'Montserrat'; font-weight: 600; src: url(fonts/montserrat-latin-600-normal.woff2) format('woff2'); }
 @font-face { font-family: 'Montserrat'; font-weight: 700; src: url(fonts/montserrat-latin-700-normal.woff2) format('woff2'); }
 @font-face { font-family: 'Montserrat'; font-weight: 800; src: url(fonts/montserrat-latin-800-normal.woff2) format('woff2'); }
+/* Inter (licence OFL, fonts/OFL-Inter.txt) : texte courant depuis la passe premium (20/12, Apo), comme la vitrine */
+@font-face { font-family: 'Inter'; font-weight: 400; font-display: swap; src: url(fonts/inter-latin-400-normal.woff2) format('woff2'); }
+@font-face { font-family: 'Inter'; font-weight: 500; font-display: swap; src: url(fonts/inter-latin-500-normal.woff2) format('woff2'); }
+@font-face { font-family: 'Inter'; font-weight: 600; font-display: swap; src: url(fonts/inter-latin-600-normal.woff2) format('woff2'); }
+@font-face { font-family: 'Inter'; font-weight: 700; font-display: swap; src: url(fonts/inter-latin-700-normal.woff2) format('woff2'); }
 
 :root {
   /* ===== CHARTE (REFONTE.md, section 1) =====
@@ -106,8 +111,11 @@
   --mint-ring: rgba(94, 205, 181, .35);
   --orange-ring: rgba(242, 140, 40, .25);
   --orange-ring-0: rgba(242, 140, 40, 0);
-  --shadow: 0 1px 2px rgba(14, 42, 59, .05), 0 6px 18px rgba(14, 42, 59, .06);  /* la seule ombre des cartes */
-  --shadow-pop: 0 12px 32px rgba(14, 42, 59, .2);                                 /* ce qui flotte : menus, fenêtres */
+  /* Ombres en couches (passe premium, 20/12) : un liseré très fin + une ombre douce et large, teintées nuit */
+  --shadow: 0 0 0 1px rgba(14, 42, 59, .045), 0 1px 2px rgba(14, 42, 59, .05), 0 8px 24px -8px rgba(14, 42, 59, .10);  /* la seule ombre des cartes */
+  --shadow-hover: 0 0 0 1px rgba(14, 42, 59, .06), 0 2px 4px rgba(14, 42, 59, .05), 0 14px 32px -10px rgba(14, 42, 59, .18); /* carte qu'on survole */
+  --shadow-xs: 0 1px 2px rgba(14, 42, 59, .07);                                   /* boutons blancs, segments */
+  --shadow-pop: 0 0 0 1px rgba(14, 42, 59, .06), 0 6px 16px rgba(14, 42, 59, .08), 0 24px 56px -12px rgba(14, 42, 59, .28); /* ce qui flotte : menus, fenêtres */
 
   /* Texte : Montserrat seule */
   --fs-label: 0.75rem;           /* étiquette, minimum absolu */
@@ -189,6 +197,28 @@
   --scene-debug: #00E5FF;     /* page de test : cadres des calques et pivots */
   --amb-chip: rgba(255, 253, 248, .88);  /* pastille claire sous un titre posé sur le décor */
   --amb-chip-line: rgba(14, 42, 59, .12);
+
+  /* ===== Passe premium (v0.9.26, 20/12, Apo) — bloc « PASSE PREMIUM » en fin de fichier ===== */
+  --font-text: 'Inter', 'Segoe UI', system-ui, -apple-system, sans-serif; /* texte courant ; --font (Montserrat) = titres, étiquettes, logo */
+  --fw-body: 400;             /* texte courant en Inter */
+  --ls-title: -0.022em;       /* titres de page en Montserrat : un peu serrés */
+  --ls-tight: -0.011em;       /* titres de carte, boutons */
+  --ease-out: cubic-bezier(.16, 1, .3, 1);   /* sortie douce (survols, entrées de page) */
+  --dur-fast: .14s;           /* survols, couleurs */
+  --dur-page: .34s;           /* entrée d'une page, d'une fenêtre */
+  --stagger: 38ms;            /* décalage entre les blocs qui entrent */
+  --btn-sheen: inset 0 1px 0 rgba(255, 255, 255, .16);                                  /* reflet en haut d'un bouton plein */
+  --btn-shadow: 0 1px 2px rgba(122, 62, 16, .22), 0 4px 12px -2px rgba(180, 86, 10, .28); /* ombre d'un bouton orange */
+  --btn-shadow-hover: 0 2px 4px rgba(122, 62, 16, .24), 0 8px 20px -4px rgba(180, 86, 10, .38);
+  --teal-shadow: 0 1px 2px rgba(11, 94, 114, .25), 0 4px 12px -2px rgba(18, 128, 154, .3); /* bouton Envoyer */
+  --sel-bg: rgba(18, 128, 154, .2);          /* texte sélectionné */
+  --scroll-thumb: rgba(14, 42, 59, .2);      /* barres de défilement fines */
+  --scroll-thumb-navy: rgba(255, 255, 255, .18);
+  --backdrop-blur: blur(6px) saturate(120%); /* derrière une fenêtre */
+  --hover-wash: rgba(14, 42, 59, .04);       /* survol d'une ligne */
+  --login-veil-top: rgba(8, 24, 36, .82);     /* écran de connexion : voile nuit derrière le logo et la phrase */
+  --login-veil-mid: rgba(8, 24, 36, .25);
+  --login-veil-end: rgba(8, 24, 36, 0);
 }
 
 * { box-sizing: border-box; }
@@ -3362,8 +3392,7 @@ body.guest-project #project-nav, .project.guest-view .atelier-link, .project.gue
   .composer-row > .send, .dm-compose-row > [type="submit"] { margin-left: auto; }
   .dm-compose-row { gap: var(--s-1); background: var(--bg); border: 1px solid var(--line); border-radius: var(--r-lg); padding: 6px 8px; }
   .dm-compose-row:focus-within { border-color: var(--teal); background: var(--card); }
-  .dm-compose-row:has(textarea:focus-visible) { outline: 2px solid var(--focus); outline-offset: 2px; }
-  .dm-compose-row > textarea { border: 0; background: none; box-shadow: none; padding: 8px 4px; font-size: var(--fs-touch); }
+    .dm-compose-row > textarea { border: 0; background: none; box-shadow: none; padding: 8px 4px; font-size: var(--fs-touch); }
   .dm-compose-row > textarea:focus-visible { outline: 0; }
   .dm-compose-row .icon-btn { width: var(--touch); min-width: var(--touch); padding: 0; }
   .dm-compose > small { display: none; } /* « 10 fichiers maximum » : rappelé par un message si on dépasse */
@@ -3591,4 +3620,149 @@ body.lvl-debutant .lvl-adv { display: none !important; }
 @media (max-width: 760px), (pointer: coarse) and (max-width: 1100px), (pointer: coarse) and (max-height: 500px) {
   .admin-signup { flex-direction: column; align-items: stretch; }
   .admin-signup > * { min-width: 0; }
+}
+
+/* =====================================================================
+   PASSE PREMIUM (v0.9.26, 20/12, Apo : « une app fluide, pro, digne d'un abonnement »)
+   Toute l'app SAUF la scène animée d'Aujourd'hui (campement.js : jamais touchée ici).
+   1. Typo : Inter pour le texte (comme la vitrine), Montserrat pour titres, étiquettes et logo.
+   2. Surfaces : ombres en couches (jetons --shadow*), barres de défilement fines, sélection teintée.
+   3. États : survol, appui (léger enfoncement), focus doux sur les champs ; transitions courtes partout.
+   4. Mouvements : entrée des pages (fondu + blocs qui montent en cascade, app.js `pageEnter`), fenêtres,
+      menus, messages (toasts) qui entrent et sortent. Tout se coupe avec .no-anim et prefers-reduced-motion.
+   Les règles « survol / transition » sont dans :where() (aucune priorité) : un réglage existant l'emporte toujours.
+   ===================================================================== */
+
+/* ---------- 1. Typographie ---------- */
+body { font-family: var(--font-text); font-weight: var(--fw-body); text-rendering: optimizeLegibility; -moz-osx-font-smoothing: grayscale; }
+h1, h2, h3, h4, .card-label, .col-head, .search-group, .channels-title, .online-title, .wordmark, .proj-label { font-family: var(--font); }
+h1 { letter-spacing: var(--ls-title); }
+h2, h3, h4 { letter-spacing: var(--ls-tight); }
+.btn, .tabs a, .seg button { letter-spacing: var(--ls-tight); }
+.unread-badge, .card-label .n, .online-count, .msg-head .time, .ltime, .who-chip small, .chip-date, .chip-late, .rec-time, .vrec-time { font-variant-numeric: tabular-nums; }
+::selection { background: var(--sel-bg); }
+
+/* ---------- 2. Surfaces ---------- */
+* { scrollbar-width: thin; scrollbar-color: var(--scroll-thumb) transparent; }
+#sidebar, #sidebar *, .channels, .channels * { scrollbar-color: var(--scroll-thumb-navy) transparent; }
+#topbar { box-shadow: inset 0 -1px 0 var(--navy-2); }
+.tabs { box-shadow: var(--shadow-xs); position: relative; z-index: 1; }
+.btn:not(.primary):not(.navy):not(.danger):not(.link):not(.dashed) { box-shadow: var(--shadow-xs); }
+.btn:not(.primary):not(.navy):not(.danger):not(.link):hover { border-color: var(--line-strong); }
+.btn.primary { box-shadow: var(--btn-sheen), var(--btn-shadow); }
+.btn.primary:hover:not(:disabled) { box-shadow: var(--btn-sheen), var(--btn-shadow-hover); }
+.btn.navy, .btn.danger { box-shadow: var(--btn-sheen), var(--shadow-xs); }
+.composer .send { box-shadow: var(--btn-sheen), var(--teal-shadow); }
+.nav a.active { box-shadow: var(--btn-sheen), var(--btn-shadow); }
+.seg { box-shadow: var(--shadow-xs); border: 1px solid var(--line); }
+.composer-row { transition: border-color var(--dur-fast) var(--ease-out), background-color var(--dur-fast) var(--ease-out), box-shadow var(--dur-quick) var(--ease-out); }
+.composer-row:focus-within, .dm-compose-row:focus-within { box-shadow: 0 0 0 3px var(--teal-ring), var(--shadow-xs); }
+/* Zones d'écriture : l'anneau doux remplace le double contour (bordure pétrole + anneau = focus bien visible) */
+.composer-row:has(textarea:focus-visible), .dm-compose-row:has(textarea:focus-visible) { outline: none; }
+/* Champs : anneau doux au focus (le contour pétrole reste) */
+:where(input:not([type=checkbox]):not([type=radio]):not([type=range]), textarea, select):focus { outline: none; box-shadow: 0 0 0 3px var(--teal-ring); }
+:where(input, textarea, select)::placeholder { color: var(--muted); opacity: .8; }
+/* Lignes de message : survol plus doux, commandes ⋯ seulement au survol à la souris (toujours là au toucher et au clavier) */
+.msg:hover { background: var(--hover-wash); }
+@media (hover: hover) and (pointer: fine) {
+  .msg .msg-tools, .dm-msg .dm-tools { opacity: 0; transition: opacity var(--dur-fast) var(--ease-out); }
+  .msg:hover .msg-tools, .msg:focus-within .msg-tools, .dm-msg:hover .dm-tools, .dm-msg:focus-within .dm-tools,
+  .msg-tools:has(.msg-actions:not([hidden])), .dm-tools:has(.dm-actions:not([hidden])) { opacity: 1; }
+}
+/* Cartes qu'on clique : elles se soulèvent un peu au survol */
+@media (hover: hover) and (pointer: fine) {
+  .task-card:hover, .door:hover, .proj-card:hover, .note-card:hover { box-shadow: var(--shadow-hover); }
+}
+/* Fenêtre : voile flouté derrière (pas avec « réduire la transparence ») */
+#modal-backdrop { backdrop-filter: var(--backdrop-blur); -webkit-backdrop-filter: var(--backdrop-blur); }
+@media (prefers-reduced-transparency: reduce) { #modal-backdrop { backdrop-filter: none; -webkit-backdrop-filter: none; } }
+
+/* ---------- 3. États : transitions courtes partout, léger enfoncement à l'appui ---------- */
+/* (pas sur un élément dont la couleur est posée en direct : aperçu de couleur, carré d'un projet — il change tout de suite) */
+:where(a, button, .btn, .icon-btn, .nav a, .space, .nav-add, .online-person, .tabs a, .seg button, .pop-item, .who-chip,
+  .channels a, .add-channel, .task-card, .door, .chip, .t-label, input, textarea, select, .msg, .read-indicator):not([style*="background"]) {
+  transition: background-color var(--dur-fast) var(--ease-out), color var(--dur-fast) var(--ease-out), border-color var(--dur-fast) var(--ease-out),
+    box-shadow var(--dur-quick) var(--ease-out), transform var(--dur-quick) var(--ease-spring), opacity var(--dur-fast) var(--ease-out);
+}
+:where(.btn, .icon-btn, .seg button, .who-chip, .create-btn, .composer .send, .t-finish):active:not(:disabled) { transform: scale(.96); }
+:where(.nav a, .space, .channels a, .pop-item, .online-person):active { transform: scale(.985); }
+
+/* ---------- 4. Mouvements ---------- */
+@keyframes pm-fade { from { opacity: 0; } }
+@keyframes pm-rise { from { opacity: 0; transform: translateY(10px); } }
+@keyframes pm-pop { from { opacity: 0; transform: translateY(-4px) scale(.97); } }
+@keyframes pm-modal { from { opacity: 0; transform: translateY(12px) scale(.97); } }
+@keyframes pm-toast-in { from { opacity: 0; transform: translateY(12px) scale(.96); } }
+@keyframes pm-toast-out { to { opacity: 0; transform: translateX(24px); } }
+@keyframes pm-tab { from { background-size: 0 3px; } }
+/* Entrée d'une page (app.js, pageEnter) : fondu ; ses blocs montent l'un après l'autre (« fill: backwards » : rien ne reste après) */
+.pm-enter { animation: pm-fade var(--dur-page) var(--ease-out) backwards; }
+.pm-enter > .pm-rise { animation: pm-rise calc(var(--dur-page) + .1s) var(--ease-out) backwards; animation-delay: calc(var(--i, 0) * var(--stagger)); }
+/* Onglet choisi : le trait orange se dessine depuis le centre (même place que l'ancien liseré) */
+.tabs a.on { border-bottom-color: transparent; background: linear-gradient(var(--orange), var(--orange)) no-repeat center bottom / calc(100% - 20px) 3px;
+  animation: pm-tab var(--dur-page) var(--ease-out) backwards; }
+/* Fenêtres, menus, panneaux, messages */
+#modal-backdrop:not(.hidden) { animation: pm-fade var(--dur-quick) var(--ease-out); }
+@media (min-width: 761px) and (pointer: fine) { #modal { animation: pm-modal var(--dur-page) var(--ease-spring); } }
+.pop-menu, .dropdown, .bell-panel, .pins-pop, .msg-ctx:not(.sheet) { animation: pm-pop var(--dur-quick) var(--ease-out); transform-origin: top center; }
+.toast { animation: pm-toast-in var(--dur-page) var(--ease-spring); }
+.toast.pm-out { animation: pm-toast-out var(--dur-quick) var(--ease-out) forwards; pointer-events: none; }
+/* Réglage « Animations » coupé : aucune entrée (la règle « réduire les animations » plus haut s'applique aussi) */
+.no-anim .pm-enter, .no-anim .pm-enter > .pm-rise, .no-anim .tabs a.on, .no-anim #modal-backdrop, .no-anim #modal,
+.no-anim .pop-menu, .no-anim .dropdown, .no-anim .bell-panel, .no-anim .pins-pop, .no-anim .msg-ctx, .no-anim .toast { animation: none; }
+.no-anim :where(.btn, .icon-btn, .seg button, .who-chip, .create-btn, .composer .send, .t-finish, .nav a, .space, .channels a, .pop-item, .online-person):active { transform: none; }
+
+/* ---------- 5. Alignements et cohérence (relevés à la passe premium) ---------- */
+/* Messages des salons : la classe .msg servait aussi aux petits messages de formulaire (12 px gris) → texte lisible */
+.messages .msg { font-size: var(--fs-text); color: var(--text); margin: 0; }
+.messages .msg-text { line-height: 1.6; }
+.dm-bubble { font-size: var(--fs-text); }
+/* Messages privés : même zone d'écriture que les salons (un cadre arrondi, Envoyer carré pétrole) */
+.dm-compose-row { align-items: flex-end; background: var(--bg); border: 1px solid var(--line); border-radius: var(--r-lg); padding: 6px 8px;
+  transition: border-color var(--dur-fast) var(--ease-out), background-color var(--dur-fast) var(--ease-out), box-shadow var(--dur-quick) var(--ease-out); }
+.dm-compose-row:focus-within { border-color: var(--teal); background: var(--card); }
+.dm-compose-row textarea { border: 0; background: none; box-shadow: none; padding: 8px 4px; min-height: var(--touch); }
+.dm-compose-row textarea:focus, .dm-compose-row textarea:focus-visible { box-shadow: none; outline: 0; }
+.dm-compose-row .btn.primary[type=submit] { background: var(--teal); border-color: var(--teal); width: 38px; height: 38px; padding: 0; flex: none;
+  box-shadow: var(--btn-sheen), var(--teal-shadow); }
+.dm-compose-row .btn.primary[type=submit]:hover { background: var(--teal-dark); border-color: var(--teal-dark); }
+.dm-compose > small { padding-left: var(--s-2); }
+/* Colonne de gauche : photos cerclées de nuit (le cercle blanc faisait un arc), pastille de non-lus bien en haut à droite */
+#sidebar .avatar { box-shadow: 0 0 0 2px var(--navy); }
+#sidebar .av-badge { top: -6px; right: -8px; }
+.online-title .presence { flex: none; }
+/* Tâches : une seule hauteur pour toute la barre d'outils (Trier, Afficher terminées, vues, + Tâche) */
+@media (min-width: 761px) {
+  .tasks-head { gap: var(--s-3); flex-wrap: wrap; }
+  .tasks-head > .btn { min-height: 38px; }
+  .tasks-head .seg { min-height: 38px; padding: 2px; align-items: stretch; }
+  .tasks-head .seg button { padding-top: 0; padding-bottom: 0; }
+}
+/* Cases et boutons radio natifs aux couleurs de l'app */
+input[type=checkbox], input[type=radio], input[type=range], progress { accent-color: var(--teal); }
+/* « Les prochains pas » / « À faire de votre côté » : la carte principale domine par l'élévation, plus par un gros trait */
+.main-card { border-width: 1px; box-shadow: var(--shadow-hover); }
+/* Écran de connexion : le camp de nuit peint (comme la vitrine), un voile nuit en haut pour le logo, entrée en douceur */
+.login-banner { object-position: 50% 70%; animation: pm-fade .9s var(--ease-out) backwards; }
+.login-art::before { content: ''; position: absolute; inset: 0; z-index: 1; pointer-events: none;
+  background: linear-gradient(to bottom, var(--login-veil-top) 0%, var(--login-veil-mid) 45%, var(--login-veil-end) 70%); }
+.login-brand { z-index: 2; }
+.login-brand > * { animation: pm-rise .7s var(--ease-out) backwards; }
+.login-brand > :nth-child(2) { animation-delay: .12s; }
+.login-card { animation: pm-rise .6s var(--ease-out) .08s backwards; }
+.login-card h1 { font-size: var(--fs-title); }
+.login-card form .btn.primary { min-height: var(--touch); font-size: var(--fs-text); }
+.no-anim .login-banner, .no-anim .login-brand > *, .no-anim .login-card { animation: none; }
+/* Documents : barre de recherche, types, tri et affichage à la même hauteur et dans la même taille de texte */
+.docs-tools .docs-search, .docs-tools .pill-select, .docs-tools .seg { height: 40px; }
+.docs-tools .seg { padding: 2px; align-items: stretch; }
+.docs-search input { font-size: var(--fs-small); font-weight: var(--fw-body); color: var(--text); }
+.docs-search { border-color: var(--line); box-shadow: var(--shadow-xs); }
+.docs-search:focus-within { outline: none; border-color: var(--teal); box-shadow: 0 0 0 3px var(--teal-ring); }
+.pill-select { font-size: var(--fs-small); border-radius: var(--r-md); box-shadow: var(--shadow-xs); }
+.docs-bar-actions .link { font-size: var(--fs-small); }
+/* Fenêtre moyenne (761-1100 px) : la conversation privée est étroite, le cadre de la zone d'écriture prend moins de place */
+@media (min-width: 761px) and (max-width: 1100px) {
+  .dm-compose { padding-left: var(--s-2); padding-right: var(--s-2); }
+  .dm-compose-row { padding-left: var(--s-1); padding-right: var(--s-1); }
 }

@@ -22,6 +22,22 @@ function loginMsg(text, isError = false) {
 // ---------------------------------------------------------------------
 
 let routing = 0;
+
+// Passe premium (20/12, Apo) : entrée douce de chaque page. La page apparaît en fondu, ses blocs montent l'un après
+// l'autre (styles.css, bloc « PASSE PREMIUM »). Dans le même projet, seul l'onglet bouge (l'en-tête reste en place).
+// Aujourd'hui : fondu des cartes seulement, la scène animée n'est jamais touchée. Coupé par .no-anim et reduced-motion (CSS).
+let enteredProject = null;
+function pageEnter(view, sameProject) {
+  const target = sameProject ? view.querySelector('#tab') : view.querySelector(':scope > .page, :scope > .project');
+  if (!target) return;
+  target.classList.remove('pm-enter');
+  void target.offsetWidth; // relance l'animation si l'élément est réutilisé
+  target.classList.add('pm-enter');
+  if (target.matches('.today, .project')) return; // Aujourd'hui (scène) et projet entier : fondu seul
+  [...target.children].filter((c) => !c.matches('.hidden, script, template') && !['fixed', 'sticky'].includes(getComputedStyle(c).position))
+    .slice(0, 8).forEach((c, i) => { c.style.setProperty('--i', i); c.classList.add('pm-rise'); });
+}
+
 B.route = async () => {
   if (!B.me) return;
   const id = ++routing;
@@ -37,7 +53,8 @@ B.route = async () => {
     if (page === 'p') await B.pages.project(view, params);
     else if (B.pages[page]) await B.pages[page](view, params);
     else await B.pages.home(view, []);
-    if (id === routing) { paintIcons(view); B.paintUnread(); }
+    if (id === routing) { paintIcons(view); B.paintUnread(); pageEnter(view, page === 'p' && params[0] === enteredProject); }
+    enteredProject = page === 'p' ? params[0] : null;
   } catch (err) {
     B.error(err);
   }
