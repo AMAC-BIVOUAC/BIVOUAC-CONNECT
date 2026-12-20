@@ -3771,3 +3771,51 @@ input[type=checkbox], input[type=radio], input[type=range], progress { accent-co
   .dm-compose { padding-left: var(--s-2); padding-right: var(--s-2); }
   .dm-compose-row { padding-left: var(--s-1); padding-right: var(--s-1); }
 }
+
+/* =====================================================================
+   Documents façon drive (v0.9.28, 20/12, Apo) : sélection multiple (case .doc-sel + barre .docs-bulk, la même que
+   Tâches), envoi d'un dossier (barre d'avancement .doc-progress), même nom (.conflict-opts), corbeille avec les
+   dossiers supprimés (.trash-folder, contenu dépliable .trash-content).
+   ===================================================================== */
+.doc-table .sel-col { width: 36px; padding-right: 0; }
+.doc-table tr.selected td { background: var(--teal-soft); }
+.doc-card .doc-sel { position: absolute; top: var(--s-2); left: var(--s-2); z-index: 1; }
+.doc-card.selected { border-color: var(--link); background: var(--teal-soft); box-shadow: 0 0 0 1px var(--link); }
+.doc-card:not(.selected) .doc-sel { opacity: 0; transition: opacity var(--dur-fast) var(--ease-out); }
+.doc-card:hover .doc-sel, .doc-card:focus-within .doc-sel, .doc-view.has-sel .doc-card .doc-sel { opacity: 1; }
+.docs-bulk { margin-top: var(--s-3); }
+.doc-progress { display: flex; align-items: center; gap: var(--s-3); flex-wrap: wrap; margin: var(--s-3) 0 0; padding: var(--s-2) var(--s-3);
+  border: 1px solid var(--line); border-radius: var(--r-md); background: var(--card); font-size: var(--fs-small); color: var(--title-info); }
+.doc-progress[hidden] { display: none; }
+.doc-progress > span { flex: 1 1 240px; min-width: 0; overflow-wrap: anywhere; }
+.doc-progress progress { flex: 1 1 160px; accent-color: var(--link); height: 8px; }
+.doc-view.drop-over { outline-offset: -4px; }
+.drop-zone .pick-dir-wrap[hidden] { display: none; }
+.conflict-opts { display: flex; flex-direction: column; gap: var(--s-2); margin: var(--s-3) 0; }
+.conflict-opt { font: inherit; text-align: left; display: flex; flex-direction: column; gap: 2px; padding: var(--s-3);
+  border: 1px solid var(--line-strong); border-radius: var(--r-md); background: var(--card); color: var(--text); cursor: pointer; }
+.conflict-opt b { font-weight: var(--fw-strong); }
+.conflict-opt span { font-size: var(--fs-small); color: var(--muted); }
+.conflict-opt:hover, .conflict-opt:focus-visible { border-color: var(--link); background: var(--teal-soft); }
+.conflict-opt.primary { border-color: var(--link); }
+.conflict-all { margin-bottom: var(--s-2); }
+.trash-folder .trash-name small + small { margin-top: 2px; }
+.trash-content { flex: 1 1 100%; margin-left: 26px; }
+.trash-content summary { cursor: pointer; color: var(--link); font-size: var(--fs-small); font-weight: var(--fw-strong); }
+.trash-content ul { list-style: none; margin: var(--s-1) 0 0; padding-left: var(--s-4); border-left: 1px solid var(--line); }
+.trash-content > ul { padding-left: var(--s-2); }
+.trash-content li { padding: 2px 0; font-size: var(--fs-small); color: var(--text); overflow-wrap: anywhere; }
+.trash-content li small { color: var(--muted); }
+.trash-content li .ico { vertical-align: -2px; color: var(--muted); }
+.trash-actions { justify-content: space-between; }
+.trash-actions [data-empty][hidden] { display: none; }
+@media (max-width: 760px), (pointer: coarse) and (max-width: 1100px), (pointer: coarse) and (max-height: 500px) {
+  /* avec la colonne de sélection, les colonnes « Taille », « Modifié par », « Date » sont la 3e, la 4e et la 5e */
+  .doc-table.with-sel th:nth-child(2), .doc-table.with-sel td:nth-child(2) { display: table-cell; }
+  .doc-table.with-sel th:nth-child(3), .doc-table.with-sel td:nth-child(3), .doc-table.with-sel th:nth-child(4), .doc-table.with-sel td:nth-child(4),
+  .doc-table.with-sel th:nth-child(5), .doc-table.with-sel td:nth-child(5) { display: none; }
+  .doc-table.with-sel td:nth-child(2) { overflow-wrap: anywhere; }
+  .doc-card .doc-sel { opacity: 1; }
+  .docs-bulk [data-bulk-all], .docs-bulk [data-bulk-dl], .docs-bulk [data-bulk-move], .docs-bulk [data-bulk-del] { order: 2; }
+  .trash-content { margin-left: 0; }
+}

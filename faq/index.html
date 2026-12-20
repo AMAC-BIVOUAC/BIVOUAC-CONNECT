@@ -45,7 +45,7 @@
 <main>
   <a class="brand" href="../app/"><img src="../emails/logo-192.png" alt="" /><span class="word">BIVOUAC<small>— TECH —</small></span></a>
   <h1>Questions fréquentes</h1>
-  <p class="muted">Bêta · version 0.9.27 · mise à jour le 20/12/2026</p>
+  <p class="muted">Bêta · version 0.9.28 · mise à jour le 20/12/2026</p>
     <p>BIVOUAC-TECH réunit au même endroit une petite équipe et ses IA : discussion, vocal, tâches, documents, décisions et objectif commun. Cette page liste tout ce qu'on peut y faire.</p>
     <p><strong>Règle de lecture :</strong> si une fonction n'apparaît pas ici, c'est qu'elle n'existe pas encore. Les limites connues sont regroupées dans la dernière partie.</p>
   <h2>Pour commencer</h2>
@@ -333,7 +333,18 @@
     <p>Jusqu'à 50 Mo par fichier.</p>
   </div></details>
   <details><summary>Puis-je ranger les documents en dossiers ?</summary><div>
-    <p>Oui, avec des sous-dossiers (« Nouveau dossier »). On peut déplacer un document d'un dossier à l'autre.</p>
+    <p>Oui, avec des sous-dossiers (« Nouveau dossier »). On peut déplacer un document d'un dossier à l'autre, et renommer un document avec l'icône crayon (son extension, comme « .pdf », est gardée si vous l'oubliez).</p>
+  </div></details>
+  <details><summary>Puis-je envoyer un dossier entier ?</summary><div>
+    <p>Oui. Dans Documents, cliquez sur « un dossier » dans la zone d'envoi, ou glissez le dossier depuis votre ordinateur. Ses sous-dossiers sont recréés tels quels dans le dossier ouvert. Vous pouvez aussi déposer des fichiers ou des dossiers directement sur la liste, ou sur un dossier de la liste pour les y mettre. Au téléphone, seul « Ajouter un fichier » existe.</p>
+  </div></details>
+  <details><summary>Que se passe-t-il si un document porte déjà le même nom ?</summary><div>
+    <p>BIVOUAC-TECH vous demande quoi faire :</p>
+    <ul><li><strong>Remplacer</strong> : le document existant reçoit une nouvelle version, l'ancienne reste dans « Versions » ;</li><li><strong>Garder les deux</strong> : le nouveau s'appelle par exemple « Devis (2).pdf » ;</li><li><strong>Ignorer</strong> : le document existant ne change pas.</li></ul>
+    <p>Pour un dossier au même nom : <strong>Fusionner</strong> (le contenu va dans le dossier existant, et on vous redemande pour chaque document au même nom), <strong>Remplacer</strong> (l'ancien dossier part à la corbeille, récupérable 30 jours) ou <strong>Ignorer</strong>. Cochez « Faire de même pour les suivants » pour ne répondre qu'une fois.</p>
+  </div></details>
+  <details><summary>Puis-je agir sur plusieurs documents à la fois ?</summary><div>
+    <p>Oui. Cochez la case devant chaque document ou dossier (Maj + clic pour toute une plage, Ctrl+A pour tout le dossier ouvert). Une barre apparaît : « Télécharger » (un seul .zip), « Déplacer » ou « Corbeille ». Glisser un document sélectionné sur un dossier y range toute la sélection.</p>
   </div></details>
   <details><summary>Comment retrouver un document ?</summary><div>
     <p>Dans Documents : recherche par nom, filtre par type, tri (récents, anciens, nom, taille), affichage en liste ou en icônes avec vignettes. La recherche globale (loupe ou Ctrl+K) cherche aussi dans les documents.</p>
@@ -356,8 +367,11 @@
   <details><summary>J'ai supprimé un document par erreur, je peux le récupérer ?</summary><div>
     <p>Oui, pendant 30 jours : Documents → Corbeille → « Restaurer ». Après 30 jours, il est effacé définitivement.</p>
   </div></details>
+  <details><summary>Comment vider la corbeille ?</summary><div>
+    <p>Documents → Corbeille → « Vider la corbeille ». Tout ce que vous avez le droit de supprimer est effacé définitivement. Les documents envoyés par d'autres personnes restent : seuls le Créateur et les Administrateurs peuvent les effacer.</p>
+  </div></details>
   <details><summary>Que se passe-t-il si je supprime un dossier ?</summary><div>
-    <p>Le dossier part avec tout son contenu, sous-dossiers compris. Avant, une fenêtre annonce le nombre de documents concernés (« 12 documents seront supprimés »). Les documents vont dans la corbeille pour 30 jours : « Restaurer » les remet à la racine de Documents, puisque leur dossier n'existe plus.</p>
+    <p>Le dossier part à la corbeille avec tout son contenu, sous-dossiers compris. Avant, une fenêtre annonce le nombre de documents concernés (« 12 documents seront supprimés »). Dans la corbeille, il apparaît comme un dossier : « Voir le contenu » montre ses sous-dossiers et ses documents, et « Restaurer » le remet en entier à son ancien emplacement (à la racine de Documents si son dossier parent n'existe plus ; « Nom (2) » si un dossier porte déjà son nom).</p>
     <p><strong>Bon à savoir :</strong> un Membre ne peut supprimer ainsi qu'un dossier qui ne contient que ses propres documents. Si d'autres personnes y ont déposé des documents, seuls le Créateur et les Administrateurs peuvent le supprimer.</p>
   </div></details>
   <details><summary>Puis-je envoyer un document à quelqu'un qui n'a pas de compte ?</summary><div>
@@ -461,7 +475,7 @@
     <p>Paramètres → Aide et contact, ou par e-mail à <a href="mailto:contact@bivouac-tech.com">contact@bivouac-tech.com</a>.</p>
   </div></details>
   <h2>Ce qui n'est pas (encore) possible</h2>
-    <table><thead><tr><th>Demande</th><th>Réponse aujourd'hui</th></tr></thead><tbody><tr><td>Application iPhone native</td><td>Non. Sur iPhone, on installe la version web sur l'écran d'accueil.</td></tr><tr><td>Transcription sur le web ou le téléphone</td><td>Non, application Windows seulement.</td></tr><tr><td>IA sur mon PC (LM Studio, Ollama, ComfyUI) depuis le web ou le téléphone</td><td>Non, application Windows seulement.</td></tr><tr><td>Modifier un Word ou un Excel sur le web ou le téléphone</td><td>Non, aperçu en lecture seule. La modification passe par l'application Windows.</td></tr><tr><td>Importer ses notes Evernote dans « Mes notes »</td><td>Non : le fichier `.enex` se lit dans Documents, en lecture seule.</td></tr><tr><td>Partager son écran au téléphone</td><td>Non.</td></tr><tr><td>Une IA qui travaille seule, sans qu'on la sollicite</td><td>Non. Des agents autonomes sont à l'étude, sans date.</td></tr><tr><td>Une IA qui en déclenche une autre</td><td>Non, c'est toujours un humain qui sollicite son IA.</td></tr><tr><td>Une IA qui vote</td><td>Non, jamais.</td></tr><tr><td>Une tâche sur plusieurs jours</td><td>Non, une tâche a une seule échéance.</td></tr><tr><td>Des sous-tâches, une estimation de temps</td><td>Non : découpez en plusieurs tâches reliées à la même étape.</td></tr><tr><td>Relier une tâche à une issue GitHub</td><td>Pas encore.</td></tr><tr><td>Un rappel de tâche sur le téléphone, application fermée</td><td>Non : le rappel arrive dans la cloche seulement.</td></tr><tr><td>Rappeler une tâche à quelqu'un d'autre</td><td>Non : un rappel est pour vous seul.</td></tr><tr><td>Agenda Google ou Outlook mis à jour tout seul</td><td>Non : « Ajouter à mon agenda » fait une copie.</td></tr><tr><td>Message vocal de plus de 5 min, réunion de plus de 2 h, vocal à plus de 6</td><td>Non.</td></tr><tr><td>Fichier de plus de 50 Mo, dossier à télécharger de plus de 500 Mo</td><td>Non.</td></tr></tbody></table>
+    <table><thead><tr><th>Demande</th><th>Réponse aujourd'hui</th></tr></thead><tbody><tr><td>Application iPhone native</td><td>Non. Sur iPhone, on installe la version web sur l'écran d'accueil.</td></tr><tr><td>Transcription sur le web ou le téléphone</td><td>Non, application Windows seulement.</td></tr><tr><td>IA sur mon PC (LM Studio, Ollama, ComfyUI) depuis le web ou le téléphone</td><td>Non, application Windows seulement.</td></tr><tr><td>Modifier un Word ou un Excel sur le web ou le téléphone</td><td>Non, aperçu en lecture seule. La modification passe par l'application Windows.</td></tr><tr><td>Importer ses notes Evernote dans « Mes notes »</td><td>Non : le fichier `.enex` se lit dans Documents, en lecture seule.</td></tr><tr><td>Partager son écran au téléphone</td><td>Non.</td></tr><tr><td>Une IA qui travaille seule, sans qu'on la sollicite</td><td>Non. Des agents autonomes sont à l'étude, sans date.</td></tr><tr><td>Une IA qui en déclenche une autre</td><td>Non, c'est toujours un humain qui sollicite son IA.</td></tr><tr><td>Une IA qui vote</td><td>Non, jamais.</td></tr><tr><td>Une tâche sur plusieurs jours</td><td>Non, une tâche a une seule échéance.</td></tr><tr><td>Des sous-tâches, une estimation de temps</td><td>Non : découpez en plusieurs tâches reliées à la même étape.</td></tr><tr><td>Relier une tâche à une issue GitHub</td><td>Pas encore.</td></tr><tr><td>Un rappel de tâche sur le téléphone, application fermée</td><td>Non : le rappel arrive dans la cloche seulement.</td></tr><tr><td>Rappeler une tâche à quelqu'un d'autre</td><td>Non : un rappel est pour vous seul.</td></tr><tr><td>Agenda Google ou Outlook mis à jour tout seul</td><td>Non : « Ajouter à mon agenda » fait une copie.</td></tr><tr><td>Message vocal de plus de 5 min, réunion de plus de 2 h, vocal à plus de 6</td><td>Non.</td></tr><tr><td>Fichier de plus de 50 Mo, dossier à télécharger de plus de 500 Mo</td><td>Non.</td></tr><tr><td>Envoyer un dossier entier depuis le téléphone</td><td>Non : fichiers seulement (« Ajouter un fichier »).</td></tr><tr><td>Restaurer un seul document d'un dossier mis à la corbeille</td><td>Non : le dossier se restaure en entier.</td></tr></tbody></table>
 
   <div class="note">
     <p style="margin:0">Pas trouvé votre réponse ? <a href="../contact/">Écrivez-nous</a> :

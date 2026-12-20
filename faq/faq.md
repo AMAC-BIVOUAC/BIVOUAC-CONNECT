@@ -1,6 +1,6 @@
 # Questions fréquentes
 
-Bêta · version 0.9.27 · mise à jour le 20/12/2026
+Bêta · version 0.9.28 · mise à jour le 20/12/2026
 
 BIVOUAC-TECH réunit au même endroit une petite équipe et ses IA : discussion, vocal, tâches, documents, décisions et objectif commun. Cette page liste tout ce qu'on peut y faire.
 
@@ -459,7 +459,25 @@ Jusqu'à 50 Mo par fichier.
 
 ### Puis-je ranger les documents en dossiers ?
 
-Oui, avec des sous-dossiers (« Nouveau dossier »). On peut déplacer un document d'un dossier à l'autre.
+Oui, avec des sous-dossiers (« Nouveau dossier »). On peut déplacer un document d'un dossier à l'autre, et renommer un document avec l'icône crayon (son extension, comme « .pdf », est gardée si vous l'oubliez).
+
+### Puis-je envoyer un dossier entier ?
+
+Oui. Dans Documents, cliquez sur « un dossier » dans la zone d'envoi, ou glissez le dossier depuis votre ordinateur. Ses sous-dossiers sont recréés tels quels dans le dossier ouvert. Vous pouvez aussi déposer des fichiers ou des dossiers directement sur la liste, ou sur un dossier de la liste pour les y mettre. Au téléphone, seul « Ajouter un fichier » existe.
+
+### Que se passe-t-il si un document porte déjà le même nom ?
+
+BIVOUAC-TECH vous demande quoi faire :
+
+- **Remplacer** : le document existant reçoit une nouvelle version, l'ancienne reste dans « Versions » ;
+- **Garder les deux** : le nouveau s'appelle par exemple « Devis (2).pdf » ;
+- **Ignorer** : le document existant ne change pas.
+
+Pour un dossier au même nom : **Fusionner** (le contenu va dans le dossier existant, et on vous redemande pour chaque document au même nom), **Remplacer** (l'ancien dossier part à la corbeille, récupérable 30 jours) ou **Ignorer**. Cochez « Faire de même pour les suivants » pour ne répondre qu'une fois.
+
+### Puis-je agir sur plusieurs documents à la fois ?
+
+Oui. Cochez la case devant chaque document ou dossier (Maj + clic pour toute une plage, Ctrl+A pour tout le dossier ouvert). Une barre apparaît : « Télécharger » (un seul .zip), « Déplacer » ou « Corbeille ». Glisser un document sélectionné sur un dossier y range toute la sélection.
 
 ### Comment retrouver un document ?
 
@@ -489,9 +507,13 @@ Oui, avec l'icône ⤓ : un document se télécharge dans sa dernière version, 
 
 Oui, pendant 30 jours : Documents → Corbeille → « Restaurer ». Après 30 jours, il est effacé définitivement.
 
+### Comment vider la corbeille ?
+
+Documents → Corbeille → « Vider la corbeille ». Tout ce que vous avez le droit de supprimer est effacé définitivement. Les documents envoyés par d'autres personnes restent : seuls le Créateur et les Administrateurs peuvent les effacer.
+
 ### Que se passe-t-il si je supprime un dossier ?
 
-Le dossier part avec tout son contenu, sous-dossiers compris. Avant, une fenêtre annonce le nombre de documents concernés (« 12 documents seront supprimés »). Les documents vont dans la corbeille pour 30 jours : « Restaurer » les remet à la racine de Documents, puisque leur dossier n'existe plus.
+Le dossier part à la corbeille avec tout son contenu, sous-dossiers compris. Avant, une fenêtre annonce le nombre de documents concernés (« 12 documents seront supprimés »). Dans la corbeille, il apparaît comme un dossier : « Voir le contenu » montre ses sous-dossiers et ses documents, et « Restaurer » le remet en entier à son ancien emplacement (à la racine de Documents si son dossier parent n'existe plus ; « Nom (2) » si un dossier porte déjà son nom).
 
 **Bon à savoir :** un Membre ne peut supprimer ainsi qu'un dossier qui ne contient que ses propres documents. Si d'autres personnes y ont déposé des documents, seuls le Créateur et les Administrateurs peuvent le supprimer.
 
@@ -687,3 +709,5 @@ Paramètres → Aide et contact, ou par e-mail à [contact@bivouac-tech.com](mai
 | Agenda Google ou Outlook mis à jour tout seul | Non : « Ajouter à mon agenda » fait une copie. |
 | Message vocal de plus de 5 min, réunion de plus de 2 h, vocal à plus de 6 | Non. |
 | Fichier de plus de 50 Mo, dossier à télécharger de plus de 500 Mo | Non. |
+| Envoyer un dossier entier depuis le téléphone | Non : fichiers seulement (« Ajouter un fichier »). |
+| Restaurer un seul document d'un dossier mis à la corbeille | Non : le dossier se restaure en entier. |

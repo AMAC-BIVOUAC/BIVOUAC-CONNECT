@@ -298,13 +298,14 @@ B.acceptFiles = (files) => {
   return ok;
 };
 
-B.uploadFile = async (projectId, file, messageId = null, folderId = null) => {
+/** name : nom donné au document (par défaut celui du fichier ; « Rapport (2).pdf » quand on garde les deux, docs.js) */
+B.uploadFile = async (projectId, file, messageId = null, folderId = null, name = file.name) => {
   if (file.size > B.MAX_FILE_MB * 1024 * 1024) {
     throw new Error(tr('« {name} » est trop gros ({size}). Taille maximum : {max} Mo par fichier.', { name: file.name, size: fmtSize(file.size), max: B.MAX_FILE_MB }));
   }
-  const path = await storeBlob(projectId, file, file.name);
+  const path = await storeBlob(projectId, file, name);
   const { data, error } = await B.sb.from('files').insert({
-    project_id: projectId, message_id: messageId, name: file.name, path, size: file.size, mime: file.type || null,
+    project_id: projectId, message_id: messageId, name, path, size: file.size, mime: file.type || null,
     ...(folderId ? { folder_id: folderId } : {})
   }).select().single();
   if (error) throw error;

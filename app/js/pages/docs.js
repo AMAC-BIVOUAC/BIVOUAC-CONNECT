@@ -17,6 +17,12 @@
 // B.pages.docs(el, p, { channel }) = recherche, type, tri, liste / icônes, aperçu des images, sans dossiers ni dépôt.
 // Tri (« Plus récents », « Plus anciens », « Nom », « Taille ») : le même dans les deux, retenu sur l'appareil.
 // « Ranger dans Documents » (file_to_documents) : le fichier va dans le dossier du salon (« Salon <nom> »), créé au 1er rangement.
+// 20/12 (Apo, v0.9.28, migration 064) « faire drive » : sélection multiple (cases, Maj-clic pour une plage, barre
+// .bulk-bar : Télécharger en zip, Déplacer, Corbeille) ; téléverser un DOSSIER entier (bouton ou glisser-déposer,
+// arborescence recréée) ; même nom → fichier : Remplacer (= nouvelle version), Garder les deux (« nom (2) »), Ignorer ;
+// dossier : Fusionner ou Remplacer (l'ancien part à la corbeille) — askConflict, uploadItems ; renommer un document
+// (rename_file) ; corbeille : les dossiers supprimés y sont en dossiers, contenu dépliable, restaurés d'un bloc
+// (list_trash_folders, restore_folder, purge_folder) + « Vider la corbeille » (empty_trash).
 // =====================================================================
 
 /** Types de documents pour le filtre : [clé, libellé] */
@@ -99,9 +105,11 @@ B.pages.docs = async (el, p, { channel = null } = {}) => {
     <div class="docs${inChan ? ' chan-files' : ''}">
       ${inChan ? '' : `<div class="drop-zone">
         ${icon('download', 26).replace('<svg', '<svg style="transform:rotate(180deg)"')}
-        <p><strong>${tr('Déposez des fichiers ici')}</strong> ${tr('ou')} <button class="link" id="pick">${tr('parcourez')}</button></p>
+        <p><strong>${tr('Déposez des fichiers ou des dossiers ici')}</strong> ${tr('ou')} <button class="link" id="pick">${tr('choisissez des fichiers')}</button>
+          <span class="pick-dir-wrap">· <button class="link" id="pick-dir">${tr('un dossier')}</button></span></p>
         <p class="muted small">${tr('{max} Mo maximum par fichier.', { max: B.MAX_FILE_MB })}</p>
         <input type="file" id="doc-input" class="hidden" multiple />
+        <input type="file" id="dir-input" class="hidden" webkitdirectory multiple />
       </div>
       <button class="btn primary docs-add" id="pick-phone">${icon('plus', 18)} ${tr('Ajouter un fichier')}</button>
       <p class="muted small docs-hint">${icon('edit', 14)} ${window.BIVOUAC_WEB
@@ -130,6 +138,8 @@ B.pages.docs = async (el, p, { channel = null } = {}) => {
         </span>
       </div>`}
       ${inChan ? '' : '<div class="meeting-slot"></div>'}
+      ${inChan ? '' : `<div class="doc-progress" role="status" aria-live="polite" hidden></div>
+      <div class="bulk-bar docs-bulk" role="toolbar" aria-label="${tr('Éléments sélectionnés')}" hidden></div>`}
       <div class="card doc-view"></div>
     </div>`;
 
@@ -141,6 +151,10 @@ B.pages.docs = async (el, p, { channel = null } = {}) => {
   let view = store.get('docs-view', 'list') === 'grid' ? 'grid' : 'list';
   let cur = inChan ? null : store.get('docs-folder:' + p.id, null); // dossier ouvert (null = racine)
   let here = []; // documents affichés (ordre de l'écran : la visionneuse passe de l'un à l'autre)
+  let shownDirs = []; // dossiers affichés
+  // Sélection multiple (v0.9.28) : 'f:<id>' (document) ou 'd:<id>' (dossier) ; lastKey = point de départ du Maj-clic
+  const selected = new Set();
+  let lastKey = null;
   let left = false;
   B.onLeave(() => { left = true; });
   // Miniatures : id → { v: version du document, data } ; demandées une fois par version
@@ -150,7 +164,10 @@ B.pages.docs = async (el, p, { channel = null } = {}) => {
   const chain = (id) => { const out = []; let d = folders.find((x) => x.id === id); while (d) { out.unshift(d); d = folders.find((x) => x.id === d.parent_id); } return out; };
   /** Nombre de documents dans un dossier et ses sous-dossiers */
   const count = (id) => files.filter((f) => f.folder_id === id).length + kids(id).reduce((n, d) => n + count(d.id), 0);
-  const setCur = (id) => { cur = id; store.set('docs-folder:' + p.id, id); paint(); };
+  const setCur = (id) => { cur = id; store.set('docs-folder:' + p.id, id); selected.clear(); lastKey = null; paint(); };
+  /** Case de sélection d'une ligne ou d'une carte (Documents seulement, pas les fichiers d'un salon) */
+  const selBox = (key, name) => inChan ? '' : `<label class="sel doc-sel" title="${tr('Sélectionner')}"><input type="checkbox" data-sel="${key}"${selected.has(key) ? ' checked' : ''}
+    aria-label="${esc(tr('Sélectionner « {name} »', { name }))}" />${icon('check', 12)}</label>`;
 
   if (!inChan) B.renderNotesStrip($('.notes-strip', el), p);
   /** Dossier d'une réunion enregistrée (migration 055) : sa barre « Transcrire / Résumer » (reunions.js) */
@@ -193,6 +210,7 @@ B.pages.docs = async (el, p, { channel = null } = {}) => {
     ${B.isGuest?.(p.id) ? '' : `<button class="icon-btn" data-to-docs title="${tr('Ranger dans Documents')}" aria-label="${tr('Ranger dans Documents')}">${icon('folder', 16)}</button>`}` : `
     <button class="icon-btn" data-dl title="${tr('Télécharger')}" aria-label="${tr('Télécharger')}">${icon('download', 16)}</button>
     ${(f.version || 1) > 1 ? `<button class="link small" data-versions>${tr('Versions')}</button>` : ''}
+    <button class="icon-btn" data-rename-file title="${tr('Renommer')}" aria-label="${tr('Renommer')}">${icon('edit', 16)}</button>
     ${folders.length ? `<button class="icon-btn" data-move title="${tr('Ranger dans un dossier')}" aria-label="${tr('Ranger dans un dossier')}">${icon('arrow', 16)}</button>` : ''}
     <button class="icon-btn" data-share title="${tr('Partager par un lien')}" aria-label="${tr('Partager par un lien')}">${icon('link', 16)}</button>
     ${B.canDelete(f.project_id, f.uploader_id) ? `<button class="icon-btn" data-del title="${tr('Mettre à la corbeille')}" aria-label="${tr('Mettre à la corbeille')}">${icon('trash', 16)}</button>` : ''}`;
@@ -266,6 +284,11 @@ B.pages.docs = async (el, p, { channel = null } = {}) => {
     const dirs = searching ? [] : kids(cur);
     here = (searching || inChan ? files.filter(match) : files.filter((f) => (f.folder_id || null) === cur))
       .sort(DOC_SORTS.find(([k]) => k === sort)[2]);
+    shownDirs = dirs;
+    // la sélection ne garde que ce qui est à l'écran
+    const visible = new Set([...dirs.map((d) => 'd:' + d.id), ...here.map((f) => 'f:' + f.id)]);
+    [...selected].forEach((k) => { if (!visible.has(k)) selected.delete(k); });
+    paintBulk();
     loadThumbs(here);
     paintMeeting();
     const hid = (f) => (f.hidden_at ? ` <span class="hidden-note">${icon('eyeoff', 12)} ${tr('Masqué par l’équipe Bivouac : vous seul le voyez.')}</span>` : '');
@@ -277,15 +300,16 @@ B.pages.docs = async (el, p, { channel = null } = {}) => {
       <button class="link small" data-clear>${tr('Tout afficher')}</button></p>` : '';
     const box = $('.doc-view', el);
     box.classList.toggle('grid', view === 'grid');
+    box.classList.toggle('has-sel', selected.size > 0);
     if (view === 'grid') {
       box.innerHTML = found + (dirs.length + here.length ? `<div class="doc-grid">${dirs.map((d) => {
         const n = count(d.id);
-        return `<div class="doc-card folder-card" data-folder="${d.id}" data-drop="${d.id}">
-          <button class="doc-card-main" data-go="${d.id}"><span class="doc-card-ico">${icon('folder', 34)}</span>
+        return `<div class="doc-card folder-card${selected.has('d:' + d.id) ? ' selected' : ''}" data-folder="${d.id}" data-drop="${d.id}">
+          ${selBox('d:' + d.id, d.name)}<button class="doc-card-main" data-go="${d.id}"><span class="doc-card-ico">${icon('folder', 34)}</span>
             <b translate="no">${esc(d.name)}</b><span class="muted small">${tr(n > 1 ? '{n} documents' : '{n} document', { n })}</span></button>
           <div class="doc-card-actions">${folderActions()}</div></div>`;
-      }).join('')}${here.map((f) => `<div class="doc-card" data-id="${f.id}" draggable="${folders.length ? 'true' : 'false'}">
-          <button class="doc-card-main file-link"><span class="doc-card-ico k-${docKind(f)}${fresh(f) ? ' has-thumb' : ''}" data-ico="${f.id}">${fileFace(f)}<span class="doc-ext">${esc(docExt(f))}</span></span>
+      }).join('')}${here.map((f) => `<div class="doc-card${selected.has('f:' + f.id) ? ' selected' : ''}" data-id="${f.id}" draggable="${folders.length ? 'true' : 'false'}">
+          ${selBox('f:' + f.id, f.name)}<button class="doc-card-main file-link"><span class="doc-card-ico k-${docKind(f)}${fresh(f) ? ' has-thumb' : ''}" data-ico="${f.id}">${fileFace(f)}<span class="doc-ext">${esc(docExt(f))}</span></span>
             <b translate="no">${esc(f.name)}</b><span class="muted small">${fmtSize(f.size)} · ${timeAgo(f.updated_at || f.created_at)}${(f.version || 1) > 1 ? ` · v${f.version}` : ''}</span>${where(f)}${hid(f)}</button>
           <div class="doc-card-actions">${fileActions(f)}</div></div>`).join('')}</div>`
         : `<p class="muted doc-empty">${empty}</p>`);
@@ -294,8 +318,8 @@ B.pages.docs = async (el, p, { channel = null } = {}) => {
     const dirRows = dirs.map((d) => {
       const n = count(d.id);
       return `
-      <tr data-folder="${d.id}" data-drop="${d.id}" class="folder-row">
-        <td><button class="file-link" data-go="${d.id}">${icon('folder', 18)} <span translate="no">${esc(d.name)}</span></button></td>
+      <tr data-folder="${d.id}" data-drop="${d.id}" class="folder-row${selected.has('d:' + d.id) ? ' selected' : ''}">
+        ${inChan ? '' : `<td class="sel-col">${selBox('d:' + d.id, d.name)}</td>`}<td><button class="file-link" data-go="${d.id}">${icon('folder', 18)} <span translate="no">${esc(d.name)}</span></button></td>
         <td class="muted small">${tr(n > 1 ? '{n} documents' : '{n} document', { n })}</td>
         <td></td><td></td>
         <td class="doc-actions">${folderActions()}</td>
@@ -304,8 +328,8 @@ B.pages.docs = async (el, p, { channel = null } = {}) => {
     const fileRows = here.map((f) => {
       const by = B.person(f.updated_by || f.uploader_id);
       return `
-      <tr data-id="${f.id}" draggable="${folders.length ? 'true' : 'false'}">
-        <td><button class="file-link"><span class="doc-ico${fresh(f) ? ' has-thumb' : ''}" data-ico="${f.id}">${fileFace(f)}</span> <span translate="no">${esc(f.name)}</span></button>
+      <tr data-id="${f.id}" draggable="${folders.length ? 'true' : 'false'}"${selected.has('f:' + f.id) ? ' class="selected"' : ''}>
+        ${inChan ? '' : `<td class="sel-col">${selBox('f:' + f.id, f.name)}</td>`}<td><button class="file-link"><span class="doc-ico${fresh(f) ? ' has-thumb' : ''}" data-ico="${f.id}">${fileFace(f)}</span> <span translate="no">${esc(f.name)}</span></button>
           ${(f.version || 1) > 1 ? `<span class="version-badge" title="${tr('Version {v}', { v: f.version })}">v${f.version}</span>` : ''}<span class="doc-when-tel">${timeAgo(f.updated_at || f.created_at)}</span>${where(f)}${hid(f)}</td>
         <td>${fmtSize(f.size)}</td>
         <td>${avatar(by, 22)} ${esc(by.display_name)}</td>
@@ -313,9 +337,126 @@ B.pages.docs = async (el, p, { channel = null } = {}) => {
         <td class="doc-actions">${fileActions(f)}</td>
       </tr>`;
     }).join('');
-    box.innerHTML = `${found}<table class="doc-table"><thead><tr><th>${tr('Nom')}</th><th>${tr('Taille')}</th><th>${tr(inChan ? 'Partagé par' : 'Modifié par')}</th><th>${tr('Date')}</th><th></th></tr></thead>
-      <tbody>${dirRows + fileRows || `<tr><td colspan="5" class="muted">${empty}</td></tr>`}</tbody></table>`;
+    const n = dirs.length + here.length, allOn = n > 0 && selected.size === n;
+    const selHead = inChan ? '' : `<th class="sel-col">${n ? `<label class="sel doc-sel" title="${tr('Tout sélectionner')}"><input type="checkbox" data-sel-all aria-label="${tr('Tout sélectionner')}"${allOn ? ' checked' : ''} />${icon('check', 12)}</label>` : ''}</th>`;
+    box.innerHTML = `${found}<table class="doc-table${inChan ? '' : ' with-sel'}"><thead><tr>${selHead}<th>${tr('Nom')}</th><th>${tr('Taille')}</th><th>${tr(inChan ? 'Partagé par' : 'Modifié par')}</th><th>${tr('Date')}</th><th></th></tr></thead>
+      <tbody>${dirRows + fileRows || `<tr><td colspan="${inChan ? 5 : 6}" class="muted">${empty}</td></tr>`}</tbody></table>`;
   }
+
+  // ---------- Sélection multiple (v0.9.28) ----------
+  const order = () => [...shownDirs.map((d) => 'd:' + d.id), ...here.map((f) => 'f:' + f.id)];
+  const pickedFiles = () => here.filter((f) => selected.has('f:' + f.id));
+  const pickedDirs = () => shownDirs.filter((d) => selected.has('d:' + d.id));
+  /** Barre « N éléments sélectionnés · Télécharger · Déplacer · Corbeille · ✕ » */
+  function paintBulk() {
+    const bar = !inChan && $('.docs-bulk', el);
+    if (!bar) return;
+    const n = selected.size, total = shownDirs.length + here.length;
+    bar.hidden = !n;
+    if (!n) { bar.innerHTML = ''; return; }
+    const nd = pickedDirs().length, nf = n - nd;
+    const what = nd && nf ? tr('{n} éléments sélectionnés', { n })
+      : nd ? tr(nd > 1 ? '{n} dossiers sélectionnés' : '{n} dossier sélectionné', { n: nd })
+      : tr(nf > 1 ? '{n} documents sélectionnés' : '{n} document sélectionné', { n: nf });
+    bar.innerHTML = `<strong>${what}</strong>
+      ${n < total ? `<button type="button" class="btn small" data-bulk-all>${tr('Tout sélectionner')}</button>` : ''}
+      <span class="spacer"></span>
+      <button type="button" class="btn small" data-bulk-dl>${icon('download', 14)} ${tr('Télécharger')}</button>
+      ${folders.length ? `<button type="button" class="btn small" data-bulk-move>${icon('arrow', 14)} ${tr('Déplacer')}</button>` : ''}
+      <button type="button" class="btn small danger-ghost" data-bulk-del>${icon('trash', 14)} ${tr('Corbeille')}</button>
+      <button type="button" class="btn small" data-bulk-clear title="${tr('Annuler la sélection')}" aria-label="${tr('Annuler la sélection')}">${icon('x', 14)}</button>`;
+  }
+  const selectAll = () => { order().forEach((k) => selected.add(k)); paint(); };
+  const clearSel = () => { selected.clear(); lastKey = null; paint(); };
+  if (!inChan) {
+    // Ctrl+A / Cmd+A sélectionne tout le dossier ouvert ; Échap annule la sélection (hors des champs et des fenêtres)
+    const onKey = (e) => {
+      if (left || !el.isConnected || $('#modal:not(:empty)') || e.target.closest?.('input, textarea, select, [contenteditable="true"]')) return;
+      if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'a' && order().length) { e.preventDefault(); selectAll(); }
+      else if (e.key === 'Escape' && selected.size) clearSel();
+    };
+    document.addEventListener('keydown', onKey);
+    B.onLeave(() => document.removeEventListener('keydown', onKey));
+    $('.docs-bulk', el).addEventListener('click', async (e) => {
+      if (e.target.closest('[data-bulk-clear]')) return clearSel();
+      if (e.target.closest('[data-bulk-all]')) return selectAll();
+      const fs = pickedFiles(), ds = pickedDirs();
+      if (e.target.closest('[data-bulk-dl]')) {
+        if (fs.length === 1 && !ds.length) return B.downloadFile(fs[0]).catch(B.error);
+        const list = fs.map((f) => ({ f, dir: '' }));
+        ds.forEach((d) => list.push(...treeFiles(d.id, d.name + '/')));
+        const name = ds.length === 1 && !fs.length ? ds[0].name : `${p.name} - ${tr('sélection')}`;
+        return zipList(name, list).catch(B.error);
+      }
+      if (e.target.closest('[data-bulk-move]')) {
+        const to = await pickFolder(tr(selected.size > 1 ? 'Déplacer {n} éléments dans…' : 'Déplacer 1 élément dans…', { n: selected.size }), ds.map((d) => d.id));
+        if (to === undefined) return;
+        return moveMany(fs, ds, to || null);
+      }
+      if (e.target.closest('[data-bulk-del]')) return trashMany(fs, ds).catch(B.error);
+    });
+  }
+  /** Ranger plusieurs documents et dossiers dans un dossier ('' / null = racine) */
+  async function moveMany(fs, ds, to) {
+    const errs = [];
+    for (const f of fs) {
+      if ((f.folder_id || null) === to) continue;
+      const { error } = await B.sb.rpc('move_file', { p_file: f.id, p_folder: to });
+      if (error) errs.push(error);
+    }
+    for (const d of ds) {
+      if ((d.parent_id || null) === to || d.id === to) continue;
+      const { error } = await B.sb.rpc('move_folder', { p_folder: d.id, p_parent: to });
+      if (error) errs.push(error);
+    }
+    selected.clear();
+    await load();
+    if (errs.length) return B.error(errs[0]);
+    const dest = to ? folders.find((d) => d.id === to)?.name : tr('Documents');
+    B.toast(tr(fs.length + ds.length > 1 ? '{n} éléments rangés dans « {to} ».' : '1 élément rangé dans « {to} ».', { n: fs.length + ds.length, to: esc(dest || '') }), { type: 'success', timeout: 4000 });
+  }
+  /** Mettre plusieurs documents et dossiers à la corbeille (une seule question) */
+  async function trashMany(fs, ds) {
+    const okFiles = fs.filter((f) => B.canDelete(f.project_id, f.uploader_id));
+    const skipped = fs.length - okFiles.length;
+    if (!okFiles.length && !ds.length) {
+      return B.toast(tr('Vous ne pouvez pas supprimer ces documents : seuls la personne qui les a envoyés, le Créateur et les Administrateurs le peuvent.'), { type: 'error', timeout: 7000 });
+    }
+    const inside = ds.reduce((n, d) => n + count(d.id), 0);
+    const parts = [];
+    if (okFiles.length) parts.push(tr(okFiles.length > 1 ? '{n} documents' : '1 document', { n: okFiles.length }));
+    if (ds.length) parts.push(tr(ds.length > 1 ? '{n} dossiers' : '1 dossier', { n: ds.length })
+      + (inside ? ' ' + tr(inside > 1 ? '(avec les {n} documents qu’ils contiennent)' : '(avec le document qu’ils contiennent)', { n: inside }) : ''));
+    const q = tr('Mettre à la corbeille {what} ?', { what: parts.join(tr(' et ')) }) + ' ' + tr('Vous pourrez tout récupérer pendant 30 jours.')
+      + (skipped ? ' ' + tr(skipped > 1 ? '({n} autres documents ne sont pas à vous : ils restent.)' : '({n} autre document n’est pas à vous : il reste.)', { n: skipped }) : '');
+    if (!(await B.confirm(q, tr('Mettre à la corbeille')))) return;
+    const errs = [];
+    for (const f of okFiles) await B.trashFile(f).catch((err) => errs.push(err));
+    for (const d of ds) { const { error } = await B.sb.rpc('delete_folder', { p_folder: d.id }); if (error) errs.push(error); }
+    selected.clear();
+    await load();
+    if (errs.length) B.error(errs[0]);
+    const done = okFiles.length + ds.length - errs.length;
+    if (done > 0) B.toast(tr(done > 1 ? '{n} éléments sont dans la corbeille.' : '1 élément est dans la corbeille.', { n: done }), { type: 'success', timeout: 8000,
+      actions: [[tr('Ouvrir la corbeille'), '', () => B.openTrash(p, load).catch(B.error)]] });
+  }
+  // Cocher / décocher (Maj-clic : toute la plage depuis la dernière case touchée)
+  $('.doc-view', el).addEventListener('change', (e) => {
+    const all = e.target.closest('[data-sel-all]');
+    if (all) { if (all.checked) selectAll(); else clearSel(); return; }
+    const box = e.target.closest('[data-sel]');
+    if (!box) return;
+    const key = box.dataset.sel, on = box.checked, keys = order();
+    if (shiftDown && lastKey && keys.includes(lastKey)) {
+      const [a, b] = [keys.indexOf(lastKey), keys.indexOf(key)].sort((x, y) => x - y);
+      keys.slice(a, b + 1).forEach((k) => (on ? selected.add(k) : selected.delete(k)));
+    } else if (on) selected.add(key); else selected.delete(key);
+    lastKey = key;
+    paint();
+  });
+  let shiftDown = false;
+  $('.doc-view', el).addEventListener('pointerdown', (e) => { shiftDown = e.shiftKey; }, true);
+  $('.doc-view', el).addEventListener('keydown', (e) => { if (e.key === ' ') shiftDown = e.shiftKey; }, true);
 
   $('#doc-q', el).addEventListener('input', debounce((e) => { query = e.target.value.trim(); paint(); }, 150));
   $('#doc-type', el).onchange = (e) => { kind = e.target.value; paint(); };
@@ -330,17 +471,19 @@ B.pages.docs = async (el, p, { channel = null } = {}) => {
   });
 
   /** Fenêtre « nom du dossier » ; renvoie le nom saisi, ou null */
-  function askName(title, value = '') {
+  function askName(title, value = '', { max = 60, placeholder = tr('Ex. Comptabilité'), selectBase = 0 } = {}) {
     return new Promise((resolve) => {
       const m = B.modal(`
         <h2>${title}</h2>
         <form id="folder-form">
-          <input name="name" maxlength="60" required value="${esc(value)}" placeholder="${tr('Ex. Comptabilité')}" />
+          <input name="name" maxlength="${max}" required value="${esc(value)}" placeholder="${esc(placeholder)}" />
           <div class="actions"><button type="button" class="btn" data-close>${tr('Annuler')}</button>
             <button class="btn primary">${tr('Valider')}</button></div>
         </form>`);
       const input = $('input', m);
-      input.focus(); input.select();
+      input.focus();
+      // un document : seul le nom est sélectionné, pas l'extension (comme l'explorateur de Windows)
+      if (selectBase && value.length > selectBase) input.setSelectionRange(0, value.length - selectBase); else input.select();
       $('[data-close]', m).onclick = () => { B.closeModal(); resolve(null); };
       $('#folder-form', m).onsubmit = (e) => {
         e.preventDefault();
@@ -353,7 +496,8 @@ B.pages.docs = async (el, p, { channel = null } = {}) => {
   /** Fenêtre « Ranger dans… » : arborescence des dossiers ; renvoie l'id choisi ('' = racine), ou undefined */
   function pickFolder(title, exclude = null) {
     const banned = new Set();
-    if (exclude) { const walk = (id) => { banned.add(id); kids(id).forEach((d) => walk(d.id)); }; walk(exclude); }
+    const walk = (id) => { banned.add(id); kids(id).forEach((d) => walk(d.id)); };
+    [].concat(exclude || []).forEach(walk);
     const tree = (id, depth) => kids(id).filter((d) => !banned.has(d.id)).map((d) =>
       `<button class="folder-pick" data-pick="${d.id}" style="padding-left:${12 + depth * 18}px">${icon('folder', 16)} <span translate="no">${esc(d.name)}</span></button>`
       + tree(d.id, depth + 1)).join('');
@@ -405,39 +549,221 @@ B.pages.docs = async (el, p, { channel = null } = {}) => {
     const row = e.target.closest?.('[data-id][draggable="true"]');
     if (row) { e.dataTransfer.setData('text/bivouac-file', row.dataset.id); e.dataTransfer.effectAllowed = 'move'; }
   });
+  // Fichiers ou dossiers venus de l'ordinateur (v0.9.28) : déposés sur la liste = dans le dossier ouvert,
+  // sur un dossier = dans ce dossier
+  const external = (e) => !inChan && e.dataTransfer?.types?.includes('Files') && !e.dataTransfer.types.includes('text/bivouac-file');
+  const unmark = () => el.querySelectorAll('.drop-over').forEach((x) => x.classList.toggle('drop-over', false));
   el.addEventListener('dragover', (e) => {
     const t = e.target.closest?.('[data-drop]');
-    if (t && e.dataTransfer.types.includes('text/bivouac-file')) { e.preventDefault(); t.classList.add('drop-over'); }
+    if (t && e.dataTransfer.types.includes('text/bivouac-file')) { e.preventDefault(); t.classList.add('drop-over'); return; }
+    if (external(e) && e.target.closest?.('.doc-view, .crumbs')) {
+      e.preventDefault();
+      (t || $('.doc-view', el)).classList.add('drop-over');
+    }
   });
-  el.addEventListener('dragleave', (e) => e.target.closest?.('[data-drop]')?.classList.remove('drop-over'));
+  el.addEventListener('dragleave', (e) => { (e.target.closest?.('[data-drop]') || e.target.closest?.('.doc-view'))?.classList.toggle('drop-over', false); });
   el.addEventListener('drop', (e) => {
     const t = e.target.closest?.('[data-drop]');
+    unmark();
+    if (external(e) && e.target.closest?.('.doc-view, .crumbs')) {
+      e.preventDefault();
+      return dropUpload(e.dataTransfer, t ? (t.dataset.drop || null) : cur);
+    }
     const id = e.dataTransfer.getData('text/bivouac-file');
     if (!t || !id) return;
-    e.preventDefault(); t.classList.remove('drop-over');
+    e.preventDefault();
+    const to = t.dataset.drop || null;
+    // un document sélectionné entraîne toute la sélection avec lui
+    if (selected.has('f:' + id) && selected.size > 1) return moveMany(pickedFiles(), pickedDirs().filter((d) => d.id !== to), to);
     const f = files.find((x) => x.id === id);
-    if (f && (f.folder_id || '') !== t.dataset.drop) moveFile(f, t.dataset.drop);
+    if (f && (f.folder_id || null) !== to) moveFile(f, to);
   });
 
-  const upload = async (list) => {
-    list = B.acceptFiles(list);
-    if (!list.length) return;
-    for (const f of list) {
-      B.toast(tr('Envoi de {name}…', { name: esc(f.name) }), { timeout: 2000 });
-      await B.uploadFile(p.id, f, null, cur).catch(B.error);
+  // ---------- Envoyer des fichiers et des dossiers (v0.9.28) ----------
+  const sameName = (a, b) => fold(String(a).trim()) === fold(String(b).trim());
+  /** « Rapport.pdf » → « Rapport (2).pdf », premier nom libre parmi `taken` */
+  const nextName = (name, taken) => {
+    const m = String(name).match(/^(.*?)(\.[^.]{1,8})?$/), base = m[1] || name, ext = m[2] || '';
+    for (let n = 2; ; n++) { const alt = `${base} (${n})${ext}`; if (!taken.some((t) => sameName(t, alt))) return alt; }
+  };
+  /**
+   * Même nom à l'arrivée : la question, une fois (« Faire de même pour les N suivants » quand il en reste).
+   * kind 'file' → replace | keep | skip ; kind 'folder' → merge | replace | skip. Renvoie { choice, all }.
+   */
+  function askConflict(kind, name, rest) {
+    return new Promise((resolve) => {
+      const file = kind === 'file';
+      const opts = file
+        ? [['replace', tr('Remplacer'), tr('Le document existant reçoit une nouvelle version ; l’ancienne reste dans « Versions ».')],
+           ['keep', tr('Garder les deux'), tr('Le nouveau s’appelle « {name} ».', { name: nextName(name, [name]) })],
+           ['skip', tr('Ignorer'), tr('Le document existant ne change pas ; celui-ci n’est pas envoyé.')]]
+        : [['merge', tr('Fusionner'), tr('Le contenu va dans le dossier existant ; pour un document au même nom, on vous redemande.')],
+           ['replace', tr('Remplacer'), tr('Le dossier existant part à la corbeille (récupérable 30 jours) et le nouveau prend sa place.')],
+           ['skip', tr('Ignorer'), tr('Ce dossier n’est pas envoyé.')]];
+      const m = B.modal(`<h2>${icon(file ? 'file' : 'folder', 20)} ${file ? tr('Un document porte déjà ce nom') : tr('Un dossier porte déjà ce nom')}</h2>
+        <p>${tr(file ? '« {name} » existe déjà à cet endroit. Que faire ?' : 'Le dossier « {name} » existe déjà à cet endroit. Que faire ?', { name: `<strong translate="no">${esc(name)}</strong>` })}</p>
+        <div class="conflict-opts">${opts.map(([v, l, d], i) => `<button type="button" class="conflict-opt${i === 0 ? ' primary' : ''}" data-choice="${v}"><b>${l}</b><span>${esc(d)}</span></button>`).join('')}</div>
+        ${rest > 0 ? `<label class="check conflict-all"><input type="checkbox" id="conflict-all" /> ${tr(rest > 1 ? 'Faire de même pour les {n} suivants' : 'Faire de même pour le suivant', { n: rest })}</label>` : ''}
+        <div class="actions"><button type="button" class="btn" data-close>${tr('Tout arrêter')}</button></div>`, { locked: true });
+      $('[data-close]', m).onclick = () => { B.closeModal(); resolve({ choice: 'stop', all: true }); };
+      m.addEventListener('click', (e) => {
+        const b = e.target.closest('[data-choice]');
+        if (!b) return;
+        const all = Boolean($('#conflict-all', m)?.checked);
+        B.closeModal(); resolve({ choice: b.dataset.choice, all });
+      });
+      $('[data-choice]', m).focus();
+    });
+  }
+  /** Barre d'avancement de l'envoi (au-dessus de la liste) */
+  const progress = (done, total, name) => {
+    const bar = $('.doc-progress', el);
+    if (!bar) return;
+    bar.hidden = done >= total;
+    bar.innerHTML = done >= total ? '' : `<span>${tr('Envoi {i} sur {n}', { i: done + 1, n: total })} · <span translate="no">${esc(name)}</span></span>
+      <progress max="${total}" value="${done}"></progress>`;
+  };
+  let sending = false;
+  /**
+   * Envoie des fichiers, en recréant leurs dossiers : items = [{ file, dir: 'Dossier/Sous-dossier' ('' = ici) }],
+   * dirs = dossiers (même vides) à créer, target = dossier d'arrivée (null = racine).
+   * Même nom : askConflict (dossier de premier niveau : Fusionner / Remplacer ; document : Remplacer / Garder les deux / Ignorer).
+   */
+  async function uploadItems(items, dirs = [], target = cur) {
+    if (sending) return B.toast(tr('Un envoi est déjà en cours : attendez qu’il se termine.'), { timeout: 4000 });
+    const ok = new Set(B.acceptFiles(items.map((x) => x.file)));
+    items = items.filter((x) => ok.has(x.file));
+    const clean = (seg) => String(seg).trim().replace(/[\/\\]+/g, '-').slice(0, 60);
+    const norm = (d) => String(d || '').split('/').map(clean).filter(Boolean).join('/');
+    items = items.map((x) => ({ ...x, dir: norm(x.dir) }));
+    dirs = [...new Set(dirs.map(norm).filter(Boolean))];
+    if (!items.length && !dirs.length) return;
+    sending = true;
+    const map = new Map([['', target]]); // chemin relatif → id du dossier
+    const stats = { sent: 0, replaced: 0, skipped: 0, failed: 0 };
+    try {
+      // 1. Dossiers de premier niveau qui existent déjà : Fusionner / Remplacer / Ignorer
+      const tops = [...new Set([...items.map((x) => x.dir), ...dirs].filter(Boolean).map((d) => d.split('/')[0]))];
+      const clashes = tops.filter((t) => kids(target).some((d) => sameName(d.name, t)));
+      let folderAll = null;
+      const dropped = new Set();
+      for (let i = 0; i < clashes.length; i++) {
+        const t = clashes[i], existing = kids(target).find((d) => sameName(d.name, t));
+        const r = folderAll || await askConflict('folder', existing.name, clashes.length - i - 1);
+        if (r.choice === 'stop') { items = []; dirs = []; break; }
+        if (r.all) folderAll = r;
+        if (r.choice === 'skip') dropped.add(t);
+        else if (r.choice === 'merge') map.set(t, existing.id);
+        else if (r.choice === 'replace') {
+          const del = await B.sb.rpc('delete_folder', { p_folder: existing.id });
+          if (del.error) { B.error(del.error); dropped.add(t); } else await load();
+        }
+      }
+      const under = (d) => dropped.has(String(d).split('/')[0]);
+      items = items.filter((x) => !under(x.dir));
+      dirs = dirs.filter((d) => !under(d));
+      // 2. Les dossiers (create_folder renvoie celui qui existe déjà : la fusion se fait toute seule)
+      const ensure = async (path) => {
+        if (map.has(path)) return map.get(path);
+        const cut = path.lastIndexOf('/');
+        const parent = await ensure(cut < 0 ? '' : path.slice(0, cut));
+        const { data, error } = await B.sb.rpc('create_folder', { p_project: p.id, p_parent: parent, p_name: path.slice(cut + 1) });
+        if (error) throw error;
+        map.set(path, data);
+        return data;
+      };
+      for (const d of dirs) await ensure(d);
+      for (const x of items) await ensure(x.dir);
+      if (dirs.length || items.some((x) => x.dir)) await load();
+      // 3. Les documents, un par un ; même nom dans le même dossier = la question
+      const clash = (x) => files.find((f) => (f.folder_id || null) === (map.get(x.dir) || null) && sameName(f.name, x.file.name));
+      let fileAll = null, left2 = items.filter(clash).length;
+      for (let i = 0; i < items.length; i++) {
+        if (left) break;
+        const x = items[i], folder = map.get(x.dir) || null, existing = clash(x);
+        progress(i, items.length, x.file.name);
+        try {
+          if (existing) {
+            left2--;
+            const r = fileAll || await askConflict('file', existing.name, left2);
+            if (r.choice === 'stop') break;
+            if (r.all) fileAll = r;
+            if (r.choice === 'skip') { stats.skipped++; continue; }
+            if (r.choice === 'replace') {
+              await B.saveFileVersion(existing, x.file);
+              existing.version = (existing.version || 1) + 1;
+              stats.replaced++; continue;
+            }
+            const taken = files.filter((f) => (f.folder_id || null) === folder).map((f) => f.name);
+            const row = await B.uploadFile(p.id, x.file, null, folder, nextName(x.file.name, taken));
+            if (row) files.push(row);
+          } else {
+            const row = await B.uploadFile(p.id, x.file, null, folder);
+            if (row) files.push(row); // un 2e fichier au même nom dans le même envoi est vu comme un conflit
+          }
+          stats.sent++;
+        } catch (err) { stats.failed++; B.error(err); }
+      }
+    } catch (err) { B.error(err); } finally {
+      sending = false;
+      progress(1, 1, '');
+      await load();
     }
-    load();
+    const parts = [];
+    if (stats.sent) parts.push(tr(stats.sent > 1 ? '{n} documents envoyés' : '1 document envoyé', { n: stats.sent }));
+    if (stats.replaced) parts.push(tr(stats.replaced > 1 ? '{n} remplacés (nouvelle version)' : '1 remplacé (nouvelle version)', { n: stats.replaced }));
+    if (stats.skipped) parts.push(tr(stats.skipped > 1 ? '{n} ignorés' : '1 ignoré', { n: stats.skipped }));
+    if (parts.length) B.toast(parts.join(' · '), { type: stats.failed ? 'info' : 'success', timeout: 5000 });
+  }
+  /** Fichiers seuls (bouton, téléphone) */
+  const upload = (list, target = cur) => uploadItems([...list].map((file) => ({ file, dir: '' })), [], target);
+  /** Fichiers choisis avec « un dossier » : chaque fichier connaît son chemin (webkitRelativePath = « Dossier/sous/nom.ext ») */
+  const fromPicker = (list) => [...list].map((file) => {
+    const rel = file.webkitRelativePath || file.name;
+    return { file, dir: rel.includes('/') ? rel.slice(0, rel.lastIndexOf('/')) : '' };
+  });
+  /** Glisser-déposer depuis l'ordinateur : fichiers ET dossiers (lus récursivement, dossiers vides compris) */
+  async function fromDrop(dt) {
+    const entries = [...(dt.items || [])].map((it) => it.kind === 'file' && it.webkitGetAsEntry?.()).filter(Boolean);
+    if (!entries.length) return { items: [...(dt.files || [])].map((file) => ({ file, dir: '' })), dirs: [] };
+    const items = [], dirs = [];
+    const readAll = (reader) => new Promise((resolve, reject) => {
+      const out = [];
+      const next = () => reader.readEntries((batch) => { if (!batch.length) resolve(out); else { out.push(...batch); next(); } }, reject);
+      next();
+    });
+    const walk = async (entry, dir) => {
+      if (entry.isFile) {
+        const file = await new Promise((resolve, reject) => entry.file(resolve, reject));
+        items.push({ file, dir });
+      } else if (entry.isDirectory) {
+        const path = dir ? `${dir}/${entry.name}` : entry.name;
+        dirs.push(path);
+        for (const child of await readAll(entry.createReader())) await walk(child, path);
+      }
+    };
+    for (const e of entries) await walk(e, '');
+    return { items, dirs };
+  }
+  const dropUpload = (dt, target = cur) => {
+    // les entrées se lisent pendant l'événement « drop » : on les prend tout de suite
+    fromDrop(dt).then(({ items, dirs }) => uploadItems(items, dirs, target)).catch(B.error);
   };
 
   const input = $('#doc-input', el);
   if (input) {
+    const dirInput = $('#dir-input', el);
     $('#pick', el).onclick = () => input.click();
     $('#pick-phone', el).onclick = () => input.click(); // téléphone : un vrai bouton (pas de glisser-déposer au doigt)
+    // « un dossier » : seulement là où le navigateur sait choisir un dossier
+    if (!('webkitdirectory' in dirInput)) $('.pick-dir-wrap', el).hidden = true;
+    $('#pick-dir', el).onclick = () => dirInput.click();
     input.onchange = () => { upload([...input.files]); input.value = ''; };
+    dirInput.onchange = () => { const list = fromPicker(dirInput.files); dirInput.value = ''; uploadItems(list); };
     const zone = $('.drop-zone', el);
     zone.addEventListener('dragover', (e) => { e.preventDefault(); zone.classList.add('over'); });
     zone.addEventListener('dragleave', () => zone.classList.remove('over'));
-    zone.addEventListener('drop', (e) => { e.preventDefault(); e.stopPropagation(); zone.classList.remove('over'); upload([...e.dataTransfer.files]); });
+    zone.addEventListener('drop', (e) => { e.preventDefault(); e.stopPropagation(); zone.classList.remove('over'); dropUpload(e.dataTransfer); });
   }
 
   $('.doc-view', el).addEventListener('click', async (e) => {
@@ -445,6 +771,7 @@ B.pages.docs = async (el, p, { channel = null } = {}) => {
       query = ''; kind = 'all'; $('#doc-q', el).value = ''; $('#doc-type', el).value = 'all';
       return paint();
     }
+    if (e.target.closest('.sel')) return; // case de sélection : gérée par l'événement « change »
     const drow = e.target.closest('[data-folder]');
     if (drow) {
       const d = folders.find((x) => x.id === drow.dataset.folder);
@@ -490,6 +817,7 @@ B.pages.docs = async (el, p, { channel = null } = {}) => {
       return;
     }
     if (e.target.closest('[data-versions]')) return showVersions(f).catch(B.error);
+    if (e.target.closest('[data-rename-file]')) return renameFile(f).catch(B.error);
     if (e.target.closest('[data-move]')) {
       const to = await pickFolder(tr('Ranger « {name} » dans…', { name: esc(f.name) }));
       if (to !== undefined && (to || null) !== (f.folder_id || null)) moveFile(f, to);
@@ -596,7 +924,7 @@ B.pages.docs = async (el, p, { channel = null } = {}) => {
   let zipping = false;
   /**
    * Supprimer un dossier AVEC son contenu (02/12, Apo, migration 056) : ses documents, sous-dossiers compris, vont à la
-   * corbeille (récupérables 30 jours, ils reviennent alors à la racine) ; le dossier et ses sous-dossiers disparaissent.
+   * corbeille. Depuis la v0.9.28 (migration 064), le dossier y est visible EN DOSSIER et se restaure d'un bloc.
    * La fenêtre annonce le nombre exact de documents (compté par la base : folder_contents). Un membre ne supprime ainsi
    * que ses propres documents : s'il y a ceux des autres, seuls le Créateur et les Administrateurs peuvent.
    */
@@ -613,33 +941,50 @@ B.pages.docs = async (el, p, { channel = null } = {}) => {
     const what = n === 0 ? tr(sub ? 'Il ne contient aucun document.' : 'Il est vide.')
       : tr(n > 1 ? '{n} documents seront supprimés' : '1 document sera supprimé', { n })
         + (sub ? ' ' + tr(sub > 1 ? '(dossier et {k} sous-dossiers compris).' : '(dossier et son sous-dossier compris).', { k: sub }) : '.')
-        + ' ' + tr('Ils restent 30 jours dans la corbeille : vous pourrez encore les récupérer.');
+        + ' ' + tr('Le dossier reste 30 jours dans la corbeille avec tout son contenu : vous pourrez le restaurer d’un bloc.');
     const ask = tr('Supprimer le dossier « {name} » et tout son contenu ?', { name: d.name }) + ' ' + what;
     if (!(await B.confirm(ask, n ? tr('Supprimer le dossier et son contenu') : tr('Supprimer le dossier')))) return;
     const del = await B.sb.rpc('delete_folder', { p_folder: d.id });
     if (del.error) throw del.error;
     if (cur && chain(cur).some((x) => x.id === d.id)) { cur = d.parent_id || null; store.set('docs-folder:' + p.id, cur); }
     await load();
-    B.toast(n ? tr(n > 1 ? 'Dossier « {name} » supprimé : {n} documents sont dans la corbeille.' : 'Dossier « {name} » supprimé : 1 document est dans la corbeille.', { name: esc(d.name), n })
-      : tr('Dossier « {name} » supprimé.', { name: esc(d.name) }), { type: 'success', timeout: 8000,
-      actions: n ? [[tr('Ouvrir la corbeille'), '', () => B.openTrash(p, load).catch(B.error)]] : null });
+    B.toast(n ? tr(n > 1 ? 'Dossier « {name} » mis à la corbeille avec ses {n} documents.' : 'Dossier « {name} » mis à la corbeille avec son document.', { name: esc(d.name), n })
+      : tr('Dossier « {name} » mis à la corbeille.', { name: esc(d.name) }), { type: 'success', timeout: 8000,
+      actions: [[tr('Ouvrir la corbeille'), '', () => B.openTrash(p, load).catch(B.error)]] });
   }
 
-  async function downloadFolder(d) {
-    if (zipping) return B.toast(tr('Un dossier est déjà en cours de préparation.'), { timeout: 3000 });
-    const list = [];
-    const walk = (id, prefix) => {
-      files.filter((f) => f.folder_id === id).forEach((f) => list.push({ f, dir: prefix }));
-      kids(id).forEach((k) => walk(k.id, prefix + k.name + '/'));
+  /** Renommer un document (v0.9.28, rename_file) : l'extension est gardée si on l'oublie */
+  async function renameFile(f) {
+    const ext = (String(f.name).match(/\.[a-z0-9]{1,8}$/i) || [''])[0];
+    let name = await askName(tr('Renommer le document'), f.name, { max: 200, placeholder: '', selectBase: ext.length });
+    if (!name || name === f.name) return;
+    if (ext && !/\.[a-z0-9]{1,8}$/i.test(name)) name += ext;
+    const { error } = await B.sb.rpc('rename_file', { p_file: f.id, p_name: name });
+    if (error) throw error;
+    f.name = name;
+    paint();
+  }
+  /** Les documents d'un dossier et de ses sous-dossiers : [{ f, dir: 'préfixe/sous-dossier/' }] */
+  function treeFiles(id, prefix) {
+    const out = [];
+    const walk = (fid, pre) => {
+      files.filter((f) => f.folder_id === fid).forEach((f) => out.push({ f, dir: pre }));
+      kids(fid).forEach((k) => walk(k.id, pre + k.name + '/'));
     };
-    walk(d.id, '');
+    walk(id, prefix);
+    return out;
+  }
+  const downloadFolder = (d) => zipList(d.name, treeFiles(d.id, ''));
+  /** Télécharge une liste de documents [{ f, dir }] dans un seul « <name>.zip » */
+  async function zipList(zipName, list) {
+    if (zipping) return B.toast(tr('Un dossier est déjà en cours de préparation.'), { timeout: 3000 });
     if (!list.length) return B.toast(tr('Ce dossier est vide : rien à télécharger.'), { timeout: 3500 });
     const total = list.reduce((n, x) => n + (x.f.size || 0), 0);
     if (total > ZIP_MAX_MB * 1024 * 1024) {
       return B.error(new Error(tr('Ce dossier pèse plus de {max} Mo : téléchargez plutôt ses sous-dossiers ou ses documents un par un.', { max: ZIP_MAX_MB })));
     }
     zipping = true;
-    const note = B.toast(tr('Préparation de « {name}.zip » ({n} documents)…', { name: esc(d.name), n: list.length }), { timeout: 0 });
+    const note = B.toast(tr('Préparation de « {name}.zip » ({n} documents)…', { name: esc(zipName), n: list.length }), { timeout: 0 });
     try {
       const { data, error } = await B.sb.storage.from('project-files').createSignedUrls(list.map((x) => x.f.path), 300);
       if (error) throw error;
@@ -654,10 +999,10 @@ B.pages.docs = async (el, p, { channel = null } = {}) => {
       }
       const blob = B.makeZip(entries);
       const a = document.createElement('a');
-      a.href = URL.createObjectURL(blob); a.download = d.name + '.zip';
+      a.href = URL.createObjectURL(blob); a.download = zipName + '.zip';
       document.body.appendChild(a); a.click(); a.remove();
       setTimeout(() => URL.revokeObjectURL(a.href), 60000);
-      if (window.BIVOUAC_WEB) B.toast(tr('Téléchargement de « {name} »…', { name: esc(d.name + '.zip') }), { timeout: 2500 });
+      if (window.BIVOUAC_WEB) B.toast(tr('Téléchargement de « {name} »…', { name: esc(zipName + '.zip') }), { timeout: 2500 });
     } finally {
       zipping = false;
       note?.remove?.();
@@ -847,34 +1192,108 @@ B.openDocJournal = async (p) => {
 // Corbeille (v0.8.82, migration 049) : documents supprimés depuis moins de 30 jours. Tout membre la voit ;
 // restaurer = la personne qui l'a envoyé ou supprimé, ou un responsable ; supprimer définitivement = la personne qui
 // l'a envoyé ou un responsable. Au-delà de 30 jours, ce qu'on a le droit d'effacer l'est à l'ouverture de la corbeille.
+// v0.9.28 (Apo, migration 064) : les dossiers supprimés y sont EN DOSSIERS (list_trash_folders), avec leur contenu
+// dépliable ; « Restaurer » recrée toute l'arborescence (restore_folder) ; « Vider la corbeille » (empty_trash) efface
+// tout ce que j'ai le droit d'effacer (les documents des autres restent, sauf pour le Créateur et les Administrateurs).
 // ---------------------------------------------------------------------
+/** Efface du stockage les fichiers renvoyés par purge_folder / empty_trash (100 par appel ; une erreur ne bloque rien) */
+const removeStored = async (paths) => {
+  const list = (paths || []).filter(Boolean);
+  for (let i = 0; i < list.length; i += 100) await B.sb.storage.from('project-files').remove(list.slice(i, i + 100)).catch(() => {});
+};
 B.openTrash = async (p, after = () => {}) => {
   const m = B.modal(`<h2>${icon('trash', 20)} ${tr('Corbeille')}</h2>
-    <p class="muted small">${tr('Les documents supprimés restent ici 30 jours, puis disparaissent pour de bon.')}</p>
+    <p class="muted small">${tr('Les documents et dossiers supprimés restent ici 30 jours, puis disparaissent pour de bon.')}</p>
     <div class="trash-list"><div class="loading">${tr('Chargement…')}</div></div>
-    <div class="actions"><button class="btn primary" data-close>${tr('Fermer')}</button></div>`, { wide: true });
+    <div class="actions trash-actions"><button class="btn danger-ghost" data-empty hidden>${icon('trash', 15)} ${tr('Vider la corbeille')}</button>
+      <button class="btn primary" data-close>${tr('Fermer')}</button></div>`, { wide: true });
   $('[data-close]', m).onclick = B.closeModal;
-  const box = $('.trash-list', m);
-  const canPurge = (r) => r.uploader_id === B.me.id || B.isManager(p.id);
+  const box = $('.trash-list', m), emptyBtn = $('[data-empty]', m);
+  const mgr = B.isManager(p.id);
+  const canPurge = (r) => r.uploader_id === B.me.id || mgr;
   const canRestore = (r) => canPurge(r) || r.deleted_by === B.me.id;
+  const canPurgeDir = (t) => mgr || (!t.n_others && (t.n_files > 0 || t.deleted_by === B.me.id));
+  const canRestoreDir = (t) => mgr || t.deleted_by === B.me.id || !t.n_others;
+  let rows = [], dirs = [];
+  const daysLeft = (at) => Math.max(0, 30 - Math.floor((Date.now() - new Date(at)) / 864e5));
+  const byLine = (r) => `${tr('Supprimé par {who}, {when}', { who: esc(r.deleted_by_name || ''), when: esc(new Date(r.deleted_at).toLocaleDateString(B.locale(), { day: 'numeric', month: 'long' })) })} · ${tr(daysLeft(r.deleted_at) > 1 ? 'encore {n} jours' : 'encore {n} jour', { n: daysLeft(r.deleted_at) })}`;
+  /** Contenu d'un dossier de la corbeille, en arbre (sous-dossiers d'abord, puis documents) */
+  const treeHtml = (t) => {
+    const paths = (t.folders || []).map(String), fl = t.files || [];
+    const level = (dir) => {
+      const subs = paths.filter((x) => (x.includes('/') ? x.slice(0, x.lastIndexOf('/')) : '') === dir).sort((a, b) => a.localeCompare(b, B.locale()));
+      const here = fl.filter((f) => (f.dir || '') === dir);
+      if (!subs.length && !here.length) return '';
+      return `<ul>${subs.map((x) => `<li class="tt-dir">${icon('folder', 14)} <span translate="no">${esc(x.slice(x.lastIndexOf('/') + 1))}</span>${level(x)}</li>`).join('')}
+        ${here.map((f) => `<li class="tt-file">${icon(String(f.mime || '').startsWith('image/') ? 'image' : 'file', 14)} <span translate="no">${esc(f.name)}</span> <small>${fmtSize(f.size)}</small></li>`).join('')}</ul>`;
+    };
+    return level('') || `<p class="muted small">${tr('Ce dossier était vide.')}</p>`;
+  };
   const paint = async () => {
-    const { data, error } = await B.sb.rpc('list_trash', { p_project: p.id });
-    if (error) { box.innerHTML = `<p class="muted">${esc(errText(error))}</p>`; return; }
+    const [a, b] = await Promise.all([B.sb.rpc('list_trash', { p_project: p.id }), B.sb.rpc('list_trash_folders', { p_project: p.id })]);
+    if (a.error) { box.innerHTML = `<p class="muted">${esc(errText(a.error))}</p>`; return; }
     // Plus de 30 jours : effacés pour de bon par la première personne qui en a le droit
-    const old = (data || []).filter((r) => r.expired && canPurge(r));
+    const old = (a.data || []).filter((r) => r.expired && canPurge(r));
     for (const r of old) await B.purgeFile(r.id).catch(() => {});
-    const rows = (data || []).filter((r) => !old.includes(r));
-    box.innerHTML = rows.length ? rows.map((r) => {
-      const left = Math.max(0, 30 - Math.floor((Date.now() - new Date(r.deleted_at)) / 864e5));
-      return `<div class="trash-row" data-id="${r.id}">${icon('file', 18)}
-        <span class="trash-name"><strong translate="no">${esc(r.name)}</strong>
-          <small>${tr('Supprimé par {who}, {when}', { who: esc(r.deleted_by_name || ''), when: esc(new Date(r.deleted_at).toLocaleDateString(B.locale(), { day: 'numeric', month: 'long' })) })} · ${tr(left > 1 ? 'encore {n} jours' : 'encore {n} jour', { n: left })}</small></span>
+    const oldDirs = (b.error ? [] : b.data || []).filter((t) => t.expired && canPurgeDir(t));
+    for (const t of oldDirs) { const r = await B.sb.rpc('purge_folder', { p_trash: t.id }); if (!r.error) await removeStored(r.data); }
+    rows = (a.data || []).filter((r) => !old.includes(r));
+    dirs = (b.error ? [] : b.data || []).filter((t) => !oldDirs.includes(t)); // migration 064 pas encore passée : pas de dossiers
+    const items = [...dirs.map((t) => ({ t, at: t.deleted_at })), ...rows.map((r) => ({ r, at: r.deleted_at }))]
+      .sort((x, y) => String(y.at).localeCompare(String(x.at)));
+    box.innerHTML = items.length ? items.map(({ t, r }) => t ? `<div class="trash-row trash-folder" data-tf="${t.id}">${icon('folder', 18)}
+        <span class="trash-name"><strong translate="no">${esc(t.name)}</strong>
+          <small>${tr(t.n_files > 1 ? 'Dossier · {n} documents' : t.n_files ? 'Dossier · 1 document' : 'Dossier vide', { n: t.n_files })}${t.n_files ? ' · ' + fmtSize(t.total_size) : ''}
+            ${t.parent_path ? ` · ${tr('était dans {where}', { where: `<span translate="no">${esc(t.parent_path)}</span>` })}` : ''}</small>
+          <small>${byLine(t)}</small></span>
+        ${canRestoreDir(t) ? `<button class="btn small" data-restore-dir>${icon('restore', 14)} ${tr('Restaurer')}</button>` : ''}
+        ${canPurgeDir(t) ? `<button class="icon-btn" data-purge-dir title="${tr('Supprimer définitivement')}" aria-label="${tr('Supprimer définitivement')}">${icon('x', 15)}</button>` : ''}
+        <details class="trash-content"><summary>${tr('Voir le contenu')}</summary>${treeHtml(t)}</details></div>`
+      : `<div class="trash-row" data-id="${r.id}">${icon('file', 18)}
+        <span class="trash-name"><strong translate="no">${esc(r.name)}</strong><small>${byLine(r)}</small></span>
         ${canRestore(r) ? `<button class="btn small" data-restore>${icon('restore', 14)} ${tr('Restaurer')}</button>` : ''}
-        ${canPurge(r) ? `<button class="icon-btn" data-purge title="${tr('Supprimer définitivement')}" aria-label="${tr('Supprimer définitivement')}">${icon('x', 15)}</button>` : ''}</div>`;
-    }).join('') : `<p class="muted">${tr('La corbeille est vide.')}</p>`;
-    paintIcons(box);
+        ${canPurge(r) ? `<button class="icon-btn" data-purge title="${tr('Supprimer définitivement')}" aria-label="${tr('Supprimer définitivement')}">${icon('x', 15)}</button>` : ''}</div>`).join('')
+      : `<p class="muted">${tr('La corbeille est vide.')}</p>`;
+    emptyBtn.hidden = !(rows.some(canPurge) || dirs.some(canPurgeDir));
+  };
+  const busy = (on) => { m.classList.toggle('is-busy', on); $$('button', m).forEach((b) => { if (!b.matches('[data-close]')) b.disabled = on; }); };
+  emptyBtn.onclick = async () => {
+    const mine = rows.filter(canPurge).length + dirs.filter(canPurgeDir).length;
+    const others = rows.length - rows.filter(canPurge).length + dirs.length - dirs.filter(canPurgeDir).length;
+    const q = tr(mine > 1 ? 'Vider la corbeille ? {n} éléments seront supprimés définitivement : ils ne pourront plus être récupérés.' : 'Vider la corbeille ? 1 élément sera supprimé définitivement : il ne pourra plus être récupéré.', { n: mine })
+      + (others ? ' ' + tr(others > 1 ? '{n} éléments envoyés par d’autres personnes restent : seuls le Créateur et les Administrateurs peuvent les supprimer définitivement.' : '1 élément envoyé par une autre personne reste : seuls le Créateur et les Administrateurs peuvent le supprimer définitivement.', { n: others }) : '');
+    if (!(await B.confirm(q, tr('Vider la corbeille')))) return B.openTrash(p, after);
+    const { data, error } = await B.sb.rpc('empty_trash', { p_project: p.id });
+    if (error) { B.error(error); return B.openTrash(p, after); }
+    await removeStored(data?.paths);
+    B.toast(tr('La corbeille est vidée.'), { type: 'success', timeout: 3000 });
+    B.openTrash(p, after);
   };
   box.addEventListener('click', async (e) => {
+    const drow = e.target.closest('.trash-folder');
+    if (drow) {
+      const t = dirs.find((x) => x.id === drow.dataset.tf);
+      if (!t) return;
+      if (e.target.closest('[data-restore-dir]')) {
+        busy(true);
+        const { data, error } = await B.sb.rpc('restore_folder', { p_trash: t.id });
+        busy(false);
+        if (error) return B.error(error);
+        after();
+        paint();
+        B.toast(tr('Dossier « {name} » restauré avec tout son contenu.', { name: esc(data?.name || t.name) }), { type: 'success', timeout: 6000,
+          actions: data?.folder ? [[tr('Ouvrir'), '', () => { B.closeModal(); store.set('docs-folder:' + p.id, data.folder); B.route(); }]] : null });
+      }
+      if (e.target.closest('[data-purge-dir]')) {
+        const q = t.n_files ? tr(t.n_files > 1 ? 'Supprimer définitivement le dossier « {name} » et ses {n} documents ? Ils ne pourront plus être récupérés.' : 'Supprimer définitivement le dossier « {name} » et son document ? Il ne pourra plus être récupéré.', { name: t.name, n: t.n_files })
+          : tr('Supprimer définitivement le dossier « {name} » ?', { name: t.name });
+        if (!(await B.confirm(q, tr('Supprimer définitivement')))) return B.openTrash(p, after);
+        const { data, error } = await B.sb.rpc('purge_folder', { p_trash: t.id });
+        if (error) B.error(error); else await removeStored(data);
+        B.openTrash(p, after);
+      }
+      return;
+    }
     const row = e.target.closest('.trash-row');
     if (!row) return;
     if (e.target.closest('[data-restore]')) {
