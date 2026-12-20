@@ -637,6 +637,7 @@ const EN = {
   'Ajouté par': 'Added by',
   "Aucun document pour l'instant.": 'No documents yet.',
   'Envoi de {name}…': 'Uploading {name}…',
+  'Envoi du fichier impossible (erreur {n}).': 'Could not upload the file (error {n}).',
   '« {name} » est trop gros ({size}). Taille maximum : {max} Mo par fichier.': '“{name}” is too large ({size}). Maximum size: {max} MB per file.',
 
   // ---------- Équipe ----------

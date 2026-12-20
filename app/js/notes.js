@@ -61,7 +61,7 @@
     if (audio) {
       const ext = (audio.name.split('.').pop() || 'webm').replace(/[^a-z0-9]/gi, '').slice(0, 5) || 'webm';
       audio_path = `${B.me.id}/${crypto.randomUUID()}.${ext}`;
-      const { error } = await B.sb.storage.from(BUCKET).upload(audio_path, audio, { contentType: audio.type || 'audio/webm' });
+      const { error } = await B.stockage.from(BUCKET).upload(audio_path, audio, { contentType: audio.type || 'audio/webm' });
       if (error) throw error;
     }
     const row = { content: String(content || '').slice(0, 10000), audio_path,
@@ -69,7 +69,7 @@
       audio_peaks: Array.isArray(audio?.voicePeaks) ? audio.voicePeaks.slice(0, 200).map((x) => Math.round(Math.max(0, Math.min(1, x)) * 100) / 100) : null };
     const { data, error } = await B.sb.from('personal_notes').insert(row).select().single();
     if (error) {
-      if (audio_path) B.sb.storage.from(BUCKET).remove([audio_path]).catch(() => {});
+      if (audio_path) B.stockage.from(BUCKET).remove([audio_path]).catch(() => {});
       throw error;
     }
     return data;
@@ -81,7 +81,7 @@
     if (!(await B.confirm(tr('Supprimer cette note ?'), tr('Supprimer')))) return false;
     await dropReminders(n.id);
     try { await B.deleteRow('personal_notes', n.id); } catch (err) { B.error(err); return false; }
-    if (n.audio_path) B.sb.storage.from(BUCKET).remove([n.audio_path]).catch(() => {});
+    if (n.audio_path) B.stockage.from(BUCKET).remove([n.audio_path]).catch(() => {});
     return true;
   };
 
@@ -147,7 +147,7 @@
       a.dataset.ready = '1';
       const go = async () => {
         if (a.src) return;
-        const { data } = await B.sb.storage.from(BUCKET).createSignedUrl(a.dataset.noteAudio, 3600);
+        const { data } = await B.stockage.from(BUCKET).createSignedUrl(a.dataset.noteAudio, 3600);
         if (data?.signedUrl) { a.src = data.signedUrl; a.play().catch(() => {}); }
       };
       a.addEventListener('play', go, { once: true });

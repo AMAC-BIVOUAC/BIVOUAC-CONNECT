@@ -101,7 +101,7 @@
     st.ready = (async () => {
       let url = el.dataset.vnUrl;
       if (!url) {
-        const { data, error } = await B.sb.storage.from(el.dataset.vnBucket).createSignedUrl(el.dataset.vnPath, 3600);
+        const { data, error } = await B.stockage.from(el.dataset.vnBucket).createSignedUrl(el.dataset.vnPath, 3600);
         if (error || !data?.signedUrl) throw new Error('signed');
         url = data.signedUrl;
       }

@@ -137,13 +137,13 @@ B.startDmLive = () => {
 /** Documents privés : bucket séparé, jamais ajoutés aux documents du projet. */
 B.uploadDmFile = async (other, file) => {
   const path = `${B.me.id}/${other}/${crypto.randomUUID()}-${file.name.replace(/[^\w.\-]+/g, '_').slice(-80)}`;
-  const { error } = await B.sb.storage.from('dm-files').upload(path, file, { contentType: file.type || undefined });
+  const { error } = await B.stockage.from('dm-files').upload(path, file, { contentType: file.type || undefined });
   if (error) throw error;
   return { path, name: file.name, size: file.size, mime: file.type || 'application/octet-stream' };
 };
 
 B.openDmFile = async (file, messageId, index) => {
-  const { data, error } = await B.sb.storage.from('dm-files').createSignedUrl(file.path, 300);
+  const { data, error } = await B.stockage.from('dm-files').createSignedUrl(file.path, 300);
   if (error) throw error;
   // Copie locale seulement : aucune surveillance ni modification d'un document de projet.
   if (window.bivouac.openFile) await window.bivouac.openFile({ url: data.signedUrl, name: file.name,
@@ -504,7 +504,7 @@ B.pages.messages = async (view, [otherId]) => {
       if (active) { add(data); box.scrollTop = box.scrollHeight; renderList(); }
     } catch (err) {
       // Ne supprimer que les fichiers provisoires : la base protège ceux déjà envoyés.
-      if (!committed && uploaded.length) await B.sb.storage.from('dm-files').remove(uploaded.map((f) => f.path));
+      if (!committed && uploaded.length) await B.stockage.from('dm-files').remove(uploaded.map((f) => f.path));
       B.error(err);
     } finally {
       sending = false;
@@ -569,7 +569,7 @@ B.pages.messages = async (view, [otherId]) => {
         if (replyTo?.id === d.id) cancelReply();
         change(data);
         if (d.attachments?.length) {
-          const cleanup = await B.sb.storage.from('dm-files').remove(d.attachments.map(f => f.path));
+          const cleanup = await B.stockage.from('dm-files').remove(d.attachments.map(f => f.path));
           if (cleanup.error) console.warn('Nettoyage des fichiers privés', cleanup.error.message);
         }
       } catch (err) { B.error(err); }

@@ -196,7 +196,7 @@
   B.watchMessageImages = root => {
     const paint = () => $$('[data-media-path]:not([data-loading])', root).forEach(async img => {
       img.dataset.loading = 'true';
-      const { data, error } = await B.sb.storage.from(img.dataset.mediaBucket).createSignedUrl(img.dataset.mediaPath, 3600);
+      const { data, error } = await B.stockage.from(img.dataset.mediaBucket).createSignedUrl(img.dataset.mediaPath, 3600);
       if (!img.isConnected) return;
       if (error || !data?.signedUrl) img.hidden = true;
       else { img.referrerPolicy = 'no-referrer'; img.src = data.signedUrl; img.onerror = () => { img.hidden = true; }; }

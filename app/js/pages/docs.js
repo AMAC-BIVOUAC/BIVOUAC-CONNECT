@@ -986,7 +986,7 @@ B.pages.docs = async (el, p, { channel = null } = {}) => {
     zipping = true;
     const note = B.toast(tr('Préparation de « {name}.zip » ({n} documents)…', { name: esc(zipName), n: list.length }), { timeout: 0 });
     try {
-      const { data, error } = await B.sb.storage.from('project-files').createSignedUrls(list.map((x) => x.f.path), 300);
+      const { data, error } = await B.stockage.from('project-files').createSignedUrls(list.map((x) => x.f.path), 300);
       if (error) throw error;
       const entries = [];
       for (let i = 0; i < list.length; i++) {
@@ -1199,7 +1199,7 @@ B.openDocJournal = async (p) => {
 /** Efface du stockage les fichiers renvoyés par purge_folder / empty_trash (100 par appel ; une erreur ne bloque rien) */
 const removeStored = async (paths) => {
   const list = (paths || []).filter(Boolean);
-  for (let i = 0; i < list.length; i += 100) await B.sb.storage.from('project-files').remove(list.slice(i, i + 100)).catch(() => {});
+  for (let i = 0; i < list.length; i += 100) await B.stockage.from('project-files').remove(list.slice(i, i + 100)).catch(() => {});
 };
 B.openTrash = async (p, after = () => {}) => {
   const m = B.modal(`<h2>${icon('trash', 20)} ${tr('Corbeille')}</h2>

@@ -33,6 +33,78 @@ B.sb = B.configured
     })
   : null;
 
+// ---------------------------------------------------------------------
+// Stockage des fichiers (v0.9.29, 20/12, Apo ; migration 065) : Cloudflare R2.
+// B.stockage.from(bucket) s'utilise comme B.stockage.from(bucket) (upload, createSignedUrl, createSignedUrls,
+// remove) : TOUT accès aux fichiers passe par lui, jamais par B.sb.storage directement. Il demande à la fonction serveur
+// « fichiers » une adresse signée (la base vérifie les droits et les limites), puis parle directement à R2.
+// Tant que R2 n'est pas branché (réponse { mode: 'supabase' }) ou si la fonction n'existe pas encore, il fait comme avant
+// (stockage Supabase). Un fichier pas encore copié sur R2 est servi depuis Supabase par la fonction elle-même.
+// ---------------------------------------------------------------------
+B.stockage = (() => {
+  let mode = null, modeAt = 0;
+  const KEEP_MS = 10 * 60 * 1000; // « R2 pas branché » est revérifié toutes les 10 minutes
+  /** Appelle la fonction ; null = faire comme avant (stockage Supabase) */
+  async function call(body) {
+    if (mode === 'supabase' && Date.now() - modeAt < KEEP_MS) return null;
+    if (!B.sb?.functions?.invoke) return null;
+    let res;
+    try { res = await B.sb.functions.invoke('fichiers', { body }); } catch { return null; }
+    const { data, error } = res || {};
+    if (error) {
+      let msg = null;
+      try { msg = (await error.context?.json?.())?.error; } catch { /* réponse sans JSON */ }
+      if (msg) throw new Error(msg);
+      // Fonction pas encore déployée, ou injoignable : le stockage Supabase marche toujours
+      if (error.context?.status === 404 || /Fetch|Relay/.test(error.name || '')) return null;
+      throw error;
+    }
+    if (!data || data.mode === 'supabase' || !(data.url || data.urls || 'removed' in data)) {
+      mode = 'supabase'; modeAt = Date.now();
+      return null;
+    }
+    mode = 'r2'; modeAt = Date.now();
+    return data;
+  }
+  const wrap = async (fn) => { try { return await fn(); } catch (error) { return { data: null, error }; } };
+  return {
+    from(bucket) {
+      const old = () => B.sb.storage.from(bucket);
+      return {
+        upload: (path, blob, opts = {}) => wrap(async () => {
+          const r = await call({ action: 'upload', bucket, path, size: blob.size, type: opts.contentType || blob.type || '' });
+          if (!r) return old().upload(path, blob, opts);
+          const put = await fetch(r.url, { method: 'PUT', headers: r.headers || {}, body: blob });
+          if (!put.ok) {
+            await call({ action: 'remove', bucket, paths: [path] }).catch(() => {});
+            throw new Error(tr('Envoi du fichier impossible (erreur {n}).', { n: put.status }));
+          }
+          return { data: { path }, error: null };
+        }),
+        createSignedUrls: (paths, expires = 300) => wrap(async () => {
+          const r = await call({ action: 'sign', bucket, paths, expires });
+          if (!r) return old().createSignedUrls(paths, expires);
+          return { data: r.urls, error: null };
+        }),
+        createSignedUrl: (path, expires = 300, opts = {}) => wrap(async () => {
+          const r = await call({ action: 'sign', bucket, paths: [path], expires, download: opts.download || null });
+          if (!r) return old().createSignedUrl(path, expires, opts);
+          const u = r.urls?.[0];
+          if (!u?.signedUrl) return { data: null, error: new Error('Object not found') };
+          return { data: { signedUrl: u.signedUrl }, error: null };
+        }),
+        remove: (paths) => wrap(async () => {
+          const r = await call({ action: 'remove', bucket, paths });
+          if (!r) return old().remove(paths);
+          return { data: paths, error: null };
+        })
+      };
+    },
+    /** Mes notes vocales sur R2 (suppression de mon compte) ; celles encore sur Supabase sont effacées par account.js */
+    removeMyNotes: () => wrap(() => call({ action: 'remove_my_notes' }))
+  };
+})();
+
 B.me = null;
 B.projects = [];
 B.profiles = new Map();
@@ -365,13 +437,13 @@ B.saveThumb = async (f, blob) => {
 async function storeBlob(projectId, blob, name) {
   const safe = name.replace(/[^\w.\-]+/g, '_').slice(-80);
   const path = `${projectId}/${crypto.randomUUID()}-${safe}`;
-  const up = await B.sb.storage.from('project-files').upload(path, blob, { contentType: blob.type || undefined });
+  const up = await B.stockage.from('project-files').upload(path, blob, { contentType: blob.type || undefined });
   if (up.error) throw up.error;
   return path;
 }
 
 async function signedUrl(path) {
-  const { data, error } = await B.sb.storage.from('project-files').createSignedUrl(path, 300);
+  const { data, error } = await B.stockage.from('project-files').createSignedUrl(path, 300);
   if (error) throw new Error(/not.?found|404/i.test(error.message || '') ? tr('Ce fichier n\'existe plus sur le serveur (il a peut-être été supprimé).') : error.message);
   return data.signedUrl;
 }
@@ -409,7 +481,7 @@ B.saveFileVersion = async (f, blob) => {
   const path = await storeBlob(f.project_id, blob, f.name);
   const { data, error } = await B.sb.rpc('add_file_version', { p_file: f.id, p_path: path, p_size: blob.size });
   if (error) {
-    await B.sb.storage.from('project-files').remove([path]).catch(() => {});
+    await B.stockage.from('project-files').remove([path]).catch(() => {});
     throw new Error(/add_file_version/.test(error.message || '') ? tr('Les versions de documents ne sont pas encore installées sur le serveur (migration 015).') : error.message);
   }
   await B.saveThumb(f, blob).catch(() => {}); // la miniature suit la nouvelle version
@@ -463,7 +535,7 @@ B.fileUrl = (path) => signedUrl(path);
  * dossier Téléchargements (main.js, will-download). Rien ne s'ouvre.
  */
 B.downloadFile = async (f) => {
-  const { data, error } = await B.sb.storage.from('project-files').createSignedUrl(f.path, 300, { download: f.name });
+  const { data, error } = await B.stockage.from('project-files').createSignedUrl(f.path, 300, { download: f.name });
   if (error || !data?.signedUrl) throw new Error(error?.message || tr('Téléchargement impossible.'));
   const a = document.createElement('a');
   a.href = data.signedUrl; a.download = f.name; a.rel = 'noopener';
@@ -476,7 +548,7 @@ window.bivouac?.onDownloadDone?.(({ name, ok }) => B.toast(ok
 
 B.deleteFile = async (f) => {
   await B.deleteRow('files', f.id);
-  await B.sb.storage.from('project-files').remove([f.path]);
+  await B.stockage.from('project-files').remove([f.path]);
 };
 
 // Corbeille des documents (v0.8.82, migration 049) : « Supprimer » met à la corbeille 30 jours (restaurable).
@@ -495,7 +567,7 @@ B.restoreFile = async (id) => {
 B.purgeFile = async (id) => {
   const { data: path, error } = await B.sb.rpc('purge_file', { p_file: id });
   if (error) throw error;
-  if (path) await B.sb.storage.from('project-files').remove([path]).catch(() => {});
+  if (path) await B.stockage.from('project-files').remove([path]).catch(() => {});
 };
 
 // ---------------------------------------------------------------------
