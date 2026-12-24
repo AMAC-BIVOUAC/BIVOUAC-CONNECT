@@ -461,14 +461,21 @@ B.openFile = async (f, old = null) => {
   if (!window.bivouac.openFile) return window.bivouac.openExternal(url); // ancienne version de l'app
   B.toast(tr('Ouverture de « {name} »…', { name: esc(f.name) }), { timeout: 2500 });
   try {
-    const r = await window.bivouac.openFile({ url, name: f.name, id: f.id, version: old ? old.version : (f.version || 1), readonly: Boolean(old) });
-    if (!r.ok) B.toast(tr('Aucun logiciel de ce PC ne sait ouvrir ce type de fichier : il est affiché dans son dossier.'), { timeout: 8000 });
+    const r = await window.bivouac.openFile({ url, name: f.name, id: f.id, version: old ? old.version : (f.version || 1), readonly: Boolean(old),
+      mine: (old ? old.author_id : (f.updated_by || f.uploader_id)) === B.me?.id });
+    if (r.blocked) B.fileBlocked(f.name, () => B.downloadFile(old ? { ...f, path: old.path } : f));
+    else if (!r.ok) B.toast(tr('Aucun logiciel de ce PC ne sait ouvrir ce type de fichier : il est affiché dans son dossier.'), { timeout: 8000 });
     else if (!old) openedVersion.set(f.id, f.version || 1);
   } catch (err) {
     window.bivouac.openExternal(url); // en dernier recours : le navigateur
     throw err;
   }
 };
+
+/** Programme, script ou raccourci : l'app Windows refuse de l'ouvrir (fichiers-surs.js) ; on peut encore le télécharger */
+B.fileBlocked = (name, download) => B.toast(tr('« {name} » peut lancer un programme : Bivouac ne l\'ouvre pas, pour protéger votre PC. Ne le téléchargez que si vous faites confiance à son auteur.', { name: esc(name) }), {
+  type: 'error', timeout: 12000, actions: [[tr('Télécharger'), '', () => download().catch(B.error)]]
+});
 
 /** Version de chaque document au moment où JE l'ai ouvert (pour prévenir si quelqu'un l'a modifié entre-temps) */
 const openedVersion = new Map();
@@ -534,8 +541,8 @@ B.fileUrl = (path) => signedUrl(path);
  * jointe » sous son vrai nom : le navigateur l'enregistre dans ses téléchargements, l'app Windows directement dans le
  * dossier Téléchargements (main.js, will-download). Rien ne s'ouvre.
  */
-B.downloadFile = async (f) => {
-  const { data, error } = await B.stockage.from('project-files').createSignedUrl(f.path, 300, { download: f.name });
+B.downloadFile = async (f, bucket = 'project-files') => {
+  const { data, error } = await B.stockage.from(bucket).createSignedUrl(f.path, 300, { download: f.name });
   if (error || !data?.signedUrl) throw new Error(error?.message || tr('Téléchargement impossible.'));
   const a = document.createElement('a');
   a.href = data.signedUrl; a.download = f.name; a.rel = 'noopener';

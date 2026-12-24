@@ -1181,6 +1181,7 @@ const EN = {
   "Via la clé API et l'abonnement {de}": "Via {name}'s API key and subscription",
   "Ce fichier n'existe plus sur le serveur (il a peut-être été supprimé).": "This file no longer exists on the server (it may have been deleted).",
   "Ouverture de « {name} »…": "Opening “{name}”…",
+  "« {name} » peut lancer un programme : Bivouac ne l'ouvre pas, pour protéger votre PC. Ne le téléchargez que si vous faites confiance à son auteur.": "“{name}” can run a program: Bivouac won't open it, to protect your PC. Only download it if you trust its author.",
   "Aucun logiciel de ce PC ne sait ouvrir ce type de fichier : il est affiché dans son dossier.": "No program on this PC can open this type of file: it is shown in its folder.",
   "Connecté": "Online",
   "Hors ligne": "Offline",

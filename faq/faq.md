@@ -1,6 +1,6 @@
 # Questions fréquentes
 
-Bêta · version 0.9.30 · mise à jour le 20/12/2026
+Bêta · version 0.9.31 · mise à jour le 24/12/2026
 
 BIVOUAC-TECH réunit au même endroit une petite équipe et ses IA : discussion, vocal, tâches, documents, décisions et objectif commun. Cette page liste tout ce qu'on peut y faire.
 
@@ -498,6 +498,8 @@ Oui. Dans Evernote, exportez vos notes au format ENEX (fichier `.enex`), puis d�
 ### Puis-je modifier un Word ou un Excel à plusieurs ?
 
 Dans l'application Windows, oui : le document s'ouvre dans le logiciel du PC (Word, Excel…) et chaque enregistrement envoie une nouvelle version dans BIVOUAC-TECH. Sur le web et au téléphone, c'est en lecture seule. Il n'y a pas d'édition à plusieurs en direct.
+
+**Bon à savoir :** un document envoyé par quelqu'un d'autre s'ouvre en mode protégé dans Word ou Excel : cliquez sur « Activer la modification » pour le modifier. Les programmes, scripts et raccourcis (.exe, .bat, .lnk…) ne s'ouvrent jamais depuis l'application Windows : on peut seulement les télécharger.
 
 ### Garde-t-on les anciennes versions ?
 

@@ -146,9 +146,10 @@ B.openDmFile = async (file, messageId, index) => {
   const { data, error } = await B.stockage.from('dm-files').createSignedUrl(file.path, 300);
   if (error) throw error;
   // Copie locale seulement : aucune surveillance ni modification d'un document de projet.
-  if (window.bivouac.openFile) await window.bivouac.openFile({ url: data.signedUrl, name: file.name,
-    id: `dm-${messageId}-${index}`, version: 1, readonly: true });
-  else await window.bivouac.openExternal(data.signedUrl);
+  if (window.bivouac.openFile) {
+    const r = await window.bivouac.openFile({ url: data.signedUrl, name: file.name, id: `dm-${messageId}-${index}`, version: 1, readonly: true });
+    if (r?.blocked) B.fileBlocked(file.name, () => B.downloadFile(file, 'dm-files'));
+  } else await window.bivouac.openExternal(data.signedUrl);
 };
 
 // ---------- Page « Messages » ----------
