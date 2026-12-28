@@ -102,7 +102,7 @@ const TOUR = [
   { part: 'Dans un projet', go: 'p:discussion', at: { pc: '.tabs a[href$="/discussion"]', tel: '[data-pnav="discussion"]' }, pose: 'pointe', t: 'Discussion',
     x: 'Les salons, c’est pour discuter entre humains. Dans l’Atelier IA, tapez @claude ou @chatgpt pour appeler l’IA d’un coéquipier à la rescousse 🤖 Un salon peut aussi être ouvert aux IA.' },
   { part: 'Dans un projet', go: 'p:taches', at: { pc: '.tabs a[href$="/taches"]', tel: '[data-pnav="taches"]' }, pose: 'explique', t: 'Tâches',
-    x: 'Qui fait quoi, et pour quand. Tableau, liste, calendrier ou par personne : choisissez votre vue préférée, et faites glisser les tâches.' },
+    x: 'Qui fait quoi, et pour quand. Tableau, liste ou dates : choisissez votre affichage préféré, et faites glisser les tâches.' },
   { part: 'Dans un projet', go: 'p:tout', at: { pc: '.tabs a[href$="/tout"]', tel: '[data-pnav="tout"]' }, pose: 'reflechit', t: 'Carnet de route',
     x: 'La mémoire du projet 🧠 Le chemin complet, les idées, les décisions… et les votes, quand il faut trancher.' },
   { part: 'Dans un projet', go: 'p:documents', at: { pc: '.tabs a[href$="/documents"]', tel: '[data-pnav="documents"]' }, pose: 'montre', t: 'Documents',

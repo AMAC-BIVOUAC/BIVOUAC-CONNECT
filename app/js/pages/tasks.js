@@ -1,6 +1,6 @@
 // =====================================================================
-// Tâches — vues Tableau (glisser-déposer), Liste, Calendrier et Par personne (vision globale de l'équipe + une carte par membre).
-// Le Calendrier (calendar.js) est une vue de cet onglet depuis la refonte, livraison 3 : adresse …/taches/calendrier.
+// Tâches — trois affichages (v0.9.32, 28/12, Apo et Amaury) : Tableau (glisser-déposer), Liste (rangée par étape ou par personne,
+// avec une petite barre de dates par tâche) et Dates (Mois, Semaine, Frise : calendar.js et frise.js, adresse …/taches/calendrier).
 // =====================================================================
 
 const STATUSES = [
@@ -9,19 +9,14 @@ const STATUSES = [
   ['done', 'Terminé']
 ];
 
-/** Jour local (AAAA-MM-JJ) d'une date et heure, pour afficher la date de création */
-const localDay = (iso) => { const d = new Date(iso); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`; };
-
-/** Colonnes triables de la Liste : valeur comparée (null = case vide, toujours en bas) */
+/** Valeur comparée par chaque tri (null = vide, toujours en bas) */
 const SORTS = {
   title: (t) => B.taskTitleText(t.title),
-  status: (t) => STATUSES.findIndex((x) => x[0] === t.status),
-  who: (t) => (t.assignee_id ? B.person(t.assignee_id)?.display_name || '' : null),
   due: (t) => t.due_date || null,
   created: (t) => t.created_at || null
 };
 
-/** « Trier par » du Tableau et de Par personne : choix du menu et texte de chaque sens (croissant, décroissant) */
+/** « Trier par » du Tableau et de la Liste : choix du menu et texte de chaque sens (croissant, décroissant) */
 const BOARD_SORTS = [
   ['title', 'Tâche', 'De A à Z', 'De Z à A'],
   ['priority', 'Priorité', 'Haute d\'abord', 'Basse d\'abord'],
@@ -100,6 +95,10 @@ B.openTask = (task, after) => {
       <div><label for="tk-step">${tr('Étape du chemin')}</label><select id="tk-step"><option value="">${tr('— Aucune —')}</option></select></div>
       <div class="lvl-adv"><label for="tk-prio">${tr('Priorité')}</label><select id="tk-prio">${PRIORITIES.map(([v, l]) => `<option value="${v}" ${v === (task.priority || 'normal') ? 'selected' : ''}>${tr(l)}</option>`).join('')}</select></div>
     </div>
+    <div class="form-row lvl-adv">
+      <div><label for="tk-start">${tr('Début')}</label><input id="tk-start" type="date" value="${task.start_date || ''}" /></div>
+      <div><label for="tk-after">${tr('Après la tâche')}</label><select id="tk-after"><option value="">${tr('— Aucune —')}</option></select></div>
+    </div>
     <div class="lvl-adv tk-labels-field"><label for="tk-labels">${tr('Labels')}</label>
       <input id="tk-labels" maxlength="260" autocomplete="off" value="${esc((task.labels || []).join(', '))}" placeholder="${tr('ex. bug, zone:village, perf')}" />
       <div class="tk-label-picks" hidden></div></div>
@@ -124,12 +123,19 @@ B.openTask = (task, after) => {
   // Étapes du chemin et labels déjà utilisés dans le projet (lus à l'ouverture : la fenêtre s'affiche sans attendre)
   (async () => {
     const [steps, { data: others }] = await Promise.all([B.loadSteps(task.project_id),
-      B.sb.from('tasks').select('labels').eq('project_id', task.project_id)]);
+      B.sb.from('tasks').select('id, title, status, labels, after_task').eq('project_id', task.project_id)]);
     const sel = $('#tk-step', m);
     if (!sel?.isConnected) return;
     const keep = steps.filter((s) => !s.archived_at || s.id === task.step_id);
     sel.dataset.ready = '1';
     sel.insertAdjacentHTML('beforeend', keep.map((s) => `<option value="${s.id}" ${s.id === task.step_id ? 'selected' : ''}>${esc((s.type === 'objective' ? '⛳ ' : s.done ? '✓ ' : '') + s.title)}</option>`).join(''));
+    // « Après la tâche » : ni elle-même, ni celles qui l'attendent déjà (la base refuse aussi une attente en rond)
+    const waiting = new Set([task.id]);
+    for (let n = 0; n !== waiting.size;) { n = waiting.size; (others || []).forEach((x) => { if (x.after_task && waiting.has(x.after_task)) waiting.add(x.id); }); }
+    const before = $('#tk-after', m);
+    before.dataset.ready = '1';
+    before.insertAdjacentHTML('beforeend', (others || []).filter((x) => x.id === task.after_task || (x.status !== 'done' && (isNew || !waiting.has(x.id))))
+      .map((x) => `<option value="${x.id}" ${x.id === task.after_task ? 'selected' : ''}>${esc(B.taskTitleText(x.title))}</option>`).join(''));
     // Labels déjà utilisés : un clic les ajoute (une seule façon de les écrire pour toute l'équipe)
     const used = [...new Set((others || []).flatMap((x) => x.labels || []))].sort((a, b) => a.localeCompare(b, B.locale()));
     const box = $('.tk-label-picks', m);
@@ -206,13 +212,18 @@ B.openTask = (task, after) => {
   $('#tk-save', m).onclick = async () => {
     const title = $('#tk-title', m).value.trim();
     if (!title) return;
+    const start = $('#tk-start', m).value || null, due = $('#tk-due', m).value || null;
+    // (en « Je débute » le début n'est pas affiché : la base le ramène à l'échéance)
+    if (start && due && start > due && !B.isBeginner()) return B.toast(tr('Le début doit être avant l’échéance.'), { type: 'error' });
     const assignee = $('#tk-who', m).value || null;
     const row = {
       project_id: task.project_id,
       title,
       description: $('#tk-desc', m).value.trim() || null,
       assignee_id: assignee,
-      due_date: $('#tk-due', m).value || null,
+      due_date: due,
+      start_date: start,
+      after_task: $('#tk-after', m).dataset.ready ? ($('#tk-after', m).value || null) : (task.after_task || null),
       status: $('#tk-status', m).value,
       // étapes pas encore lues (enregistrement très rapide) : on garde celle de la tâche
       step_id: $('#tk-step', m).dataset.ready ? ($('#tk-step', m).value || null) : (task.step_id || null),
@@ -247,25 +258,27 @@ B.tasksInProject = (pid, who, { hideDone = null, go = true } = {}) => {
   store.set(`tasks-who:${pid}`, who);
   if (hideDone !== null) store.set(`tasks-hide-done:${pid}`, hideDone);
   const key = tasksViewKey(pid);
-  if (['people', 'calendar'].includes(store.get(key, ''))) store.set(key, B.isPhone() ? 'list' : 'kanban'); // ces vues n'ont pas de filtre
+  if (['people', 'calendar'].includes(store.get(key, ''))) store.set(key, B.isPhone() ? 'list' : 'kanban');
+  if (who) store.set(`tasks-group:${pid}`, 'step'); // Liste rangée par personne = toute l'équipe : le filtre n'y a pas de sens
   if (go) location.hash = `#/p/${pid}/taches`;
 };
 /** « Mes tâches » (Camp de base) : l'onglet Tâches, filtré sur moi */
 B.myTasksInProject = (pid) => B.tasksInProject(pid, B.me.id);
 
-/** Dernière vue de Tâches choisie (Tableau, Liste, Calendrier, Par personne), retenue PAR PROJET sur ce poste
+/** Dernière vue de Tâches choisie (Tableau, Liste, Dates), retenue PAR PROJET sur ce poste
  *  (téléphone à part : la Liste y est la vue par défaut). Avant le 25/11 : un seul réglage pour tous les projets,
  *  repris comme valeur de départ ; le Calendrier n'était pas retenu. */
 const tasksViewKey = (pid) => `${B.isPhone() ? 'tasks-view-phone' : 'tasks-view'}:${pid}`;
 const tasksViewOf = (pid) => {
   const v = store.get(tasksViewKey(pid), null) ?? store.get(B.isPhone() ? 'tasks-view-phone' : 'tasks-view', B.isPhone() ? 'list' : 'kanban');
-  // Mode « Je débute » : Calendrier et Par personne sont des vues avancées (l'adresse …/taches/calendrier marche toujours)
-  return B.isBeginner() && ['calendar', 'people'].includes(v) ? (B.isPhone() ? 'list' : 'kanban') : v;
+  // Ancienne vue « Par personne » (avant la v0.9.32) = la Liste rangée par personne
+  if (v === 'people') { store.set(tasksViewKey(pid), 'list'); store.set(`tasks-group:${pid}`, 'person'); return 'list'; }
+  // Mode « Je débute » : Dates est une vue avancée (l'adresse …/taches/calendrier marche toujours)
+  return B.isBeginner() && v === 'calendar' ? (B.isPhone() ? 'list' : 'kanban') : v;
 };
 
 B.pages.tasks = async (el, p, sub) => {
-  // Quatre vues : Tableau · Liste · Calendrier · Par personne. Le Calendrier a sa propre adresse
-  // (…/taches/calendrier) : il vit dans calendar.js et s'abonne à d'autres tables.
+  // Trois affichages : Tableau · Liste · Dates. Dates a sa propre adresse (…/taches/calendrier) : il vit dans calendar.js et s'abonne à d'autres tables.
   const onCalendar = sub === 'calendrier';
   // …/taches/t-<id> : ouvre cette tâche (lien d'un rappel, v0.9.16), puis l'adresse redevient …/taches
   const openId = sub?.startsWith('t-') ? sub.slice(2) : null;
@@ -278,7 +291,7 @@ B.pages.tasks = async (el, p, sub) => {
   if (onCalendar) store.set(viewKey, 'calendar');
   let view = onCalendar ? 'calendar' : tasksViewOf(p.id);
   if (openId && view === 'calendar') view = phone ? 'list' : 'kanban'; // la tâche s'ouvre sur une vue de la liste
-  if (!['list', 'people', 'calendar'].includes(view)) view = 'kanban';
+  if (!['list', 'calendar'].includes(view)) view = 'kanban';
   let tasks = [];
   let steps = []; // étapes du chemin, pour afficher celle de chaque tâche (migration 061)
   // Filtre par label (clic sur un label d'une tâche), réglage de ce poste, par projet
@@ -288,11 +301,12 @@ B.pages.tasks = async (el, p, sub) => {
   // Filtre par personne (réglage de ce poste, par projet) : '' = tout le monde, 'none' = sans responsable
   let who = store.get(`tasks-who:${p.id}`, '');
   if (who && who !== 'none' && !B.projectMembers(p.id).some((m) => m.id === who)) who = '';
-  // « Masquer terminées » (Tableau, Liste, Par personne) et tri de la Liste : réglages de ce poste, par projet
+  // « Ranger par » de la Liste : 'step' ou 'person' ; pas encore choisi = par étape dès qu'une tâche a une étape
+  let group = store.get(`tasks-group:${p.id}`, null);
+  const groupBy = () => (['step', 'person'].includes(group) ? group : tasks.some((t) => steps.some((s) => s.id === t.step_id)) ? 'step' : 'person');
+  // « Masquer terminées » (Tableau, Liste) : réglage de ce poste, par projet
   let hideDone = store.get(`tasks-hide-done:${p.id}`, true) !== false; // masquées par défaut (audit d'épuration, 09/12)
-  let sort = store.get(`tasks-sort:${p.id}`, null);
-  if (!sort || !SORTS[sort.col] || !['asc', 'desc'].includes(sort.dir)) sort = null;
-  // « Trier par » du Tableau et de Par personne (un seul réglage pour les deux vues), à l'intérieur de chaque colonne / personne
+  // « Trier par » (un seul réglage pour le Tableau et la Liste), à l'intérieur de chaque colonne ou groupe
   let boardSort = store.get(`tasks-board-sort:${p.id}`, null);
   if (!boardSort || !BOARD_SORTS.some(([c]) => c === boardSort.col) || !['asc', 'desc'].includes(boardSort.dir)) boardSort = null;
 
@@ -305,20 +319,23 @@ B.pages.tasks = async (el, p, sub) => {
         <div class="seg">
           <button data-v="kanban">${icon('kanban', 15)} ${tr('Tableau')}</button>
           <button data-v="list">${icon('list', 15)} ${tr('Liste')}</button>
-          <button data-v="calendar" class="lvl-adv">${icon('calendar', 15)} ${tr('Calendrier')}</button>
-          <button data-v="people" class="lvl-adv">${icon('users', 15)} ${tr('Par personne')}</button>
+          <button data-v="calendar" class="lvl-adv">${icon('calendar', 15)} ${tr('Dates')}</button>
         </div>
         <button class="btn primary small" id="new-task">${icon('plus', 15)} ${tr('Tâche')}</button>
         <div class="tasks-phone-bar">
           <label class="sr-only" for="view-select">${tr('Vue')}</label>
           <select id="view-select" class="pill-select">
             <option value="list">${tr('Liste')}</option><option value="kanban">${tr('Tableau')}</option>
-            ${B.isBeginner() ? '' : `<option value="calendar">${tr('Calendrier')}</option><option value="people">${tr('Par personne')}</option>`}
+            ${B.isBeginner() ? '' : `<option value="calendar">${tr('Dates')}</option>`}
           </select>
+          <label class="sr-only" for="group-select">${tr('Ranger par')}</label>
+          <select id="group-select" class="pill-select"><option value="step">${tr('Par étape')}</option><option value="person">${tr('Par personne')}</option></select>
           <button class="btn small pill" id="who-toggle" aria-expanded="false">${icon('filter', 15)} <span id="who-label">${tr('Tout le monde')}</span></button>
         </div>
       </div>
       <div class="who-filter" role="group" aria-label="${tr('Filtrer par personne')}"></div>
+      <div class="group-by" role="group" aria-label="${tr('Ranger par')}" hidden><span>${tr('Ranger par')}</span>
+        <div class="seg"><button data-g="step">${tr('Étape')}</button><button data-g="person">${tr('Personne')}</button></div></div>
       <div class="label-filter" hidden></div>
       <div class="bulk-bar" role="toolbar" aria-label="${tr('Tâches sélectionnées')}" hidden></div>
       <div class="tasks-body"></div>
@@ -333,10 +350,13 @@ B.pages.tasks = async (el, p, sub) => {
     view = v;
     render();
   };
-  $$('.seg button', el).forEach((b) => {
+  $$('.tasks-head .seg button', el).forEach((b) => {
     b.setAttribute('aria-pressed', String(b.dataset.v === view));
     b.onclick = () => pickView(b.dataset.v);
   });
+  const setGroup = (g) => { group = g; store.set(`tasks-group:${p.id}`, g); render(); };
+  $$('.group-by button', el).forEach((b) => (b.onclick = () => setGroup(b.dataset.g)));
+  $('#group-select', el).onchange = (e) => setGroup(e.target.value);
   // Téléphone : la vue dans une liste déroulante, le filtre derrière un bouton
   $('#view-select', el).value = view;
   $('#view-select', el).onchange = (e) => pickView(e.target.value);
@@ -365,11 +385,11 @@ B.pages.tasks = async (el, p, sub) => {
     b.innerHTML = cur
       ? `<span class="lbl-long">${tr('Trier par')} :</span> ${tr(cur[1])} ${icon(boardSort.dir === 'asc' ? 'up' : 'down', 13)}`
       : `${icon('down', 13)} ${tr('Trier par')}`;
-    b.title = cur ? tr(boardSort.dir === 'asc' ? cur[2] : cur[3]) : tr('Trier les tâches de chaque colonne');
+    b.title = cur ? tr(boardSort.dir === 'asc' ? cur[2] : cur[3]) : tr(view === 'list' ? 'Trier les tâches de chaque groupe' : 'Trier les tâches de chaque colonne');
   };
   const setBoardSort = (v) => { boardSort = v; store.set(`tasks-board-sort:${p.id}`, v); paintSort(); render(); };
   /** Menu « Trier par » : Tâche, Échéance, Date de création, puis le sens. Un clic = trié tout de suite (croissant) ;
-   *  recliquer sur le choix en cours inverse le sens, comme les en-têtes de la Liste. */
+   *  recliquer sur le choix en cours inverse le sens. */
   $('#sort-btn', el).onclick = (e) => {
     const btn = e.currentTarget;
     if ($('.pop-menu.sort-menu')) { B.closePopMenu(); btn.setAttribute('aria-expanded', 'false'); return; }
@@ -399,7 +419,7 @@ B.pages.tasks = async (el, p, sub) => {
   if (onCalendar) {
     $('#sort-btn', el).hidden = true;
     $('#hide-done', el).hidden = true; // le calendrier a son filtre « État »
-    $$('.seg button', el).forEach((b) => b.classList.toggle('on', b.dataset.v === 'calendar'));
+    $$('.tasks-head .seg button', el).forEach((b) => b.classList.toggle('on', b.dataset.v === 'calendar'));
     $('.who-filter', el).hidden = true;
     $('.tasks', el).classList.add('on-calendar'); // le calendrier a ses propres filtres (même réglage « personne »)
     $('#new-task', el).onclick = () => B.openTask({ project_id: p.id, status: 'todo' }, () => B.route());
@@ -407,7 +427,7 @@ B.pages.tasks = async (el, p, sub) => {
     return B.pages.calendar(body, p);
   }
   // Une nouvelle tâche créée pendant qu'on regarde les tâches de quelqu'un lui est confiée d'avance
-  const draft = (status) => ({ project_id: p.id, status, ...(who && who !== 'none' ? { assignee_id: who } : {}) });
+  const draft = (status) => ({ project_id: p.id, status, ...(who && !everyone() && who !== 'none' ? { assignee_id: who } : {}) });
   $('#new-task', el).onclick = () => B.openTask(draft('todo'), load);
   $('.who-filter', el).addEventListener('click', (e) => {
     const b = e.target.closest('[data-who]');
@@ -432,18 +452,26 @@ B.pages.tasks = async (el, p, sub) => {
       + members.map((m) => chip(m.id, m.id === B.me.id ? tr('Moi') : `<span translate="no">${esc(m.display_name)}</span>`, count((x) => x.assignee_id === m.id), avatar(m, 20))).join('')
       + chip('none', tr('Sans responsable'), count(B.taskUnassigned));
   }
-  const isLate = (t) => t.due_date && t.status !== 'done' && t.due_date < new Date().toISOString().slice(0, 10);
+  const isLate = (t) => B.Temps.isLate(t);
+  /** La Liste rangée par personne montre toute l'équipe : le filtre par personne n'y joue pas */
+  const everyone = () => view === 'list' && groupBy() === 'person';
   const hasLabel = (x) => !label || (x.labels || []).some((l) => l.toLowerCase() === label.toLowerCase());
-  const shown = () => tasks.filter((x) => (!hideDone || x.status !== 'done') && hasLabel(x) && (!who || (who === 'none' ? B.taskUnassigned(x) : x.assignee_id === who)));
-  /** Bandeau du filtre par label : « Label : bug ✕ » (seulement quand un label est choisi) */
+  const passes = (x) => hasLabel(x) && (!who || everyone() || (who === 'none' ? B.taskUnassigned(x) : x.assignee_id === who));
+  const shown = () => tasks.filter((x) => (!hideDone || x.status !== 'done') && passes(x));
+  /** Bandeau des filtres en cours : « Label : bug ✕ », et dans la Liste « Personne : Moi ✕ » (elle n'a pas les puces du Tableau) */
   const paintLabelFilter = () => {
     const box = $('.label-filter', el);
-    box.hidden = !label || view === 'people';
-    box.innerHTML = box.hidden ? '' : `<span>${tr('Label')} :</span> <b translate="no">${esc(label)}</b>
-      <button type="button" class="btn small" data-label-off title="${tr('Voir toutes les tâches')}">${icon('x', 13)}<span class="lbl-long">${tr('Retirer le filtre')}</span></button>`;
+    const person = who && view === 'list' && !everyone();
+    box.hidden = !label && !person;
+    const off = (attr) => `<button type="button" class="btn small" ${attr} title="${tr('Voir toutes les tâches')}">${icon('x', 13)}<span class="lbl-long">${tr('Retirer le filtre')}</span></button>`;
+    box.innerHTML = (person ? `<span>${tr('Personne')} :</span> <b translate="no">${who === 'none' ? tr('Sans responsable') : who === B.me.id ? tr('Moi') : esc(B.person(who).display_name)}</b> ${off('data-who-off')}` : '')
+      + (label ? `<span>${tr('Label')} :</span> <b translate="no">${esc(label)}</b> ${off('data-label-off')}` : '');
   };
   const setLabel = (l) => { label = l; store.set(`tasks-label:${p.id}`, l); render(); };
-  $('.label-filter', el).addEventListener('click', (e) => { if (e.target.closest('[data-label-off]')) setLabel(''); });
+  $('.label-filter', el).addEventListener('click', (e) => { 
+    if (e.target.closest('[data-label-off]')) setLabel('');
+    if (e.target.closest('[data-who-off]')) { who = ''; store.set(`tasks-who:${p.id}`, ''); render(); }
+  });
 
   async function load() {
     const [{ data, error }, st] = await Promise.all([B.sb.from('tasks').select('*').eq('project_id', p.id).order('position'), B.loadSteps(p.id)]);
@@ -455,7 +483,7 @@ B.pages.tasks = async (el, p, sub) => {
   }
 
   function card(t) {
-    const late = t.due_date && t.status !== 'done' && t.due_date < new Date().toISOString().slice(0, 10);
+    const late = isLate(t);
     const on = selected.has(t.id);
     return `<div class="task-card ${t.status}${on ? ' selected' : ''}" draggable="true" data-id="${t.id}">
       ${selBox(t, on)}
@@ -472,10 +500,16 @@ B.pages.tasks = async (el, p, sub) => {
   function render() {
     paintBulk();
     paintLabelFilter();
-    $$('.seg button', el).forEach((b) => { b.classList.toggle('on', b.dataset.v === view); b.setAttribute('aria-pressed', String(b.dataset.v === view)); });
-    $('.who-filter', el).hidden = view === 'people'; // la vue Par personne montre déjà tout le monde
-    $('#sort-btn', el).hidden = !['kanban', 'people'].includes(view); // la Liste se trie par ses en-têtes
-    if (view === 'people') return renderPeople();
+    $$('.tasks-head .seg button', el).forEach((b) => { b.classList.toggle('on', b.dataset.v === view); b.setAttribute('aria-pressed', String(b.dataset.v === view)); });
+    const list = view === 'list', by = groupBy();
+    $('.who-filter', el).hidden = list; // la Liste rangée par personne montre déjà tout le monde
+    $('#who-toggle', el).hidden = list;
+    $('.group-by', el).hidden = !list;
+    $('#group-select', el).hidden = !list;
+    $('#group-select', el).value = by;
+    $$('.group-by button', el).forEach((b) => { b.classList.toggle('on', b.dataset.g === by); b.setAttribute('aria-pressed', String(b.dataset.g === by)); });
+    paintSort();
+    if (list) return renderList(by);
     renderFilter();
     const tasks = shown();
     if (view === 'kanban') {
@@ -488,37 +522,10 @@ B.pages.tasks = async (el, p, sub) => {
         </div>`;
       }).join('')}</div>`;
       bindDnd();
-    } else if (view === 'list' && phone) {
-      body.innerHTML = tasks.length ? phoneList(tasks)
-        : `<div class="empty">${icon('checksq', 30)}<p>${who || hideDone || label ? tr('Aucune tâche pour ce filtre.') : tr('Aucune tâche. Créez-en une, ou transformez une idée de « Camp de base ».')}</p></div>`;
-    } else if (view === 'list') {
-      const head = (col, label) => {
-        const on = sort?.col === col;
-        return `<th aria-sort="${on ? (sort.dir === 'asc' ? 'ascending' : 'descending') : 'none'}"><button class="th-sort ${on ? 'on' : ''}" data-sort="${col}"
-          title="${tr('Trier par « {col} »', { col: label })}">${label}<span class="th-arrow" aria-hidden="true">${icon(on && sort.dir === 'asc' ? 'up' : 'down', 12)}</span></button></th>`;
-      };
-      body.innerHTML = tasks.length ? `<table class="task-table">
-        <thead><tr><th class="sel-col"><label class="sel"><input type="checkbox" data-sel-all aria-label="${tr('Tout sélectionner')}" ${tasks.every((t) => selected.has(t.id)) ? 'checked' : ''} />${icon('check', 12)}</label></th>${head('title', tr('Tâche'))}${head('status', tr('Statut'))}${head('who', tr('Responsable'))}${head('due', tr('Échéance'))}${head('created', tr('Création'))}<th><span class="sr-only">${tr('Terminer')}</span></th></tr></thead>
-        <tbody>${sorted(tasks).map((t) => {
-          const who = t.assignee_id ? B.person(t.assignee_id) : null;
-          const ai = taskAi(t);
-          return `<tr data-id="${t.id}" class="${t.status}${selected.has(t.id) ? ' selected' : ''}">
-            <td class="sel-col">${selBox(t, selected.has(t.id))}</td>
-            <td class="task-title">${B.taskCodeHtml(t.title)}<span translate="no">${esc(B.taskTitleText(t.title))}</span>${B.taskTagsHtml(t, steps)}</td>
-            <td><span class="status s-${t.status}">${tr(STATUSES.find((x) => x[0] === t.status)[1])}</span></td>
-            <td class="t-who">${who ? `${avatar(who, 22)} <span translate="no">${esc(who.display_name)}</span>` : ''}${ai ? `<span class="task-ai-name">${aiAvatar(ai.provider, 22, ai.owner)} <span translate="no">${esc(aiName(ai.provider, ai.owner))}</span></span>` : ''}${who || ai ? '' : '<span class="muted">—</span>'}</td>
-            <td>${t.due_date ? `<span class="due ${isLate(t) ? 'late' : ''}">${fmtDate(t.due_date)}</span>` : '<span class="muted">—</span>'}</td>
-            <td class="t-created">${t.created_at ? `<span title="${esc(new Date(t.created_at).toLocaleString(B.locale()))}">${fmtDate(localDay(t.created_at))}</span>` : '<span class="muted">—</span>'}</td>
-            <td class="t-end">${finishBtn(t)}</td></tr>`;
-        }).join('')}</tbody></table>`
-        : `<div class="empty">${icon('checksq', 30)}<p>${who || hideDone || label ? tr('Aucune tâche pour ce filtre.') : tr('Aucune tâche. Créez-en une, ou transformez une idée de « Camp de base ».')}</p></div>`;
     }
   }
 
-  /** Tri de la Liste : clic sur un en-tête = croissant, puis décroissant, puis l'ordre habituel.
-   *  Les cases vides (pas de responsable, pas d'échéance) restent toujours en bas. */
-  function sorted(list) { return sortedBy(list, sort); }
-  /** Même tri pour la Liste (en-têtes) et pour le « Trier par » du Tableau et de Par personne */
+  /** « Trier par » : les cases vides (pas d'échéance) restent toujours en bas */
   function sortedBy(list, how) {
     if (!how) return list;
     const get = SORTS[how.col];
@@ -530,122 +537,84 @@ B.pages.tasks = async (el, p, sub) => {
     }).map((x) => x.t);
   }
 
-  /** Téléphone : une liste groupée. « À vous » d'abord, puis À faire ; En cours et Terminé repliés.
-   *  Une ligne par tâche : case de sélection, titre (code « P0-05 » mis en petite étiquette), date si besoin, responsable,
-   *  bouton « Terminer ». */
-  function phoneList(list) {
-    const row = (t) => {
-      const on = selected.has(t.id);
-      return `<div class="t-row ${t.status}${on ? ' selected' : ''}" data-id="${t.id}">
-        ${selBox(t, on)}
-        <button class="t-title task-title">${B.taskCodeHtml(t.title)}<span translate="no">${esc(B.taskTitleText(t.title))}</span></button>
-        ${B.taskTagsHtml(t, steps)}
-        <span class="t-extra">${t.due_date && t.status !== 'done' ? B.dueHtml(t.due_date) : ''}${whoIcons(t, 24, { skipMe: true })}${finishBtn(t)}</span></div>`;
-    };
-    const mine = list.filter((t) => t.assignee_id === B.me.id && t.status !== 'done');
-    const todo = list.filter((t) => t.status === 'todo' && t.assignee_id !== B.me.id);
-    const doing = list.filter((t) => t.status === 'doing' && t.assignee_id !== B.me.id);
-    const done = list.filter((t) => t.status === 'done');
-    const block = (title, arr, cls = '') => arr.length ? `<section class="t-block ${cls}"><h3>${title} <small>${arr.length}</small></h3>${arr.map(row).join('')}</section>` : '';
-    const fold = (title, arr) => arr.length ? `<details class="t-block fold"><summary>${title} <small>${arr.length}</small></summary>${arr.map(row).join('')}</details>` : '';
-    return block(tr('À vous'), B.orderMyTasks(mine), 'mine') + block(tr('À faire'), todo) + fold(tr('En cours'), doing) + fold(tr('Terminé'), done);
-  }
+  /** Ordre habituel d'un groupe : ce qui est à faire, l'échéance la plus proche d'abord ; les terminées à la fin */
+  const usual = (a, b) => ((a.status === 'done') - (b.status === 'done')) || (a.due_date || '9999').localeCompare(b.due_date || '9999');
+  const noneIco = (ai) => `<span class="avatar none sm">${icon(ai ? 'spark' : 'users', 12)}</span>`;
 
-  /** Vue Par personne : vision globale de l'équipe, puis une carte par membre (moi d'abord) et « Sans responsable » */
-  function renderPeople() {
+  /** La Liste : un groupe par étape du chemin ou par personne, une ligne par tâche avec sa petite barre de dates */
+  function renderList(by) {
+    const rows = shown();
     const members = B.projectMembers(p.id).sort((a, b) => (a.id === B.me.id ? -1 : b.id === B.me.id ? 1 : a.display_name.localeCompare(b.display_name)));
-    // « Masquer terminées » : les barres et les compteurs ne parlent plus que des tâches à faire et en cours
-    const pool = hideDone ? tasks.filter((t) => t.status !== 'done') : tasks;
-    const groups = [
-      ...members.map((m) => ({ person: m, list: pool.filter((t) => t.assignee_id === m.id) })),
-      // Confiées à une IA sans responsable humain : leur carte à elles (elles ne sont plus « Sans responsable »)
-      { ai: true, person: null, list: pool.filter((t) => !t.assignee_id && taskAi(t)) },
-      // Tâches de personne ou d'un ancien membre : regroupées à la fin
-      { person: null, list: pool.filter((t) => B.taskUnassigned(t) || (t.assignee_id && !members.some((m) => m.id === t.assignee_id))) }
-    ].filter((g) => g.person || g.list.length);
-    const count = (list, s) => list.filter((x) => x.status === s).length;
-    const done = (n) => tr(n > 1 ? '{n} terminées' : '{n} terminée', { n });
-    const pct = tasks.length ? Math.round((count(tasks, 'done') / tasks.length) * 100) : 0;
-    const maxLoad = Math.max(1, ...groups.map((g) => g.list.length));
-    const lateAll = tasks.filter(isLate).length;
-    const order = (a, b) => (isLate(b) - isLate(a)) || ((b.status === 'doing') - (a.status === 'doing'))
-      || (a.due_date || '9999').localeCompare(b.due_date || '9999');
-    const name = (person, ai) => person
-      ? `<span translate="no">${esc(person.display_name)}</span>${person.id === B.me.id ? ` <span class="muted">${tr('(vous)')}</span>` : ''}`
-      : ai ? tr('Confiées à une IA') : tr('Sans responsable');
-    const noneIco = (ai, size, cls = '') => `<span class="avatar none ${cls}">${icon(ai ? 'spark' : 'users', size)}</span>`;
+    const ofPerson = (m) => (t) => t.assignee_id === m.id;
+    const groups = by === 'step'
+      ? [...steps.map((step) => ({ step, has: (t) => t.step_id === step.id })), { none: true, has: (t) => !steps.some((x) => x.id === t.step_id) }]
+      : [...members.map((person) => ({ person, has: ofPerson(person) })),
+        { ai: true, has: (t) => !t.assignee_id && !!taskAi(t) }, // confiées à une IA sans responsable humain
+        { none: true, has: (t) => B.taskUnassigned(t) || (!!t.assignee_id && !members.some((m) => m.id === t.assignee_id)) }]; // personne, ou un ancien membre
+    groups.forEach((g) => { g.all = tasks.filter((t) => g.has(t) && passes(t)); g.list = rows.filter(g.has); });
+    // Un membre sans tâche reste affiché (on voit qui est disponible) ; un groupe vide de tâches, non
+    const seen = groups.filter((g) => g.list.length || (g.person && !label));
+    if (!rows.length && !(by === 'person' && tasks.length && !label)) {
+      body.innerHTML = `<div class="empty">${icon('checksq', 30)}<p>${tasks.length ? tr('Aucune tâche pour ce filtre.') : tr('Aucune tâche. Créez-en une, ou transformez une idée de « Camp de base ».')}</p></div>`;
+      return;
+    }
+    const sc = B.Temps.scale(rows, by === 'step' ? steps : []);
+    const allOn = rows.length > 0 && rows.every((t) => selected.has(t.id));
 
-    const overview = `<section class="team-overview">
-      <div class="to-head">
-        <strong>${tr('Toute l\'équipe')}</strong>
-        <span class="counts">
-          <span>${tr('{n} à faire', { n: count(tasks, 'todo') })}</span>
-          <span class="c-doing">${tr('{n} en cours', { n: count(tasks, 'doing') })}</span>
-          ${lateAll ? `<span class="c-late">${tr('{n} en retard', { n: lateAll })}</span>` : ''}
-          ${hideDone ? '' : `<span class="c-done">${done(count(tasks, 'done'))}</span>`}
-        </span>
-        <span class="to-pct">${tr('{n} % terminé', { n: pct })}</span>
-      </div>
-      <div class="to-progress" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${pct}"><span style="width:${pct}%"></span></div>
-      <div class="to-rows">${groups.map(({ person, list, ai }) => {
-        const w = (s) => (count(list, s) / maxLoad) * 100;
-        const late = list.filter(isLate).length;
-        return `<button class="to-row" data-who="${person ? person.id : ai ? 'ai' : 'none'}" title="${tr('Voir ses tâches')}">
-          <span class="to-name">${person ? avatar(person, 22) : noneIco(ai, 12, 'sm')}<span>${name(person, ai)}</span></span>
-          <span class="to-bar"><span class="b-todo" style="width:${w('todo')}%"></span><span class="b-doing" style="width:${w('doing')}%"></span>${hideDone ? '' : `<span class="b-done" style="width:${w('done')}%"></span>`}</span>
-          <span class="to-num">${count(list, 'todo') + count(list, 'doing')}${late ? ` <span class="c-late">· ${tr('{n} en retard', { n: late })}</span>` : ''}</span>
-        </button>`;
-      }).join('')}</div>
-      <p class="muted small to-legend"><i class="b-todo"></i>${tr('À faire')} <i class="b-doing"></i>${tr('En cours')}${hideDone ? '' : ` <i class="b-done"></i>${tr('Terminé')}`}</p>
-    </section>`;
-
-    body.innerHTML = overview + `<div class="people-board">${groups.map(({ person, list, ai }) => {
-      const open = boardSort ? sortedBy(list.filter((t) => t.status !== 'done'), boardSort) : list.filter((t) => t.status !== 'done').sort(order);
-      const late = list.filter(isLate).length;
-      return `<section class="person-tasks">
-        <header>
-          ${person ? avatar(person, 32) : noneIco(ai, 16)}
-          <div class="who"><strong>${name(person, ai)}</strong>
-            <span class="counts">
-              <span>${tr('{n} à faire', { n: count(list, 'todo') })}</span>
-              <span class="c-doing">${tr('{n} en cours', { n: count(list, 'doing') })}</span>
-              ${late ? `<span class="c-late">${tr('{n} en retard', { n: late })}</span>` : ''}
-              ${hideDone ? '' : `<span class="c-done">${done(count(list, 'done'))}</span>`}
-            </span></div>
-          ${ai ? '' : `<button class="icon-btn add-for" data-for="${person?.id || ''}" title="${tr('Nouvelle tâche')}">${icon('plus', 14)}</button>`}
-        </header>
-        ${open.length ? `<ul>${open.map((t) => `<li data-id="${t.id}" class="${t.status}${selected.has(t.id) ? ' selected' : ''}">
-            ${selBox(t, selected.has(t.id))}
-            <span class="task-title">${B.taskCodeHtml(t.title)}<span translate="no">${esc(B.taskTitleText(t.title))}</span></span>
-            ${person ? (taskAi(t) ? whoIcons({ ai_provider: t.ai_provider, ai_owner: t.ai_owner }, 20) : '') : ai ? whoIcons(t, 20) : ''}
-            ${t.status === 'doing' ? `<span class="status s-doing">${tr('En cours')}</span>` : ''}
-            ${t.due_date ? `<span class="due ${isLate(t) ? 'late' : ''}">${icon('calendar', 12)} ${fmtDate(t.due_date)}</span>` : ''}
-            ${finishBtn(t)}
-          </li>`).join('')}</ul>`
-          : `<p class="muted small">${tr('Rien en cours.')}</p>`}
-      </section>`;
-    }).join('')}</div>`;
+    const row = (t) => {
+      const on = selected.has(t.id), done = t.status === 'done';
+      const st = by === 'person' && steps.find((x) => x.id === t.step_id);
+      const person = t.assignee_id ? B.person(t.assignee_id) : null, ai = taskAi(t);
+      const side = by === 'person'
+        ? (st ? `<span class="tl-step" title="${esc(st.title)}">${icon('flag', 12)}<span translate="no">${esc(st.title)}</span></span>` : '') + (ai && person ? whoIcons({ ai_provider: t.ai_provider, ai_owner: t.ai_owner }, 22) : '')
+        : (person ? `<span class="tl-person">${avatar(person, 22)}<span translate="no">${esc(person.display_name)}</span></span>` : '')
+          + (ai ? `<span class="tl-person">${aiAvatar(ai.provider, 22, ai.owner)}${person ? '' : `<span translate="no">${esc(aiName(ai.provider, ai.owner))}</span>`}</span>` : '');
+      const tags = (t.status === 'doing' ? `<span class="status s-doing">${tr('En cours')}</span>` : '') + B.taskTagsHtml(t);
+      return `<div class="tl-row ${t.status}${on ? ' selected' : ''}" data-id="${t.id}">
+        ${selBox(t, on)}
+        <span class="tl-main"><button type="button" class="t-title task-title">${B.taskCodeHtml(t.title)}<span translate="no">${esc(B.taskTitleText(t.title))}</span></button>${tags ? `<span class="tl-sub">${tags}</span>` : ''}</span>
+        <span class="tl-side">${side}</span>
+        ${sc ? B.Temps.mini(t, sc) : ''}
+        <span class="tl-when">${done || !t.due_date ? '' : `<span class="due ${isLate(t) ? 'late' : ''}">${isLate(t) ? esc(B.plannedText(t.due_date)) : fmtDate(t.due_date)}</span>`}</span>
+        <span class="tl-end">${done ? `<span class="tl-ok">${icon('check', 13)} ${tr('Terminé')}</span>` : finishBtn(t)}</span></div>`;
+    };
+    const head = (g) => {
+      const n = (st) => g.all.filter((t) => t.status === st).length;
+      const late = g.all.filter(isLate).length;
+      const lateHtml = late ? `<span class="c-late">${tr('{n} en retard', { n: late })}</span>` : '';
+      const name = g.step ? `<i class="tl-dot ${g.step.done ? 'ok' : ''} ${g.step.type === 'objective' ? 'summit' : ''}">${g.step.type === 'objective' ? icon('flag', 16) : g.step.done ? icon('check', 11) : ''}</i><h3 translate="no">${esc(g.step.title)}</h3>`
+        : g.person ? `${avatar(g.person, 26)}<h3><span translate="no">${esc(g.person.display_name)}</span>${g.person.id === B.me.id ? ` <span class="muted">${tr('(vous)')}</span>` : ''}</h3>`
+          : by === 'step' ? `<i class="tl-dot none"></i><h3>${tr('Sans étape')}</h3>` : `${noneIco(g.ai)}<h3>${g.ai ? tr('Confiées à une IA') : tr('Sans responsable')}</h3>`;
+      const counts = by === 'step'
+        ? `<span>${tr(g.all.length > 1 ? '{n} sur {m} terminées' : '{n} sur {m} terminée', { n: n('done'), m: g.all.length })}</span>${g.step?.due_date ? `<span>${tr('pour le {date}', { date: fmtDate(g.step.due_date) })}</span>` : ''}${lateHtml}`
+        : g.list.length ? `<span>${tr('{n} à faire', { n: n('todo') })}</span>${n('doing') ? `<span class="c-doing">${tr('{n} en cours', { n: n('doing') })}</span>` : ''}${lateHtml}` : `<span>${tr('Rien en cours.')}</span>`;
+      const add = g.step ? `data-step="${g.step.id}"` : g.person ? `data-for="${g.person.id}"` : '';
+      return `<header>${name}<span class="counts">${counts}</span>${g.ai || g.step?.archived_at ? '' : `<button type="button" class="icon-btn add-for" ${add} title="${tr('Nouvelle tâche')}">${icon('plus', 14)}</button>`}</header>`;
+    };
+    // Charge de l'équipe : une part par personne, large comme son nombre de tâches ouvertes ; clic = sa partie de la liste
+    const load = by !== 'person' ? '' : (() => {
+      const parts = seen.map((g, i) => ({ g, i, n: g.all.filter((t) => t.status !== 'done').length })).filter((x) => x.n);
+      return parts.length < 2 ? '' : `<div class="tl-load">${parts.map(({ g, i, n }) => {
+        const who = g.person ? g.person.display_name : g.ai ? tr('Confiées à une IA') : tr('Sans responsable');
+        const text = `${who} : ${tr(n > 1 ? '{n} tâches' : '{n} tâche', { n })}`;
+        return `<button type="button" class="${g.all.some(isLate) ? 'late' : ''}" data-go="${i}" style="flex-grow:${n}" title="${esc(text)}" aria-label="${esc(text)}">${g.person ? avatar(g.person, 20) : noneIco(g.ai)}<b>${n}</b></button>`;
+      }).join('')}</div>`;
+    })();
+    body.innerHTML = `${load}<div class="tl ${sc ? '' : 'no-dates'}">
+      <div class="tl-row tl-ax"><label class="sel"><input type="checkbox" data-sel-all aria-label="${tr('Tout sélectionner')}" ${allOn ? 'checked' : ''} />${icon('check', 12)}</label><span></span><span></span>${sc ? B.Temps.axis(sc, 6) : ''}<span></span><span></span></div>
+      ${seen.map((g, i) => `<section class="tl-group" data-g="${i}">${head(g)}${(boardSort ? sortedBy(g.list, boardSort) : [...g.list].sort(usual)).map(row).join('')}</section>`).join('')}</div>`;
   }
 
   // Clics : cocher, ouvrir, ajouter
   body.addEventListener('click', async (e) => {
-    const th = e.target.closest('[data-sort]');
-    if (th) {
-      const col = th.dataset.sort;
-      sort = sort?.col !== col ? { col, dir: 'asc' } : sort.dir === 'asc' ? { col, dir: 'desc' } : null;
-      store.set(`tasks-sort:${p.id}`, sort);
-      return render();
-    }
     const lb = e.target.closest('[data-label]');
     if (lb) return setLabel(label.toLowerCase() === lb.dataset.label.toLowerCase() ? '' : lb.dataset.label);
     const add = e.target.closest('.col-add');
     if (add) return B.openTask(draft(add.dataset.status), load);
-    // Vision globale : clic sur une personne = ses tâches en Kanban
-    const row = e.target.closest('.to-row');
-    if (row && row.dataset.who === 'ai') return; // pas de filtre « IA » : la carte est juste dessous
-    if (row) { who = row.dataset.who; store.set(`tasks-who:${p.id}`, who); view = 'kanban'; store.set(viewKey, view); return render(); }
+    const go = e.target.closest('[data-go]');
+    if (go) return $(`.tl-group[data-g="${go.dataset.go}"]`, body).scrollIntoView({ block: 'start', behavior: B.animationsOn() ? 'smooth' : 'auto' });
     const addFor = e.target.closest('.add-for');
-    if (addFor) return B.openTask({ project_id: p.id, status: 'todo', ...(addFor.dataset.for ? { assignee_id: addFor.dataset.for } : {}) }, load);
+    if (addFor) return B.openTask({ project_id: p.id, status: 'todo', ...(addFor.dataset.for ? { assignee_id: addFor.dataset.for } : {}), ...(addFor.dataset.step ? { step_id: addFor.dataset.step } : {}) }, load);
     if (e.target.matches('[data-sel-all]')) {
       shown().forEach((t) => (e.target.checked ? selected.add(t.id) : selected.delete(t.id)));
       return render();

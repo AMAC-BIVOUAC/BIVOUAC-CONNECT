@@ -227,7 +227,7 @@ B.pages.settings = async (view) => {
           <label class="level ${B.isBeginner() ? 'on' : ''}"><input type="radio" name="lvl" value="debutant" ${B.isBeginner() ? 'checked' : ''} />
             <strong>${tr('Je débute')}</strong><span>${tr('L’essentiel seulement, avec des suggestions. Les vues et réglages avancés sont masqués.')}</span></label>
           <label class="level ${!B.isBeginner() ? 'on' : ''}"><input type="radio" name="lvl" value="habitue" ${!B.isBeginner() ? 'checked' : ''} />
-            <strong>${tr("J'ai l'habitude")}</strong><span>${tr('Toutes les fonctions : vues Calendrier et Par personne, tri des tâches, journal des Documents.')}</span></label>
+            <strong>${tr("J'ai l'habitude")}</strong><span>${tr('Toutes les fonctions : affichage Dates (mois, semaine, frise), tri des tâches, journal des Documents.')}</span></label>
         </div>
         <label class="check"><input type="checkbox" id="s-today" ${B.todayTasksEnabled() ? 'checked' : ''} /> ${tr("Afficher « Mes tâches du jour » à l'ouverture de l'app")}</label>
         <div class="actions"><button class="btn" id="s-tour">${icon('compass', 15)} ${tr('Revoir la présentation et la visite')}</button></div>

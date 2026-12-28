@@ -209,6 +209,8 @@ function errText(err) {
     'equipe:interdit': "Vous n'avez pas le droit de faire ça dans cette équipe.",
     'reponse:salon': 'On ne peut répondre qu’à un message du même salon.',
     'etape:invalide': 'Cette étape n’existe plus dans le chemin de ce projet. Choisissez-en une autre.',
+    'suite:invalide': 'La tâche à attendre n’existe plus dans ce projet. Choisissez-en une autre.',
+    'suite:boucle': 'Ces deux tâches s’attendraient l’une l’autre. Choisissez une autre tâche à attendre.',
     'label:long': 'Un label fait 30 caractères au plus.',
     'label:trop': 'Une tâche a 8 labels au plus.',
     'equipe:introuvable': 'Cette personne ne fait plus partie du projet.',

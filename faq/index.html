@@ -45,7 +45,7 @@
 <main>
   <a class="brand" href="../app/"><img src="../emails/logo-192.png" alt="" /><span class="word">BIVOUAC<small>— TECH —</small></span></a>
   <h1>Questions fréquentes</h1>
-  <p class="muted">Bêta · version 0.9.31 · mise à jour le 24/12/2026</p>
+  <p class="muted">Bêta · version 0.9.32 · mise à jour le 28/12/2026</p>
     <p>BIVOUAC-TECH réunit au même endroit une petite équipe et ses IA : discussion, vocal, tâches, documents, décisions et objectif commun. Cette page liste tout ce qu'on peut y faire.</p>
     <p><strong>Règle de lecture :</strong> si une fonction n'apparaît pas ici, c'est qu'elle n'existe pas encore. Les limites connues sont regroupées dans la dernière partie.</p>
   <h2>Pour commencer</h2>
@@ -139,7 +139,7 @@
   </div></details>
   <details><summary>Puis-je confier une tâche ou un message à une IA ?</summary><div>
     <p>Oui. Sur une tâche ou un message : « Confier à une IA ». La demande part déjà rédigée, avec son contexte, vers l'IA que vous choisissez (la vôtre ou celle d'un coéquipier).</p>
-    <p>Une tâche confiée garde le nom de son IA (« Claude d'Apo ») : elle n'est plus comptée « non attribuée », et la vue « Par personne » la range dans « Confiées à une IA ». Pour la reprendre : ouvrez la tâche, puis « Retirer » à côté de « Confiée à ».</p>
+    <p>Une tâche confiée garde le nom de son IA (« Claude d'Apo ») : elle n'est plus comptée « non attribuée », et la Liste rangée par personne la met dans « Confiées à une IA ». Pour la reprendre : ouvrez la tâche, puis « Retirer » à côté de « Confiée à ».</p>
   </div></details>
   <h2>Salons et messages</h2>
   <details><summary>Puis-je créer plusieurs salons ?</summary><div>
@@ -270,15 +270,26 @@
   </div></details>
   <h2>Tâches</h2>
   <details><summary>Comment créer une tâche ?</summary><div>
-    <p>Dans l'onglet Tâches du projet. Une tâche a un titre, une description, un responsable, une échéance et un statut : à faire, en cours ou terminé. Tout membre peut la modifier ; seul son auteur ou un responsable peut la supprimer.</p>
+    <p>Dans l'onglet Tâches du projet. Une tâche a un titre, une description, un responsable, une échéance et un statut : à faire, en cours ou terminé. En mode « J'ai l'habitude », on peut aussi lui donner un début et une tâche à attendre. Tout membre peut la modifier ; seul son auteur ou un responsable peut la supprimer.</p>
     <p><strong>Bon à savoir :</strong> on peut aussi créer une tâche depuis une note (« Transformer »), une idée ou une décision suivie. Votre IA peut en créer si vous le lui demandez.</p>
   </div></details>
-  <details><summary>Quelles vues existent ?</summary><div>
-    <table><thead><tr><th>Vue</th><th>Pour quoi faire</th></tr></thead><tbody><tr><td>Liste</td><td>Voir toutes les tâches d'un coup</td></tr><tr><td>Tableau</td><td>Colonnes à faire / en cours / terminé, on déplace les cartes en les glissant</td></tr><tr><td>Calendrier</td><td>Voir les échéances dans le temps, façon Notion (mode « J'ai l'habitude »)</td></tr><tr><td>Par personne</td><td>Voir qui porte quoi dans l'équipe (mode « J'ai l'habitude »)</td></tr></tbody></table>
-    <p><strong>Bon à savoir :</strong> en mode « Je débute » (le réglage par défaut), seules Liste et Tableau sont proposées, et les tâches terminées sont masquées. Passez en « J'ai l'habitude » dans Paramètres → Affichage et écriture → Accompagnement pour tout voir.</p>
+  <details><summary>Quels affichages existent ?</summary><div>
+    <table><thead><tr><th>Affichage</th><th>Pour quoi faire</th></tr></thead><tbody><tr><td>Tableau</td><td>Colonnes à faire / en cours / terminé, on déplace les cartes en les glissant</td></tr><tr><td>Liste</td><td>Toutes les tâches rangées par étape du chemin ou par personne (« Ranger par »), avec une petite barre de dates</td></tr><tr><td>Dates</td><td>Mois, Semaine ou Frise : le projet dans le temps (mode « J'ai l'habitude »)</td></tr></tbody></table>
+    <p><strong>Bon à savoir :</strong> en mode « Je débute » (le réglage par défaut), seuls Tableau et Liste sont proposés, et les tâches terminées sont masquées. Passez en « J'ai l'habitude » dans Paramètres → Affichage et écriture → Accompagnement pour tout voir.</p>
+  </div></details>
+  <details><summary>Comment voir qui porte quoi dans l'équipe ?</summary><div>
+    <p>Onglet Tâches → Liste → « Ranger par » Personne (sur téléphone : « Par personne »). Vos tâches viennent d'abord, puis celles de chaque membre, celles confiées à une IA et celles sans responsable. En haut, une bande montre combien de tâches chacun a encore à faire ; elle est ambre si une date est dépassée. Un clic dessus mène à ses tâches.</p>
+  </div></details>
+  <details><summary>Y a-t-il une frise (un planning avec des barres) ?</summary><div>
+    <p>Oui, sur ordinateur : onglet Tâches → Dates → Frise, en mode « J'ai l'habitude ». Chaque tâche datée est une ligne, rangée par étape du chemin.</p>
+    <ul><li><strong>Une barre</strong> va du début à l'échéance ; <strong>un point</strong> = une seule des deux dates est remplie.</li><li><strong>Glissez une barre</strong> pour déplacer la tâche, <strong>tirez un bord</strong> pour changer son début ou son échéance.</li><li><strong>Tâches liées</strong> : une flèche relie deux tâches. Si la première finit plus tard, celles qui l'attendent sont décalées ; « Annuler », dans le message qui s'affiche, remet toutes les dates. La flèche est ambre quand une tâche commence avant la fin de celle qu'elle attend.</li><li><strong>Sans date</strong> : glissez une tâche du panneau sur un jour pour lui donner une échéance.</li></ul>
+    <p>Sur téléphone, il n'y a pas de Frise : la Liste montre les mêmes barres, tâche par tâche. Les événements ne sont pas dans la Frise.</p>
+  </div></details>
+  <details><summary>Comment dire qu'une tâche commence tel jour, ou après une autre ?</summary><div>
+    <p>En mode « J'ai l'habitude », ouvrez la tâche et remplissez « Début » et « Après la tâche ». Les deux sont facultatifs. Le lien ne bloque rien : on peut terminer une tâche même si celle qu'elle attend n'est pas finie. Votre IA peut aussi les remplir.</p>
   </div></details>
   <details><summary>Puis-je trier et filtrer ?</summary><div>
-    <p>Oui. « Trier par » (mode « J'ai l'habitude ») classe par tâche, priorité, échéance ou date de création ; un 2e clic inverse le sens. « Mes tâches » ne montre que les vôtres, et « Masquer terminées » allège la liste. Un clic sur un label d'une tâche n'affiche que les tâches qui l'ont ; « Retirer le filtre » les montre toutes.</p>
+    <p>Oui. « Trier par » (mode « J'ai l'habitude ») classe par tâche, priorité, échéance ou date de création ; un 2e clic inverse le sens. Le tri joue dans chaque colonne du Tableau et dans chaque groupe de la Liste. « Mes tâches » ne montre que les vôtres, et « Masquer terminées » allège la liste. Un clic sur un label d'une tâche n'affiche que les tâches qui l'ont ; « Retirer le filtre » les montre toutes.</p>
   </div></details>
   <details><summary>Puis-je relier une tâche à une étape du chemin ?</summary><div>
     <p>Oui. Ouvrez la tâche → « Étape du chemin », puis choisissez l'étape (ou le sommet) qu'elle fait avancer. L'étape s'affiche sous le titre de la tâche.</p>
@@ -290,7 +301,7 @@
     <p>Votre IA peut aussi les remplir quand elle crée ou modifie une tâche.</p>
   </div></details>
   <details><summary>Comment terminer, déplacer ou supprimer plusieurs tâches ?</summary><div>
-    <ul><li><strong>Terminer une tâche</strong> : bouton « Terminer » sur la tâche (« Annuler » dans le message qui s'affiche, en cas d'erreur).</li><li><strong>Sélectionner</strong> : cochez la case carrée devant une ou plusieurs tâches. Cocher ne termine rien.</li><li>Une barre apparaît : « Déplacer vers… » (À faire, En cours, Terminé) ou « Supprimer ». La croix annule la sélection.</li><li>Dans la Liste, la case en haut du tableau sélectionne tout ce qui est affiché.</li></ul>
+    <ul><li><strong>Terminer une tâche</strong> : bouton « Terminer » sur la tâche (« Annuler » dans le message qui s'affiche, en cas d'erreur).</li><li><strong>Sélectionner</strong> : cochez la case carrée devant une ou plusieurs tâches. Cocher ne termine rien.</li><li>Une barre apparaît : « Déplacer vers… » (À faire, En cours, Terminé) ou « Supprimer ». La croix annule la sélection.</li><li>Dans la Liste, la case en haut (sur ordinateur) sélectionne tout ce qui est affiché.</li></ul>
     <p>Supprimer : seulement vos tâches, sauf si vous êtes Créateur ou Administrateur du projet ; une confirmation est demandée.</p>
   </div></details>
   <details><summary>Puis-je me faire rappeler une tâche dans quelques jours ?</summary><div>
@@ -309,7 +320,7 @@
   </div></details>
   <h2>Calendrier et notes</h2>
   <details><summary>Y a-t-il un calendrier ?</summary><div>
-    <p>Oui, dans chaque projet (onglet Tâches → Calendrier, en mode « J'ai l'habitude »). Il réunit les événements (réunions, rendez-vous), les tâches qui ont une échéance et les étapes du chemin, en vue mois ou semaine. On déplace une carte en la glissant.</p>
+    <p>Oui, dans chaque projet (onglet Tâches → Dates, en mode « J'ai l'habitude »). Il réunit les événements (réunions, rendez-vous), les tâches qui ont une échéance et les étapes du chemin, en vue mois ou semaine. On déplace une carte en la glissant.</p>
   </div></details>
   <details><summary>Peut-on masquer le samedi ou le dimanche dans le calendrier ?</summary><div>
     <p>Oui. En haut du calendrier, les boutons « Sam. » et « Dim. » (sur téléphone : « Filtres » → Week-end) masquent ou réaffichent chacun de ces jours, en vue mois comme en vue semaine. Le choix est retenu pour ce projet sur cet appareil. Quand un jour masqué contient quelque chose, son bouton affiche le nombre d'éléments cachés.</p>

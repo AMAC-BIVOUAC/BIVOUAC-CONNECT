@@ -257,7 +257,8 @@ B.pages.calendar = async (el, p) => {
   const phone = B.isPhone();
   const today = isoDay();
   let view = store.get(`cal-view:${pid}`, 'month');
-  if (!['month', 'week'].includes(view)) view = 'month';
+  // Frise (v0.9.32) : ordinateur seulement (au téléphone, la Liste et ses barres montrent la même chose)
+  if (![...(phone ? [] : ['frise']), 'month', 'week'].includes(view)) view = 'month';
   let cursor = today;          // jour qui fixe le mois ou la semaine affichés
   let selected = today;        // téléphone, vue Mois : jour dont on voit la liste
   let who = store.get(`tasks-who:${pid}`, '');
@@ -275,6 +276,8 @@ B.pages.calendar = async (el, p) => {
   let quick = null;            // création rapide en cours : { day, value }
   let items = [];              // tout, y compris les tâches sans date (day = null)
   let eventsReady = true;
+  let steps = [];              // étapes du chemin (Frise : une bande par étape)
+  let frise = null;            // la Frise affichée : { busy() }
 
   const members = B.projectMembers(pid).sort((a, b) => (a.id === B.me.id ? -1 : b.id === B.me.id ? 1 : a.display_name.localeCompare(b.display_name)));
   const KINDS = [['task', 'Tâches'], ['event', 'Événements'], ['milestone', 'Étapes']];
@@ -297,7 +300,7 @@ B.pages.calendar = async (el, p) => {
         </div>
         <div class="cal-tools">
           <div class="seg cal-views" role="group" aria-label="${tr('Vue')}">
-            <button data-cv="month">${tr('Mois')}</button><button data-cv="week">${tr('Semaine')}</button>
+            <button data-cv="month">${tr('Mois')}</button><button data-cv="week">${tr('Semaine')}</button>${phone ? '' : `<button data-cv="frise">${tr('Frise')}</button>`}
           </div>
           ${wkendHtml('cal-wkend-bar')}
           <button class="btn small cal-filter-btn" aria-expanded="false">${icon('filter', 15)} ${tr('Filtres')}<small class="cal-count"></small></button>
@@ -337,9 +340,10 @@ B.pages.calendar = async (el, p) => {
   const load = async () => {
     let res, undated;
     try {
-      [res, undated] = await Promise.all([
+      [res, undated, steps] = await Promise.all([
         B.loadDates([pid]),
-        B.sb.from('tasks').select('*').eq('project_id', pid).is('due_date', null)
+        B.sb.from('tasks').select('*').eq('project_id', pid).is('due_date', null),
+        phone ? [] : B.loadSteps(pid)
       ]);
     } catch (err) { return B.error(err); }
     eventsReady = res.eventsReady;
@@ -357,13 +361,20 @@ B.pages.calendar = async (el, p) => {
     return state === 'open' ? d.status !== 'done' : d.status === state;
   };
   const shown = (d) => kinds.includes(d.kind) && passWho(d) && passState(d);
-  const activeFilters = () => (who ? 1 : 0) + (state !== 'all' ? 1 : 0) + (kinds.length < 3 ? 1 : 0);
+  const activeFilters = () => (who ? 1 : 0) + (state !== 'all' ? 1 : 0) + (view !== 'frise' && kinds.length < 3 ? 1 : 0);
 
   // ----- Affichage -----
   const dayName = (iso, opts) => new Date(iso + 'T00:00:00').toLocaleDateString(B.locale(), opts);
   const dows = [...Array(7)].map((_, i) => dayName(addDays('2024-01-01', i), { weekday: 'short' })); // 2024-01-01 = un lundi
 
+  /** Frise : 8 semaines (6 dans une fenêtre étroite), deux avant le jour choisi */
+  const friseSpan = () => ({ from: addDays(mondayOf(cursor), -14), days: grid.clientWidth < 760 ? 42 : 56 });
+
   function title() {
+    if (view === 'frise') {
+      const { from, days } = friseSpan();
+      return esc(`${dayName(from, { day: 'numeric', month: 'short' })} – ${dayName(addDays(from, days - 1), { day: 'numeric', month: 'short', year: 'numeric' })}`);
+    }
     if (view === 'month') return `<span class="cal-month-name">${esc(dayName(cursor, { month: 'long' }))}</span> <span class="cal-year">${esc(dayName(cursor, { year: 'numeric' }))}</span>`;
     const a = mondayOf(cursor), b = addDays(a, 6);
     const sameMonth = a.slice(0, 7) === b.slice(0, 7);
@@ -423,8 +434,9 @@ B.pages.calendar = async (el, p) => {
     const of = (iso) => byDay.get(iso) || [];
 
     $('.cal-title', el).innerHTML = title();
-    $('.cal-prev', el).title = view === 'month' ? tr('Mois précédent') : tr('Semaine précédente');
-    $('.cal-next', el).title = view === 'month' ? tr('Mois suivant') : tr('Semaine suivante');
+    $('.cal-prev', el).title = view === 'month' ? tr('Mois précédent') : view === 'frise' ? tr('4 semaines avant') : tr('Semaine précédente');
+    $('.cal-next', el).title = view === 'month' ? tr('Mois suivant') : view === 'frise' ? tr('4 semaines après') : tr('Semaine suivante');
+    root.classList.toggle('on-frise', view === 'frise'); // samedi / dimanche et types d'éléments ne concernent que le calendrier
     $$('.cal-views button', el).forEach((b) => { b.classList.toggle('on', b.dataset.cv === view); b.setAttribute('aria-pressed', String(b.dataset.cv === view)); });
     $$('.cal-kind', el).forEach((b) => { b.classList.toggle('on', kinds.includes(b.dataset.k)); b.setAttribute('aria-pressed', String(kinds.includes(b.dataset.k))); });
     const nf = activeFilters();
@@ -437,13 +449,24 @@ B.pages.calendar = async (el, p) => {
       : `<p class="notice">${icon('key', 14)} ${tr("Les événements ne sont pas encore activés sur le serveur (migration 004_calendrier.sql). Les échéances et les étapes s'affichent quand même.")}</p>`;
 
     // Sans date : tâches non terminées sans échéance (avec le filtre de personne)
-    const undated = items.filter((d) => !d.day && d.kind === 'task' && d.status !== 'done' && passWho(d)).sort(calSort);
+    // (Frise : une tâche qui a un début y est déjà dessinée, elle n'est pas « sans date »)
+    const undated = items.filter((d) => !d.day && d.kind === 'task' && d.status !== 'done' && passWho(d) && !(view === 'frise' && d.raw.start_date)).sort(calSort);
     $('.cal-nodate-btn .cal-count', el).textContent = ` (${undated.length})`;
     $('.cal-nodate-btn', el).setAttribute('aria-expanded', String(sideOpen));
     $('.cal-nodate-btn', el).classList.toggle('on', sideOpen);
     root.classList.toggle('side-open', sideOpen);
     $('.cal-nodate-list', el).innerHTML = undated.map((d) => calCard(d, { big: phone })).join('')
       || `<p class="muted small">${tr('Toutes les tâches ont une date.')}</p>`;
+
+    if (view === 'frise') {
+      const all = items.filter((d) => d.kind === 'task').map((d) => d.raw);
+      grid.className = 'cal-grid cal-frise';
+      frise = B.Temps.frise(grid, { tasks: items.filter((d) => d.kind === 'task' && passWho(d) && passState(d)).map((d) => d.raw), all, steps, ...friseSpan(),
+        open: (t) => B.openTask(t, load), reload: load });
+      slide = '';
+      return;
+    }
+    frise = null;
 
     // Jours de la période affichée, puis ceux qui restent visibles (week-end masqué ou non)
     const period = periodDays();
@@ -506,6 +529,7 @@ B.pages.calendar = async (el, p) => {
   // ----- Navigation, vues, filtres -----
   const shift = (n) => {
     if (view === 'week') cursor = addDays(cursor, 7 * n);
+    else if (view === 'frise') cursor = addDays(cursor, 28 * n);
     else { const d = new Date(cursor.slice(0, 8) + '01T00:00:00'); d.setMonth(d.getMonth() + n); cursor = isoDay(d); }
     if (phone && view === 'month') selected = cursor.slice(0, 7) === today.slice(0, 7) ? today : cursor;
     quick = null;
@@ -601,7 +625,8 @@ B.pages.calendar = async (el, p) => {
     drag = null;
   };
   const targetAt = (x, y) => {
-    const t = document.elementFromPoint(x, y)?.closest('[data-day]');
+    // Frise : la barre d'une tâche peut couvrir le jour visé, on regarde aussi dessous
+    const t = document.elementsFromPoint(x, y).map((n) => n.closest('[data-day]')).find(Boolean);
     return t && el.contains(t) ? t : null;
   };
   const startDrag = () => {
@@ -734,7 +759,16 @@ B.pages.calendar = async (el, p) => {
   window.addEventListener('hashchange', onHash);
 
   await load();
-  const reload = debounce(() => { if (!drag?.started) load(); }, 300);
+  // La Frise est dessinée au pixel : elle suit la largeur de la fenêtre (et l'ouverture de « Sans date »)
+  let lastW = grid.clientWidth;
+  const fit = new ResizeObserver(() => {
+    if (!root.isConnected) return fit.disconnect();
+    if (view !== 'frise' || frise?.busy() || Math.abs(grid.clientWidth - lastW) < 2) return;
+    lastW = grid.clientWidth;
+    render();
+  });
+  fit.observe(grid);
+  const reload = debounce(() => { if (!drag?.started && !frise?.busy()) load(); }, 300);
   B.live('cal-events', 'events', `project_id=eq.${pid}`, reload);
   B.live('cal-tasks', 'tasks', `project_id=eq.${pid}`, reload);
   B.live('cal-items', 'items', `project_id=eq.${pid}`, reload);
